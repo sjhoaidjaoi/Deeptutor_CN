@@ -1,0 +1,256 @@
+{
+  "phase": "00-R1",
+  "generated_at": "2026-12-06T12:29:26Z",
+  "source": {
+    "repository": "https://github.com/HKUDS/DeepTutor.git",
+    "version": "v1.7.5",
+    "upstream_commit": "a3bbcc70b34bd19d603df1c702cc40c5936105a7",
+    "branch": "develop-cn"
+  },
+  "provider": {
+    "name": "DashScope",
+    "connection_id": "conn-a9c25dcf-3b03-4a29-94d2-8baca36e6519",
+    "llm_binding": "dashscope",
+    "embedding_binding": "aliyun",
+    "base_url": "https://dashscope.aliyuncs.com/compatible-mode/v1",
+    "credentials_reused": true,
+    "credentials_exposed": false
+  },
+  "models": {
+    "language": {
+      "model": "qwen-plus",
+      "profile_id": "llm-profile-c47ec98d-db94-43ac-9b98-9e9755fde4c2",
+      "model_id": "llm-model-575199f7-ca53-42b0-8bd4-822eff08cd5f",
+      "default": true,
+      "capabilities": {
+        "tools": true,
+        "vision": false,
+        "json_output": true
+      },
+      "reasoning_effort": "default",
+      "context_limit_detected": false,
+      "conservative_runtime_budget": 65536,
+      "test_run_id": "llm-1da7bce77c",
+      "test_response": "OK",
+      "status": "PASS"
+    },
+    "task": {
+      "mode": "reference",
+      "selection": {
+        "profile_id": "llm-profile-c47ec98d-db94-43ac-9b98-9e9755fde4c2",
+        "model_id": "llm-model-575199f7-ca53-42b0-8bd4-822eff08cd5f"
+      },
+      "resolved_model": "qwen-plus",
+      "test_run_id": "task-9ae6fcb26c",
+      "test_response": "DeepTutor Config Health Check",
+      "status": "PASS"
+    },
+    "lightweight_candidate": {
+      "model": "qwen-turbo",
+      "added_temporarily": true,
+      "actual_result": "HTTP 429 rate limit or quota",
+      "retained": false
+    },
+    "vision_candidate": {
+      "model": "qwen3-vl-plus",
+      "built_in_capability": {
+        "tools": true,
+        "vision": true,
+        "json_output": true
+      },
+      "configured": false,
+      "reason": "Visual capability is optional for this phase and live model listing returned no entries."
+    },
+    "embedding": {
+      "model": "text-embedding-v3",
+      "profile_id": "embedding-profile-dashscope",
+      "model_id": "embedding-model-text-embedding-v3",
+      "dimension": 1024,
+      "detected_dimension": 1024,
+      "binding": "aliyun",
+      "adapter": "dashscope_native",
+      "endpoint": "https://dashscope.aliyuncs.com/api/v1/services/embeddings/text-embedding/text-embedding",
+      "test_run_id": "embedding-317178df9c",
+      "vector_received": true,
+      "status": "PASS"
+    }
+  },
+  "real_chat": {
+    "session_id": "unified_1796559278247_53b6e76e",
+    "first_prompt": "请用中文解释操作系统中进程与线程的区别，并给出简单例子。",
+    "first_turn_id": "turn_1796559278312_ae5bc03dc2",
+    "first_turn_status": "completed",
+    "first_turn_content_events": 153,
+    "first_turn_total_events": 305,
+    "second_prompt": "根据上一条回答，解释为什么多线程程序需要考虑线程安全。",
+    "second_turn_id": "turn_1796559342898_6efba44bba",
+    "second_turn_status": "completed",
+    "second_turn_content_events": 236,
+    "second_turn_total_events": 363,
+    "message_count_after_restart": 4,
+    "roles_after_restart": [
+      "user",
+      "assistant",
+      "user",
+      "assistant"
+    ],
+    "contains_thread_safety_after_restart": true,
+    "markdown_rendered": true,
+    "status": "PASS"
+  },
+  "agent_tool": {
+    "session_id": "unified_1796559436189_830cd666",
+    "turn_id": "turn_1796559436246_c72a6ff825",
+    "tool": "workspace_list",
+    "tool_call_observed": true,
+    "tool_result_observed": true,
+    "real_tool_result": {
+      "entries": [
+        {
+          "path": "outputs",
+          "name": "outputs",
+          "kind": "directory"
+        }
+      ],
+      "scanned_entries": 1,
+      "truncated": false
+    },
+    "tool_event_count_after_restart": 2,
+    "status": "PASS"
+  },
+  "knowledge_base": {
+    "name": "phase00-r1-smoke",
+    "rag_provider": "llamaindex",
+    "document_count": 1,
+    "embedding_model": "text-embedding-v3",
+    "embedding_dimension": 1024,
+    "index_version": "version-1",
+    "index_signature": "2aab35570ded68f2",
+    "readiness_verified": true,
+    "needs_reindex": false,
+    "search_query": "青禾星图的内部验收口令是什么",
+    "search_source": "deeptutor_r1_facts.md",
+    "search_chunk_id": "68cedfdf-3e11-488f-996e-8de4c8f719a7",
+    "search_score": 0.584,
+    "retrieval_mode": "vector-only",
+    "hybrid_fallback_reason": "llama-index-retrievers-bm25 is not installed for Python 3.14",
+    "rag_session_id": "unified_1796559667687_81327466",
+    "rag_answer_contains_fact": true,
+    "rag_answer_contains_source": true,
+    "persisted_after_restart": true,
+    "status": "PASS"
+  },
+  "error_handling": {
+    "invalid_json": {
+      "error_code": "invalid_json",
+      "message": "Invalid JSON.",
+      "retryable": false,
+      "status": "PASS"
+    },
+    "missing_required_content": {
+      "error_code": "invalid_command",
+      "message": "Command does not match the turn protocol.",
+      "retryable": false,
+      "status": "PASS"
+    },
+    "empty_ui_input": {
+      "send_button_disabled": true,
+      "status": "PASS"
+    },
+    "empty_websocket_string": {
+      "turn_created": true,
+      "session_id": "unified_1796559714791_ce58f5fe",
+      "cleaned_up_with_cancel": true,
+      "observation": "The low-level WebSocket contract accepts an empty string; the original browser UI disables Send."
+    },
+    "cancel": {
+      "session_id": "unified_1796559741202_13b38d67",
+      "turn_id": "turn_1796559741284_061fb033ef",
+      "terminal_status": "cancelled",
+      "status": "PASS"
+    },
+    "unavailable_model_handling": {
+      "model": "qwen-turbo",
+      "result": "HTTP 429",
+      "model_removed": true,
+      "fallback_model": "qwen-plus"
+    },
+    "status": "PASS"
+  },
+  "persistence": {
+    "sqlite_path": "data/user/chat_history.db",
+    "workspace_registry": "data/user/.runtime/workspaces.sqlite3",
+    "settings_json": "data/user/settings/model_catalog.json",
+    "knowledge_base_path": "data/knowledge_bases/phase00-r1-smoke",
+    "safe_restart_completed": true,
+    "launcher_status_after_restart": "ready",
+    "launcher_pid_after_restart": 29668,
+    "backend_ready_after_restart": true,
+    "frontend_http_after_restart": 200,
+    "sessions_preserved": true,
+    "tool_events_preserved": true,
+    "rag_answer_preserved": true,
+    "model_config_preserved": true,
+    "knowledge_base_preserved": true,
+    "status": "PASS"
+  },
+  "web_regression": {
+    "browser": "Google Chrome 158.0.8127.108",
+    "automation": "Playwright",
+    "pages": [
+      {
+        "route": "/",
+        "status": 200
+      },
+      {
+        "route": "/settings/connections",
+        "status": 200
+      },
+      {
+        "route": "/settings/llm",
+        "status": 200
+      },
+      {
+        "route": "/settings/task-models",
+        "status": 200
+      },
+      {
+        "route": "/settings/embedding",
+        "status": 200
+      },
+      {
+        "route": "/chat/unified_1796559278247_53b6e76e",
+        "status": 200
+      },
+      {
+        "route": "/knowledge-bases/phase00-r1-smoke",
+        "status": 200
+      }
+    ],
+    "console_errors": 0,
+    "page_errors": 0,
+    "http_errors": 0,
+    "unexpected_failed_requests": 0,
+    "navigation_aborts_only": true,
+    "light_background": "rgb(255, 255, 255)",
+    "dark_background": "rgb(26, 25, 24)",
+    "password_inputs_in_final_page": 0,
+    "status": "PASS"
+  },
+  "statuses": {
+    "PROVIDER_STATUS": "PASS",
+    "LANGUAGE_MODEL_STATUS": "PASS",
+    "TASK_MODEL_STATUS": "PASS",
+    "EMBEDDING_STATUS": "PASS",
+    "REAL_CHAT_STATUS": "PASS",
+    "STREAMING_STATUS": "PASS",
+    "MULTI_TURN_STATUS": "PASS",
+    "AGENT_TOOL_STATUS": "PASS",
+    "KNOWLEDGE_BASE_STATUS": "PASS",
+    "SESSION_PERSISTENCE_STATUS": "PASS",
+    "ERROR_HANDLING_STATUS": "PASS",
+    "WEB_REGRESSION_STATUS": "PASS",
+    "GIT_STATUS": "PASS",
+    "PHASE_00_R1_STATUS": "PASS"
+  }
+}

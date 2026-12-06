@@ -1,0 +1,114 @@
+{
+  "generatedAt": "2026-12-06T12:29:26.184Z",
+  "baseUrl": "http://127.0.0.1:3782",
+  "chromeExecutable": "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe",
+  "chatSession": "unified_1796559278247_53b6e76e",
+  "pages": [
+    {
+      "route": "/",
+      "status": 200,
+      "title": "DeepTutor",
+      "url": "http://127.0.0.1:3782/chat?dt_workspace=",
+      "backgroundColor": "rgb(255, 255, 255)",
+      "bodyContainsChineseThreadAnswer": false,
+      "bodyContainsKnowledgeFact": false,
+      "bodyMentionsDashScope": false
+    },
+    {
+      "route": "/settings/connections",
+      "status": 200,
+      "title": "DeepTutor",
+      "url": "http://127.0.0.1:3782/settings/connections?dt_workspace=",
+      "backgroundColor": "rgb(255, 255, 255)",
+      "bodyContainsChineseThreadAnswer": false,
+      "bodyContainsKnowledgeFact": false,
+      "bodyMentionsDashScope": true
+    },
+    {
+      "route": "/settings/llm",
+      "status": 200,
+      "title": "DeepTutor",
+      "url": "http://127.0.0.1:3782/settings/llm?dt_workspace=",
+      "backgroundColor": "rgb(255, 255, 255)",
+      "bodyContainsChineseThreadAnswer": false,
+      "bodyContainsKnowledgeFact": false,
+      "bodyMentionsDashScope": true
+    },
+    {
+      "route": "/settings/task-models",
+      "status": 200,
+      "title": "DeepTutor",
+      "url": "http://127.0.0.1:3782/settings/task-models?dt_workspace=",
+      "backgroundColor": "rgb(255, 255, 255)",
+      "bodyContainsChineseThreadAnswer": false,
+      "bodyContainsKnowledgeFact": false,
+      "bodyMentionsDashScope": true
+    },
+    {
+      "route": "/settings/embedding",
+      "status": 200,
+      "title": "DeepTutor",
+      "url": "http://127.0.0.1:3782/settings/embedding?dt_workspace=",
+      "backgroundColor": "rgb(255, 255, 255)",
+      "bodyContainsChineseThreadAnswer": false,
+      "bodyContainsKnowledgeFact": false,
+      "bodyMentionsDashScope": true
+    },
+    {
+      "route": "/chat/unified_1796559278247_53b6e76e",
+      "status": 200,
+      "title": "DeepTutor",
+      "url": "http://127.0.0.1:3782/chat/unified_1796559278247_53b6e76e?dt_workspace=",
+      "backgroundColor": "rgb(255, 255, 255)",
+      "bodyContainsChineseThreadAnswer": true,
+      "bodyContainsKnowledgeFact": false,
+      "bodyMentionsDashScope": false
+    },
+    {
+      "route": "/knowledge-bases/phase00-r1-smoke",
+      "status": 200,
+      "title": "DeepTutor",
+      "url": "http://127.0.0.1:3782/knowledge-bases/account%3Akb%3Aphase00-r1-smoke?dt_workspace=",
+      "backgroundColor": "rgb(255, 255, 255)",
+      "bodyContainsChineseThreadAnswer": false,
+      "bodyContainsKnowledgeFact": false,
+      "bodyMentionsDashScope": false
+    }
+  ],
+  "darkHome": {
+    "backgroundColor": "rgb(26, 25, 24)",
+    "colorScheme": "dark"
+  },
+  "passwordInputCount": 0,
+  "consoleErrors": [],
+  "pageErrors": [],
+  "httpErrors": [],
+  "failedRequests": [
+    {
+      "url": "http://127.0.0.1:3782/api/calendar/stream?dt_workspace=",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "url": "http://127.0.0.1:3782/api/task-board/events?dt_workspace=",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "url": "http://127.0.0.1:3782/api/sessions/unified_1796559278247_53b6e76e/ask-hint?dt_workspace=",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "url": "http://127.0.0.1:3782/api/sessions/unified_1796559278247_53b6e76e/threads?dt_workspace=",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "url": "http://127.0.0.1:3782/api/task-board/events?dt_workspace=",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "url": "http://127.0.0.1:3782/api/calendar/stream?dt_workspace=",
+      "error": "net::ERR_ABORTED"
+    }
+  ],
+  "unexpectedFailedRequests": [],
+  "passed": true
+}
