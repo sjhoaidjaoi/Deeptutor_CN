@@ -1,0 +1,78 @@
+{
+  "mode": "LIVE",
+  "session_id": "unified_1796562393625_b0279315",
+  "turn_id": "turn_1796562393799_c4ae38d57b",
+  "terminal": "done",
+  "tool_calls": [
+    {
+      "type": "tool_call",
+      "tool_name": "workspace_list",
+      "content": "workspace_list"
+    }
+  ],
+  "tool_results": [
+    {
+      "type": "tool_result",
+      "tool_name": "workspace_list",
+      "content": "{\n  \"entries\": [\n    {\n      \"path\": \"outputs\",\n      \"name\": \"outputs\",\n      \"kind\": \"directory\",\n      \"size_bytes\": null,\n      \"modified_at\": 1796562393.9598517\n    }\n  ],\n  \"scanned_entries\": 1,\n  \"truncated\": false\n}"
+    }
+  ],
+  "answer": "当前工作区根目录下仅有一个条目：\n\n- **`outputs/`**（目录）  \n  这是本回合的默认可写目录（完整路径：`outputs/chat/unified_1796562393625_b0279315/turn_1796562393799_c4ae38d57b/`），所有新生成文件将自动保存在此路径下。  \n\n无其他文件或子目录存在。",
+  "ttft_ms": 14596.1,
+  "total_ms": 16294.5,
+  "usage_summary": {
+    "prompt_tokens": 15147,
+    "completion_tokens": 681,
+    "total_tokens": 15828,
+    "cache_read_input_tokens": 7423,
+    "cache_creation_input_tokens": 0,
+    "reasoning_tokens": 533,
+    "duration_seconds": 14.59145500001614,
+    "total_calls": 2,
+    "cache_reported_calls": 2,
+    "cache_input_tokens": 15147,
+    "cache_hit_rate": 0.49006403908364693,
+    "ttft_seconds": 1.4320003000029828,
+    "ttft_calls": 2,
+    "generation_seconds": 11.702667700010352,
+    "timed_completion_tokens": 681,
+    "tokens_per_second": 58.191859963638684,
+    "estimated_calls": 0,
+    "call_details": [
+      {
+        "call_id": "d0e63ea93f1d4b4c931de0ff0a58e707",
+        "prompt_tokens": 7513,
+        "completion_tokens": 394,
+        "total_tokens": 7907,
+        "cache_read_input_tokens": 0,
+        "reasoning_tokens": 363,
+        "model": "qwen-plus",
+        "provider": "dashscope",
+        "status": "completed",
+        "estimated": false,
+        "duration_seconds": 8.867956500005675,
+        "ttft_seconds": 2.269027800008189,
+        "generation_seconds": 6.5979598999838345,
+        "tokens_per_second": 59.715428097852694,
+        "cache_hit_rate": 0.0
+      },
+      {
+        "call_id": "570fd520a5814281a1fbe9ab6b81e180",
+        "prompt_tokens": 7634,
+        "completion_tokens": 287,
+        "total_tokens": 7921,
+        "cache_read_input_tokens": 7423,
+        "reasoning_tokens": 170,
+        "model": "qwen-plus",
+        "provider": "dashscope",
+        "status": "completed",
+        "estimated": false,
+        "duration_seconds": 5.723498500010464,
+        "ttft_seconds": 0.5949727999977767,
+        "generation_seconds": 5.104707800026517,
+        "tokens_per_second": 56.222610821820034,
+        "cache_hit_rate": 0.9723604925334032
+      }
+    ]
+  }
+}

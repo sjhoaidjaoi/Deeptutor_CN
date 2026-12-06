@@ -1,0 +1,22 @@
+{
+  "generatedAt": "2026-12-06T13:43:00Z",
+  "source": "Read-only audit of GET /api/settings plus existing knowledge-base metadata; credentials were never selected or emitted.",
+  "dashscopeLlm": {
+    "savedConnectionBaseUrl": "https://dashscope.aliyuncs.com/compatible-mode/v1",
+    "model": "qwen-plus",
+    "status": "working"
+  },
+  "dashscopeEmbedding": {
+    "catalogProfileBaseUrl": "https://dashscope.aliyuncs.com/api/v1/services/embeddings/multimodal-embedding/multimodal-embedding",
+    "activeTextEmbeddingEndpoint": "https://dashscope.aliyuncs.com/api/v1/services/embeddings/text-embedding/text-embedding",
+    "model": "text-embedding-v3",
+    "dimension": 1024,
+    "status": "working-with-model-specific-native-endpoint"
+  },
+  "finding": {
+    "id": "BUG-006",
+    "savedUrlIsBusinessSpaceSpecific": false,
+    "currentConfigurationWasChanged": false,
+    "action": "Correct the earlier report wording; retain the working generic DashScope compatible endpoint."
+  }
+}

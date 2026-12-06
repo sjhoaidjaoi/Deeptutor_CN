@@ -1,0 +1,67 @@
+{
+  "generatedAt": "2026-12-06T13:41:00Z",
+  "commands": {
+    "contracts": {
+      "command": "npm run contracts:check",
+      "exitCode": 0
+    },
+    "architecture": {
+      "command": "npm run architecture:check",
+      "exitCode": 0,
+      "modules": 1137,
+      "dependencies": 3744,
+      "violations": 0
+    },
+    "typecheck": {
+      "command": "npm run typecheck",
+      "exitCode": 0
+    },
+    "nodeTests": {
+      "command": "npm run test:node",
+      "exitCode": 1,
+      "passed": 1437,
+      "failed": 1,
+      "total": 1438,
+      "failedTest": "Notebook uses the Prism palette for every saved theme",
+      "error": "a11yDark is absent from the Notebook CSS theme assertion"
+    },
+    "vitest": {
+      "command": "npm run test:unit",
+      "exitCode": 1,
+      "passed": 1795,
+      "failed": 1,
+      "total": 1796,
+      "failedFile": "web/tests/sidebar-lazy-history.spec.tsx",
+      "error": "the test waits for a lazily loaded 'Retained session' row that the current sidebar does not render in this fixture path"
+    },
+    "lint": {
+      "command": "npm run lint",
+      "exitCode": 1,
+      "errors": 2,
+      "warnings": 59,
+      "errorLocations": [
+        "web/components/chat/home/ModelSelector.tsx:404",
+        "web/components/sidebar/ModelGoPromoCard.tsx:30"
+      ],
+      "rule": "react-hooks/set-state-in-effect"
+    },
+    "i18n": {
+      "command": "npm run i18n:check",
+      "exitCode": 0,
+      "usedKeys": 4745,
+      "usedKeysTotal": 4745,
+      "languagesStrictCoverage": 14
+    },
+    "productionBuild": {
+      "command": "npm run build",
+      "exitCode": 0,
+      "staticPages": 46
+    }
+  },
+  "quickCheckAggregate": {
+    "command": "npm run check:fast",
+    "exitCode": 1,
+    "reason": "Node tests stop the aggregate after the a11yDark failure; other checks were run individually and are recorded above."
+  },
+  "status": "FAIL"
+}

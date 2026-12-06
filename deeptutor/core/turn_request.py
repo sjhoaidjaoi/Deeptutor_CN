@@ -267,6 +267,26 @@ class TurnRequest(BaseModel):
             return None
         return value
 
+    @model_validator(mode="after")
+    def _require_meaningful_new_turn_input(self) -> "TurnRequest":
+        """Reject an empty new turn without removing valid structured inputs.
+
+        A prompt may intentionally be empty when its meaning comes from an
+        attachment or a structured note-generation request. Regeneration also
+        reuses an already persisted prompt. Everything else must carry actual
+        user text; otherwise the transport would create a durable turn that
+        can neither answer nor lawfully advance.
+        """
+
+        if (
+            self.content.strip()
+            or self.attachments
+            or self.note_generation is not None
+            or self.regenerate
+        ):
+            return self
+        raise ValueError("A new turn requires message text or an attachment.")
+
     @model_validator(mode="before")
     @classmethod
     def _translate_legacy_runtime_config(cls, value: Any) -> Any:

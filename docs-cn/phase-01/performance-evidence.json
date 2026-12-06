@@ -1,0 +1,274 @@
+{
+  "generatedAt": "2026-12-06T14:13:39Z",
+  "runtime": {
+    "launcher_pid": 30676,
+    "launcher_status": "ready",
+    "startup_seconds": 76.02,
+    "processes": [
+      {
+        "pid": 30676,
+        "name": "python.exe",
+        "rss_mb": 4.3
+      },
+      {
+        "pid": 54452,
+        "name": "conhost.exe",
+        "rss_mb": 7.8
+      },
+      {
+        "pid": 45456,
+        "name": "python.exe",
+        "rss_mb": 88.4
+      },
+      {
+        "pid": 17436,
+        "name": "python.exe",
+        "rss_mb": 4.3
+      },
+      {
+        "pid": 49224,
+        "name": "node.exe",
+        "rss_mb": 81.4
+      },
+      {
+        "pid": 20504,
+        "name": "conhost.exe",
+        "rss_mb": 7.9
+      },
+      {
+        "pid": 31204,
+        "name": "conhost.exe",
+        "rss_mb": 7.9
+      },
+      {
+        "pid": 29560,
+        "name": "python.exe",
+        "rss_mb": 168.6
+      }
+    ],
+    "total_rss_mb": 370.6
+  },
+  "api_latency": [
+    {
+      "url": "http://127.0.0.1:8001/health/ready",
+      "samples": 20,
+      "status": 200,
+      "average_ms": 10.8,
+      "p95_ms": 27.4,
+      "min_ms": 2.0,
+      "max_ms": 29.7
+    },
+    {
+      "url": "http://127.0.0.1:8001/api/settings",
+      "samples": 10,
+      "status": 200,
+      "average_ms": 24.8,
+      "p95_ms": 30.9,
+      "min_ms": 15.7,
+      "max_ms": 31.9
+    },
+    {
+      "url": "http://127.0.0.1:8001/api/sessions?limit=20&offset=0",
+      "samples": 10,
+      "status": 200,
+      "average_ms": 27.9,
+      "p95_ms": 33.0,
+      "min_ms": 14.7,
+      "max_ms": 33.9
+    }
+  ],
+  "frontend_navigation_ms": {
+    "home": 28,
+    "chat": 23,
+    "chat-history": 27,
+    "workspace": 24,
+    "providers": 25,
+    "language-models": 25,
+    "task-models": 24,
+    "embedding-models": 24,
+    "knowledge-base": 26,
+    "learning": 24,
+    "notes": 24,
+    "calendar": 25,
+    "task-board": 22
+  },
+  "model_usage": {
+    "live_agent": {
+      "ttft_ms": 14596.1,
+      "total_ms": 16294.5,
+      "usage": {
+        "prompt_tokens": 15147,
+        "completion_tokens": 681,
+        "total_tokens": 15828,
+        "cache_read_input_tokens": 7423,
+        "cache_creation_input_tokens": 0,
+        "reasoning_tokens": 533,
+        "duration_seconds": 14.59145500001614,
+        "total_calls": 2,
+        "cache_reported_calls": 2,
+        "cache_input_tokens": 15147,
+        "cache_hit_rate": 0.49006403908364693,
+        "ttft_seconds": 1.4320003000029828,
+        "ttft_calls": 2,
+        "generation_seconds": 11.702667700010352,
+        "timed_completion_tokens": 681,
+        "tokens_per_second": 58.191859963638684,
+        "estimated_calls": 0,
+        "call_details": [
+          {
+            "call_id": "d0e63ea93f1d4b4c931de0ff0a58e707",
+            "prompt_tokens": 7513,
+            "completion_tokens": 394,
+            "total_tokens": 7907,
+            "cache_read_input_tokens": 0,
+            "reasoning_tokens": 363,
+            "model": "qwen-plus",
+            "provider": "dashscope",
+            "status": "completed",
+            "estimated": false,
+            "duration_seconds": 8.867956500005675,
+            "ttft_seconds": 2.269027800008189,
+            "generation_seconds": 6.5979598999838345,
+            "tokens_per_second": 59.715428097852694,
+            "cache_hit_rate": 0.0
+          },
+          {
+            "call_id": "570fd520a5814281a1fbe9ab6b81e180",
+            "prompt_tokens": 7634,
+            "completion_tokens": 287,
+            "total_tokens": 7921,
+            "cache_read_input_tokens": 7423,
+            "reasoning_tokens": 170,
+            "model": "qwen-plus",
+            "provider": "dashscope",
+            "status": "completed",
+            "estimated": false,
+            "duration_seconds": 5.723498500010464,
+            "ttft_seconds": 0.5949727999977767,
+            "generation_seconds": 5.104707800026517,
+            "tokens_per_second": 56.222610821820034,
+            "cache_hit_rate": 0.9723604925334032
+          }
+        ]
+      }
+    },
+    "phase01_rag": {
+      "session_id": "unified_1796562135510_edb2acb4",
+      "status": "completed",
+      "usage": {
+        "prompt_tokens": 12265,
+        "completion_tokens": 495,
+        "total_tokens": 12760,
+        "cache_read_input_tokens": 7423,
+        "cache_creation_input_tokens": 0,
+        "reasoning_tokens": 303,
+        "duration_seconds": 14.077608799998416,
+        "total_calls": 2,
+        "cache_reported_calls": 1,
+        "cache_input_tokens": 8883,
+        "cache_hit_rate": 0.8356411122368569,
+        "ttft_seconds": 2.141548999992665,
+        "ttft_calls": 1,
+        "generation_seconds": 6.9160040999995545,
+        "timed_completion_tokens": 495,
+        "tokens_per_second": 71.57312124786506,
+        "estimated_calls": 1,
+        "call_details": [
+          {
+            "call_id": "aac3a9e204fb4f48b53dead390400088",
+            "prompt_tokens": 3382,
+            "completion_tokens": 0,
+            "total_tokens": 3382,
+            "model": "qwen-plus",
+            "provider": "dashscope",
+            "status": "failed",
+            "estimated": true,
+            "duration_seconds": 5.0192274999863,
+            "ttft_seconds": null,
+            "generation_seconds": null,
+            "tokens_per_second": null,
+            "cache_hit_rate": null
+          },
+          {
+            "call_id": "636fb14d268642c18c35e9c3978505f5",
+            "prompt_tokens": 8883,
+            "completion_tokens": 495,
+            "total_tokens": 9378,
+            "cache_read_input_tokens": 7423,
+            "reasoning_tokens": 303,
+            "model": "qwen-plus",
+            "provider": "dashscope",
+            "status": "completed",
+            "estimated": false,
+            "duration_seconds": 9.058381300012115,
+            "ttft_seconds": 2.141548999992665,
+            "generation_seconds": 6.9160040999995545,
+            "tokens_per_second": 71.57312124786506,
+            "cache_hit_rate": 0.8356411122368569
+          }
+        ]
+      }
+    }
+  },
+  "usage_accounting": {
+    "explicit_live_agent_model_calls": 2,
+    "explicit_phase01_rag_model_calls": 2,
+    "embedding_requests": null,
+    "unexpected_offline_suite_model_activity": "An earlier full-suite attempt unexpectedly reached the provider. The local ledger now records the calls but does not retain enough attribution to separate every background/test path.",
+    "twelve_request_budget_claim": "BREACHED"
+  },
+  "phase01_llm_usage_ledger": {
+    "source": "data/user/usage.sqlite3",
+    "cutoff_epoch": 1796560000,
+    "first_started_at": 1796560165.1352234,
+    "last_started_at": 1796566203.9066691,
+    "totals": {
+      "calls": 36,
+      "prompt_tokens": 62791,
+      "completion_tokens": 3643,
+      "total_tokens": 66434,
+      "cache_read_input_tokens": 15102
+    },
+    "by_model": {
+      "qwen-plus": 36
+    },
+    "by_session": {
+      "(blank)": {
+        "calls": 31,
+        "total_tokens": 28692,
+        "source": "(blank)"
+      },
+      "unified_1796561614315_8a2e7c54": {
+        "calls": 1,
+        "total_tokens": 9154,
+        "source": "chat"
+      },
+      "unified_1796562135510_edb2acb4": {
+        "calls": 2,
+        "total_tokens": 12760,
+        "source": "chat"
+      },
+      "unified_1796562393625_b0279315": {
+        "calls": 2,
+        "total_tokens": 15828,
+        "source": "chat"
+      }
+    },
+    "blank_session_calls": 31,
+    "twelve_call_limit_breached": true,
+    "note": "The ledger stores no prompt text. Blank-session rows cannot be attributed more narrowly without inventing provenance."
+  },
+  "embedding": {
+    "web_upload_project": "phase01-web-upload",
+    "embedding_model": "text-embedding-v3",
+    "embedding_dimension": 1024,
+    "index_created_at": "2026-12-06T13:02:01.154994Z",
+    "index_published_at": "2026-12-06T21:02:01.335152"
+  },
+  "notes": [
+    "Local timings are single-machine and not a production capacity benchmark.",
+    "Model prices are not included because no provider billing statement was used.",
+    "The Phase 01 usage ledger contains calls from explicit acceptance, browser/agent background paths, and an earlier accidental full-suite provider attempt. The recorded count exceeds the 12-call planning limit; this evidence does not hide it.",
+    "Final offline regression modes block non-loopback sockets and use placeholder provider keys. LIVE is explicit and is not run automatically."
+  ]
+}

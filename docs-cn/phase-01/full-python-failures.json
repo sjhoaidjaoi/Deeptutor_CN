@@ -1,0 +1,506 @@
+{
+  "source": ".pytest_tmp\\cn-regression\\full-python-suite--offline-wide--explicit-live-tests-excluded-.stdout.log",
+  "summary_line": "89 failed, 15235 passed, 222 skipped, 55 warnings, 1 error, 31 subtests passed in 1417.79s",
+  "counts": {
+    "failed": 89,
+    "passed": 15235,
+    "skipped": 222,
+    "errors": 1
+  },
+  "failure_or_error_items": 90,
+  "by_file": {
+    "tests/video_learning/test_invidious_account.py": 11,
+    "tests/multi_user/test_kb_move.py": 8,
+    "tests/services/cli_apps/test_installer_recovery.py": 5,
+    "tests/services/workspace/test_data_migration.py": 5,
+    "tests/api/test_render_storage.py": 4,
+    "tests/app/test_lost_ack_resend_reuses_session.py": 4,
+    "tests/services/cli_apps/test_installer.py": 4,
+    "tests/services/memory/test_snapshot_adapters.py": 4,
+    "tests/core/test_builtin_tools.py": 3,
+    "tests/reading/test_ingestion.py": 3,
+    "tests/scripts/test_update.py": 3,
+    "tests/services/sandbox/test_sandbox.py": 3,
+    "tests/api/test_output_files.py": 2,
+    "tests/cli/test_notebook_cli.py": 2,
+    "tests/reading/test_router.py": 2,
+    "tests/services/rag/test_lightrag_ingress.py": 2,
+    "tests/services/skill/test_skill_hub.py": 2,
+    "deeptutor/learning/tests/test_v2_migration.py": 1,
+    "tests/api/test_plugins_router.py": 1,
+    "tests/app/test_multiworker_turn_reply_after_queue_drop.py": 1,
+    "tests/app/test_waiting_turn_recovery.py": 1,
+    "tests/knowledge/test_manager_concurrent_reads.py": 1,
+    "tests/plugins/test_frontend.py": 1,
+    "tests/reading/test_engine.py": 1,
+    "tests/reading/test_epub_bilingual.py": 1,
+    "tests/reading/test_epub_bilingual_units.py": 1,
+    "tests/reading/test_reading_captions.py": 1,
+    "tests/scripts/test_pre_commit_hook.py": 1,
+    "tests/services/cli_apps/test_provider.py": 1,
+    "tests/services/cli_apps/test_python_platform_install.py": 1,
+    "tests/services/learning_journal/test_store.py": 1,
+    "tests/services/parsing/test_cache.py": 1,
+    "tests/services/partners/test_safe_filename.py": 1,
+    "tests/services/rag/test_exercise_scope.py": 1,
+    "tests/services/rag/test_source_visual_grounding.py": 1,
+    "tests/services/session/test_sqlite_store.py": 1,
+    "tests/services/storage/test_attachment_store_writes.py": 1,
+    "tests/services/test_acp_backend.py": 1,
+    "tests/services/test_singleflight_cache.py": 1,
+    "tests/services/workspace/test_content_workspace.py": 1
+  },
+  "items": [
+    {
+      "kind": "FAILED",
+      "file": "tests/api/test_output_files.py",
+      "test": "test_symlink_outside_user_root_is_rejected"
+    },
+    {
+      "kind": "FAILED",
+      "file": "tests/api/test_output_files.py",
+      "test": "test_absolute_parent_and_symlink_escapes_are_rejected"
+    },
+    {
+      "kind": "FAILED",
+      "file": "tests/api/test_plugins_router.py",
+      "test": "test_real_wheel_http_flow_uses_managed_worker_subprocess"
+    },
+    {
+      "kind": "FAILED",
+      "file": "tests/api/test_render_storage.py",
+      "test": "test_symlinks_never_delete_the_target[media]"
+    },
+    {
+      "kind": "FAILED",
+      "file": "tests/api/test_render_storage.py",
+      "test": "test_symlinks_never_delete_the_target[child]"
+    },
+    {
+      "kind": "FAILED",
+      "file": "tests/api/test_render_storage.py",
+      "test": "test_symlinks_never_delete_the_target[artifact-parent]"
+    },
+    {
+      "kind": "FAILED",
+      "file": "tests/api/test_render_storage.py",
+      "test": "test_chat_output_actions_reject_symlinked_paths"
+    },
+    {
+      "kind": "FAILED",
+      "file": "tests/app/test_lost_ack_resend_reuses_session.py",
+      "test": "test_resend_while_submission_is_still_parked_replays_the_same_turn"
+    },
+    {
+      "kind": "FAILED",
+      "file": "tests/app/test_lost_ack_resend_reuses_session.py",
+      "test": "test_resend_after_worker_lost_reap_reuses_session_and_user_message"
+    },
+    {
+      "kind": "FAILED",
+      "file": "tests/app/test_lost_ack_resend_reuses_session.py",
+      "test": "test_cancelling_the_zombie_opens_the_same_resend_path"
+    },
+    {
+      "kind": "FAILED",
+      "file": "tests/app/test_lost_ack_resend_reuses_session.py",
+      "test": "test_resend_cannot_swap_content_after_the_zombie_failed"
+    },
+    {
+      "kind": "FAILED",
+      "file": "tests/app/test_multiworker_turn_reply_after_queue_drop.py",
+      "test": "test_reply_accepted_after_local_queue_dropped_is_never_delivered"
+    },
+    {
+      "kind": "FAILED",
+      "file": "tests/app/test_waiting_turn_recovery.py",
+      "test": "test_live_owner_still_receives_replies"
+    },
+    {
+      "kind": "FAILED",
+      "file": "tests/cli/test_notebook_cli.py",
+      "test": "test_notebook_add_md_creates_record"
+    },
+    {
+      "kind": "FAILED",
+      "file": "tests/cli/test_notebook_cli.py",
+      "test": "test_notebook_replace_md_updates_record"
+    },
+    {
+      "kind": "FAILED",
+      "file": "tests/core/test_builtin_tools.py",
+      "test": "test_exec_tool_runs_python_source_by_default"
+    },
+    {
+      "kind": "FAILED",
+      "file": "tests/core/test_builtin_tools.py",
+      "test": "test_exec_tool_runs_python_via_sandbox"
+    },
+    {
+      "kind": "FAILED",
+      "file": "tests/core/test_builtin_tools.py",
+      "test": "test_exec_tool_compiles_cpp"
+    },
+    {
+      "kind": "FAILED",
+      "file": "tests/knowledge/test_manager_concurrent_reads.py",
+      "test": "test_windows_reader_does_not_take_an_exclusive_lock"
+    },
+    {
+      "kind": "FAILED",
+      "file": "tests/multi_user/test_kb_move.py",
+      "test": "test_move_one_kb_into_nonempty_workspace_preserves_bytes_and_references"
+    },
+    {
+      "kind": "FAILED",
+      "file": "tests/multi_user/test_kb_move.py",
+      "test": "test_legacy_account_selection_redirect_is_private_to_owner"
+    },
+    {
+      "kind": "FAILED",
+      "file": "tests/multi_user/test_kb_move.py",
+      "test": "test_saved_general_chat_legacy_selection_is_rewritten_on_move"
+    },
+    {
+      "kind": "FAILED",
+      "file": "tests/multi_user/test_kb_move.py",
+      "test": "test_owner_can_move_kb_excluded_from_general_chat_selection"
+    },
+    {
+      "kind": "FAILED",
+      "file": "tests/multi_user/test_kb_move.py",
+      "test": "test_moved_away_name_cannot_be_registered_by_connected_providers"
+    },
+    {
+      "kind": "FAILED",
+      "file": "tests/multi_user/test_kb_move.py",
+      "test": "test_moved_llamaindex_retrieval_keeps_citations_and_images"
+    },
+    {
+      "kind": "FAILED",
+      "file": "tests/multi_user/test_kb_move.py",
+      "test": "test_moved_lightrag_search_opens_published_native_workspace"
+    },
+    {
+      "kind": "FAILED",
+      "file": "tests/multi_user/test_kb_move.py",
+      "test": "test_upload_to_moved_kb_background_task_uses_its_storage_scope"
+    },
+    {
+      "kind": "FAILED",
+      "file": "tests/plugins/test_frontend.py",
+      "test": "test_frontend_asset_resolution_rejects_symlinks"
+    },
+    {
+      "kind": "FAILED",
+      "file": "tests/reading/test_engine.py",
+      "test": "test_epub_store_keeps_original_but_legacy_pdf_flag_stays_false"
+    },
+    {
+      "kind": "FAILED",
+      "file": "tests/reading/test_epub_bilingual.py",
+      "test": "test_concurrent_delete_cannot_overwrite_a_new_pairing"
+    },
+    {
+      "kind": "FAILED",
+      "file": "tests/reading/test_epub_bilingual_units.py",
+      "test": "test_outline_title_overlap_scores_without_metadata"
+    },
+    {
+      "kind": "FAILED",
+      "file": "tests/reading/test_ingestion.py",
+      "test": "test_web_import_is_rich_localizes_images_and_preserves_old_revision"
+    },
+    {
+      "kind": "FAILED",
+      "file": "tests/reading/test_ingestion.py",
+      "test": "test_revision_migration_reanchors_reliable_quote"
+    },
+    {
+      "kind": "FAILED",
+      "file": "tests/reading/test_ingestion.py",
+      "test": "test_revision_migration_checks_each_material_annotation_file"
+    },
+    {
+      "kind": "FAILED",
+      "file": "tests/reading/test_router.py",
+      "test": "test_media_without_speech_stays_playable_instead_of_failing"
+    },
+    {
+      "kind": "FAILED",
+      "file": "tests/reading/test_router.py",
+      "test": "test_epub_contract_exposes_source_refs_original_and_position"
+    },
+    {
+      "kind": "FAILED",
+      "file": "tests/scripts/test_pre_commit_hook.py",
+      "test": "test_hook_stops_when_repo_hygiene_fails"
+    },
+    {
+      "kind": "FAILED",
+      "file": "tests/scripts/test_update.py",
+      "test": "test_update_fast_forwards_the_current_non_main_branch"
+    },
+    {
+      "kind": "FAILED",
+      "file": "tests/scripts/test_update.py",
+      "test": "test_update_refuses_tracked_local_changes"
+    },
+    {
+      "kind": "FAILED",
+      "file": "tests/scripts/test_update.py",
+      "test": "test_update_refuses_diverged_branches"
+    },
+    {
+      "kind": "FAILED",
+      "file": "tests/services/cli_apps/test_installer.py",
+      "test": "test_a_python_app_gets_its_own_venv_and_the_pinned_requirement"
+    },
+    {
+      "kind": "FAILED",
+      "file": "tests/services/cli_apps/test_installer.py",
+      "test": "test_a_failed_update_puts_the_working_install_back"
+    },
+    {
+      "kind": "FAILED",
+      "file": "tests/services/cli_apps/test_installer.py",
+      "test": "test_a_successful_install_records_what_it_can_be_checked_against"
+    },
+    {
+      "kind": "FAILED",
+      "file": "tests/services/cli_apps/test_installer.py",
+      "test": "test_a_floating_third_party_install_records_no_pin"
+    },
+    {
+      "kind": "FAILED",
+      "file": "tests/services/cli_apps/test_installer_recovery.py",
+      "test": "test_a_rollback_that_cannot_clear_the_partial_env_still_fails_cleanly"
+    },
+    {
+      "kind": "FAILED",
+      "file": "tests/services/cli_apps/test_installer_recovery.py",
+      "test": "test_a_blocked_restore_reports_both_failures_and_keeps_the_backup"
+    },
+    {
+      "kind": "FAILED",
+      "file": "tests/services/cli_apps/test_installer_recovery.py",
+      "test": "test_a_stale_backup_with_a_partial_env_is_refused_not_overwritten"
+    },
+    {
+      "kind": "FAILED",
+      "file": "tests/services/cli_apps/test_installer_recovery.py",
+      "test": "test_a_stale_backup_without_a_current_env_is_refused_too"
+    },
+    {
+      "kind": "FAILED",
+      "file": "tests/services/cli_apps/test_installer_recovery.py",
+      "test": "test_a_move_aside_that_fails_leaves_the_working_install_alone"
+    },
+    {
+      "kind": "FAILED",
+      "file": "tests/services/cli_apps/test_provider.py",
+      "test": "test_the_apps_own_bin_comes_first_and_the_host_path_is_not_discarded"
+    },
+    {
+      "kind": "FAILED",
+      "file": "tests/services/cli_apps/test_python_platform_install.py",
+      "test": "test_run_app_sends_a_literal_argv_and_no_host_secrets[posix]"
+    },
+    {
+      "kind": "FAILED",
+      "file": "tests/services/learning_journal/test_store.py",
+      "test": "test_two_workers_do_not_drop_confirmed_records"
+    },
+    {
+      "kind": "FAILED",
+      "file": "tests/services/memory/test_snapshot_adapters.py",
+      "test": "test_partner_sessions_become_tagged_entities"
+    },
+    {
+      "kind": "FAILED",
+      "file": "tests/services/memory/test_snapshot_adapters.py",
+      "test": "test_archived_sessions_included_and_flagged"
+    },
+    {
+      "kind": "FAILED",
+      "file": "tests/services/memory/test_snapshot_adapters.py",
+      "test": "test_missing_config_uses_dir_id_as_name"
+    },
+    {
+      "kind": "FAILED",
+      "file": "tests/services/memory/test_snapshot_adapters.py",
+      "test": "test_fingerprint_changes_when_conversation_grows"
+    },
+    {
+      "kind": "FAILED",
+      "file": "tests/services/parsing/test_cache.py",
+      "test": "test_load_ir_absolutizes_relative_img_paths"
+    },
+    {
+      "kind": "FAILED",
+      "file": "tests/services/partners/test_safe_filename.py",
+      "test": "test_safe_filename_strips_embedded_null_byte"
+    },
+    {
+      "kind": "FAILED",
+      "file": "tests/services/rag/test_exercise_scope.py",
+      "test": "ExerciseScopeTests::test_scope_cannot_read_outside_raw"
+    },
+    {
+      "kind": "FAILED",
+      "file": "tests/services/rag/test_lightrag_ingress.py",
+      "test": "test_bundle_payload_rejects_a_symlinked_parent"
+    },
+    {
+      "kind": "FAILED",
+      "file": "tests/services/rag/test_lightrag_ingress.py",
+      "test": "test_source_and_assets_reject_links"
+    },
+    {
+      "kind": "FAILED",
+      "file": "tests/services/rag/test_source_visual_grounding.py",
+      "test": "test_source_access_is_bounded_to_managed_kb"
+    },
+    {
+      "kind": "FAILED",
+      "file": "tests/services/sandbox/test_sandbox.py",
+      "test": "test_bwrap_mounts_only_the_active_virtualenv_read_only"
+    },
+    {
+      "kind": "FAILED",
+      "file": "tests/services/sandbox/test_sandbox.py",
+      "test": "test_bwrap_mounts_only_the_uv_python_runtime_roots"
+    },
+    {
+      "kind": "FAILED",
+      "file": "tests/services/sandbox/test_sandbox.py",
+      "test": "test_runner_server_rejects_workdir_outside_allowed_roots"
+    },
+    {
+      "kind": "FAILED",
+      "file": "tests/services/session/test_sqlite_store.py",
+      "test": "test_sqlite_store_migrates_legacy_chat_history_db"
+    },
+    {
+      "kind": "FAILED",
+      "file": "tests/services/skill/test_skill_hub.py",
+      "test": "test_install_tree_skips_disallowed_files_and_rejects_symlinks"
+    },
+    {
+      "kind": "FAILED",
+      "file": "tests/services/skill/test_skill_hub.py",
+      "test": "test_command_provider_failure_cleans_up"
+    },
+    {
+      "kind": "FAILED",
+      "file": "tests/services/storage/test_attachment_store_writes.py",
+      "test": "test_put_shortens_names_that_exceed_the_filesystem_limit[filename0]"
+    },
+    {
+      "kind": "FAILED",
+      "file": "tests/services/test_acp_backend.py",
+      "test": "test_real_agent_with_closed_stdout_is_reaped"
+    },
+    {
+      "kind": "FAILED",
+      "file": "tests/services/test_singleflight_cache.py",
+      "test": "test_abandoned_producer_failure_is_cleaned_up_and_can_be_retried"
+    },
+    {
+      "kind": "FAILED",
+      "file": "tests/services/workspace/test_content_workspace.py",
+      "test": "test_execution_results_expose_only_workspace_relative_paths"
+    },
+    {
+      "kind": "FAILED",
+      "file": "tests/services/workspace/test_data_migration.py",
+      "test": "test_export_checksums_and_symlink_exclusion"
+    },
+    {
+      "kind": "FAILED",
+      "file": "tests/services/workspace/test_data_migration.py",
+      "test": "test_move_chat_preserves_presented_file_and_denies_source"
+    },
+    {
+      "kind": "FAILED",
+      "file": "tests/services/workspace/test_data_migration.py",
+      "test": "test_initialized_empty_feature_can_receive_migration"
+    },
+    {
+      "kind": "FAILED",
+      "file": "tests/services/workspace/test_data_migration.py",
+      "test": "test_corrupt_book_manifest_and_feature_json_are_skipped_with_warnings"
+    },
+    {
+      "kind": "FAILED",
+      "file": "tests/services/workspace/test_data_migration.py",
+      "test": "test_migration_preview_returns_skip_warnings"
+    },
+    {
+      "kind": "FAILED",
+      "file": "tests/video_learning/test_invidious_account.py",
+      "test": "test_authorization_uses_minimal_scopes_and_one_time_state"
+    },
+    {
+      "kind": "FAILED",
+      "file": "tests/video_learning/test_invidious_account.py",
+      "test": "test_callback_cannot_be_replayed_or_used_by_another_owner"
+    },
+    {
+      "kind": "FAILED",
+      "file": "tests/video_learning/test_invidious_account.py",
+      "test": "test_pending_callback_claim_is_atomic_across_workers"
+    },
+    {
+      "kind": "FAILED",
+      "file": "tests/video_learning/test_invidious_account.py",
+      "test": "test_expired_callback_is_rejected_and_never_writes_a_token"
+    },
+    {
+      "kind": "FAILED",
+      "file": "tests/video_learning/test_invidious_account.py",
+      "test": "test_token_missing_disconnect_scope_is_rejected"
+    },
+    {
+      "kind": "FAILED",
+      "file": "tests/video_learning/test_invidious_account.py",
+      "test": "test_failed_preference_verification_never_writes_a_token"
+    },
+    {
+      "kind": "FAILED",
+      "file": "tests/video_learning/test_invidious_account.py",
+      "test": "test_default_callback_never_trusts_request_host_headers"
+    },
+    {
+      "kind": "FAILED",
+      "file": "tests/video_learning/test_invidious_account.py",
+      "test": "test_router_authorize_callback_status_and_disconnect"
+    },
+    {
+      "kind": "FAILED",
+      "file": "tests/video_learning/test_invidious_account.py",
+      "test": "test_authorization_uses_public_origin_and_preserves_private_transport"
+    },
+    {
+      "kind": "FAILED",
+      "file": "tests/video_learning/test_invidious_account.py",
+      "test": "test_real_invidious_callback_encoding[False]"
+    },
+    {
+      "kind": "FAILED",
+      "file": "tests/video_learning/test_invidious_account.py",
+      "test": "test_real_invidious_callback_encoding[True]"
+    },
+    {
+      "kind": "FAILED",
+      "file": "deeptutor/learning/tests/test_v2_migration.py",
+      "test": "test_process_concurrent_initialization_creates_one_archive"
+    },
+    {
+      "kind": "ERROR",
+      "file": "tests/reading/test_reading_captions.py",
+      "test": "test_caption_material_media_writes_back"
+    }
+  ],
+  "note": "Only the compact FAILED/ERROR entries are indexed. Full tracebacks remain in the ignored raw pytest log and may contain local, non-secret paths."
+}

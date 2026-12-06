@@ -1,0 +1,66 @@
+{
+  "generatedAt": "2026-12-06T13:41:37Z",
+  "evidenceOrigin": "Existing Phase 01 live run; no additional model or embedding request was made while assembling this record.",
+  "knowledgeBase": {
+    "name": "phase01-web-upload",
+    "provider": "llamaindex",
+    "document": "docs-cn/phase-01/test-fixtures/web-upload-facts.md",
+    "status": "ready",
+    "documentCount": 1,
+    "embeddingModel": "text-embedding-v3",
+    "embeddingDimension": 1024,
+    "indexVersion": "version-1",
+    "indexSignature": "2aab35570ded68f2",
+    "retrievalMode": "vector-only",
+    "hybridFallbackReason": "llama-index-retrievers-bm25 is not installed for Python 3.14"
+  },
+  "retrieval": {
+    "queryCode": "WINDWARD-KOALA-482",
+    "independentTopScore": 0.5556,
+    "retrievalLatencyMs": 6397.2,
+    "sourceDocument": "web-upload-facts.md"
+  },
+  "ragSession": {
+    "sessionId": "unified_1796562135510_edb2acb4",
+    "turnId": "turn_1796562135549_9513aa3e68",
+    "status": "completed",
+    "question": "根据知识库 phase01-web-upload，WINDWARD-KOALA-482 对应的主节点端口、中文术语和徽章分别是什么？只根据资料回答，并给出处。",
+    "requiredFacts": {
+      "mainNodePort": "7429",
+      "chineseTerm": "并行调度回声",
+      "badge": "ECHO-CREDIT-7"
+    },
+    "answerContainsAllRequiredFacts": true,
+    "answerContainsKnowledgeBaseName": true,
+    "answerContainsDocumentSource": true,
+    "sourceSimilarity": 0.7035,
+    "clientTtftMs": 13569.7,
+    "clientTotalMs": 16028.8,
+    "usage": {
+      "promptTokens": 12265,
+      "completionTokens": 495,
+      "totalTokens": 12760,
+      "totalCalls": 2,
+      "failedEstimatedCalls": 1,
+      "successfulProviderCalls": 1
+    }
+  },
+  "screenshot": "docs-cn/phase-01/screenshots/desktop-rag-answer.png",
+  "webUploadEvidence": "docs-cn/phase-01/web-upload-evidence.json",
+  "postRestartVerification": {
+    "verifiedAt": "2026-12-06T14:13:28Z",
+    "launcherPid": 30676,
+    "backendReady": true,
+    "webStatus": 200,
+    "knowledgeBaseStatus": "ready",
+    "activeSignature": "2aab35570ded68f2",
+    "needsReindex": false,
+    "rawDocuments": 1,
+    "embeddingModel": "text-embedding-v3",
+    "embeddingDimension": 1024,
+    "ragSessionStatus": "completed",
+    "answerContains7429": true,
+    "answerContainsEchoCredit7": true
+  },
+  "passed": true
+}

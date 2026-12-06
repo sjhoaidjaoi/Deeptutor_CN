@@ -1,0 +1,165 @@
+{
+  "phase": "01",
+  "generatedAt": "2026-12-06T14:14:00Z",
+  "sourceBaseline": {
+    "repository": "https://github.com/HKUDS/DeepTutor.git",
+    "version": "v1.7.5",
+    "upstreamCommit": "a3bbcc70b34bd19d603df1c702cc40c5936105a7",
+    "phase00Commit": "e4d5cc45423afe27a94505634d84b85d7149f724",
+    "phase00R1Commit": "921d8be2f9984a933c9aeb67b20c0f9d2188c23d",
+    "acceptedTag": "baseline/phase-00-accepted",
+    "branch": "develop-cn"
+  },
+  "businessSourceChanges": [
+    "deeptutor/core/turn_request.py"
+  ],
+  "statuses": {
+    "SOURCE_BASELINE_STATUS": "PASS",
+    "FEATURE_MATRIX_STATUS": "PASS",
+    "UI_BASELINE_STATUS": "PASS",
+    "BACKEND_TEST_STATUS": "FAIL",
+    "FRONTEND_TEST_STATUS": "FAIL",
+    "AGENT_REGRESSION_STATUS": "PASS",
+    "RAG_REGRESSION_STATUS": "PASS",
+    "EMPTY_MESSAGE_FIX_STATUS": "PASS",
+    "API_CONTRACT_STATUS": "PASS",
+    "PERFORMANCE_BASELINE_STATUS": "PASS",
+    "REGRESSION_RUNNER_STATUS": "PASS",
+    "SECURITY_STATUS": "PASS",
+    "GIT_STATUS": "PASS",
+    "PHASE_01_STATUS": "BLOCKED"
+  },
+  "featureMatrix": {
+    "featureCount": 29,
+    "verified": 14,
+    "partiallyVerified": 15,
+    "pathCheck": "all listed source and test paths exist"
+  },
+  "ui": {
+    "browser": "Google Chrome 158.0.8127.108",
+    "pages": 13,
+    "viewports": 2,
+    "checks": 26,
+    "http200": 26,
+    "horizontalOverflow": 0,
+    "blockingConsoleErrors": 0,
+    "pageErrors": 0,
+    "httpErrors": 0,
+    "unexpectedFailedRequests": 0,
+    "screenshotCount": 30,
+    "passed": true
+  },
+  "tests": {
+    "pythonCollected": 15546,
+    "pythonFull": {
+      "passed": 15235,
+      "failed": 89,
+      "skipped": 222,
+      "errors": 1,
+      "durationSeconds": 1417.79,
+      "failureIndex": "docs-cn/phase-01/full-python-failures.json"
+    },
+    "targeted": {
+      "emptyMessage": "11 passed",
+      "emptyWebSocket": "4 passed",
+      "requestAndRegenerate": "61 passed",
+      "offlineAgent": "1 passed",
+      "sqliteStore": "52 passed, 1 failed"
+    },
+    "frontend": {
+      "node": "1437 passed, 1 failed, 1438 total",
+      "vitest": "1795 passed, 1 failed, 1796 total",
+      "typecheck": "PASS",
+      "architecture": "PASS",
+      "contracts": "PASS",
+      "i18n": "PASS",
+      "lint": "2 errors, 59 warnings",
+      "productionBuild": "PASS"
+    }
+  },
+  "agent": {
+    "offline": true,
+    "live": true,
+    "liveSessionId": "unified_1796562393625_b0279315",
+    "tool": "workspace_list",
+    "toolCallObserved": true,
+    "toolResultObserved": true,
+    "terminal": "done",
+    "ttftMs": 14596.1,
+    "totalMs": 16294.5,
+    "tokens": 15828
+  },
+  "rag": {
+    "knowledgeBase": "phase01-web-upload",
+    "webUploadVerified": true,
+    "status": "ready",
+    "embeddingModel": "text-embedding-v3",
+    "embeddingDimension": 1024,
+    "indexVersion": "version-1",
+    "indexSignature": "2aab35570ded68f2",
+    "retrievalMode": "vector-only",
+    "ragSessionId": "unified_1796562135510_edb2acb4",
+    "requiredFactsVerified": true,
+    "sourceVerified": true,
+    "restartPersistenceVerified": true,
+    "clientTtftMs": 13569.7,
+    "clientTotalMs": 16028.8,
+    "tokens": 12760
+  },
+  "emptyMessageFix": {
+    "sourceFile": "deeptutor/core/turn_request.py",
+    "blankInputRejected": true,
+    "attachmentPreserved": true,
+    "noteGenerationPreserved": true,
+    "regenerationPreserved": true,
+    "connectionUsableAfterReject": true
+  },
+  "apiContract": {
+    "openapiVersion": "1.0.0",
+    "paths": 621,
+    "operations": 747,
+    "websocketProtocol": "2.0",
+    "clientCommands": 11,
+    "streamEventTypes": 15
+  },
+  "performance": {
+    "stopSeconds": 7.96,
+    "startupSeconds": 76.02,
+    "processRssMb": 370.6,
+    "ephemeralClientTtftMs": 13569.7,
+    "ephemeralClientTotalMs": 16028.8,
+    "retrievalMs": 6397.2,
+    "llmCalls": 36,
+    "llmTokens": 66434,
+    "blankSessionCalls": 31,
+    "twelveCallPlanningLimitBreached": true,
+    "embeddingRequestCount": null
+  },
+  "regressionRuns": {
+    "quick": {
+      "passed": true,
+      "steps": 5,
+      "result": "docs-cn/phase-01/test-runs/quick.json"
+    },
+    "core": {
+      "passed": false,
+      "steps": 10,
+      "failedSteps": 2,
+      "result": "docs-cn/phase-01/test-runs/core.json"
+    },
+    "full": {
+      "passed": false,
+      "steps": 10,
+      "failedSteps": 2,
+      "result": "docs-cn/phase-01/test-runs/full.json"
+    },
+    "liveRepeated": false
+  },
+  "security": {
+    "workingTreeScanPassed": true,
+    "stagedScanPassed": true,
+    "privateDataIgnored": true,
+    "credentialsExposed": false
+  },
+  "phaseConclusion": "Engineering deliverables are present, but formal Phase 01 acceptance is blocked by unresolved Python/frontend failures and the recorded provider-call budget breach."
+}

@@ -1,0 +1,924 @@
+{
+  "generatedAt": "2026-12-06T14:10:31.717Z",
+  "baseUrl": "http://127.0.0.1:3782",
+  "browser": "Google Chrome 158.0.8127.108",
+  "viewports": [
+    {
+      "id": "desktop",
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "id": "mobile",
+      "width": 390,
+      "height": 844
+    }
+  ],
+  "pages": [
+    {
+      "viewport": {
+        "id": "desktop",
+        "width": 1440,
+        "height": 900
+      },
+      "name": "home",
+      "route": "/",
+      "status": 200,
+      "navigationMs": 28,
+      "title": "DeepTutor",
+      "url": "http://127.0.0.1:3782/chat?dt_workspace=",
+      "bodyTextLength": 1718,
+      "scrollWidth": 1440,
+      "clientWidth": 1440,
+      "horizontalOverflow": false,
+      "visibleButtonCount": 45,
+      "disabledButtonCount": 2,
+      "backgroundColor": "rgb(255, 255, 255)"
+    },
+    {
+      "viewport": {
+        "id": "desktop",
+        "width": 1440,
+        "height": 900
+      },
+      "name": "chat",
+      "route": "/chat",
+      "status": 200,
+      "navigationMs": 23,
+      "title": "DeepTutor",
+      "url": "http://127.0.0.1:3782/chat?dt_workspace=",
+      "bodyTextLength": 1709,
+      "scrollWidth": 1440,
+      "clientWidth": 1440,
+      "horizontalOverflow": false,
+      "visibleButtonCount": 45,
+      "disabledButtonCount": 2,
+      "backgroundColor": "rgb(255, 255, 255)"
+    },
+    {
+      "viewport": {
+        "id": "desktop",
+        "width": 1440,
+        "height": 900
+      },
+      "name": "chat-history",
+      "route": "/chat/unified_1796559278247_53b6e76e",
+      "status": 200,
+      "navigationMs": 27,
+      "title": "DeepTutor",
+      "url": "http://127.0.0.1:3782/chat/unified_1796559278247_53b6e76e?dt_workspace=",
+      "bodyTextLength": 4226,
+      "scrollWidth": 1440,
+      "clientWidth": 1440,
+      "horizontalOverflow": false,
+      "visibleButtonCount": 54,
+      "disabledButtonCount": 1,
+      "backgroundColor": "rgb(255, 255, 255)"
+    },
+    {
+      "viewport": {
+        "id": "desktop",
+        "width": 1440,
+        "height": 900
+      },
+      "name": "workspace",
+      "route": "/space",
+      "status": 200,
+      "navigationMs": 24,
+      "title": "DeepTutor",
+      "url": "http://127.0.0.1:3782/space?dt_workspace=",
+      "bodyTextLength": 1013,
+      "scrollWidth": 1440,
+      "clientWidth": 1440,
+      "horizontalOverflow": false,
+      "visibleButtonCount": 11,
+      "disabledButtonCount": 0,
+      "backgroundColor": "rgb(255, 255, 255)"
+    },
+    {
+      "viewport": {
+        "id": "desktop",
+        "width": 1440,
+        "height": 900
+      },
+      "name": "providers",
+      "route": "/settings/connections",
+      "status": 200,
+      "navigationMs": 25,
+      "title": "DeepTutor",
+      "url": "http://127.0.0.1:3782/settings/connections?dt_workspace=",
+      "bodyTextLength": 2256,
+      "scrollWidth": 1440,
+      "clientWidth": 1440,
+      "horizontalOverflow": false,
+      "visibleButtonCount": 4,
+      "disabledButtonCount": 0,
+      "backgroundColor": "rgb(255, 255, 255)"
+    },
+    {
+      "viewport": {
+        "id": "desktop",
+        "width": 1440,
+        "height": 900
+      },
+      "name": "language-models",
+      "route": "/settings/llm",
+      "status": 200,
+      "navigationMs": 25,
+      "title": "DeepTutor",
+      "url": "http://127.0.0.1:3782/settings/llm?dt_workspace=",
+      "bodyTextLength": 2566,
+      "scrollWidth": 1440,
+      "clientWidth": 1440,
+      "horizontalOverflow": false,
+      "visibleButtonCount": 5,
+      "disabledButtonCount": 2,
+      "backgroundColor": "rgb(255, 255, 255)"
+    },
+    {
+      "viewport": {
+        "id": "desktop",
+        "width": 1440,
+        "height": 900
+      },
+      "name": "task-models",
+      "route": "/settings/task-models",
+      "status": 200,
+      "navigationMs": 24,
+      "title": "DeepTutor",
+      "url": "http://127.0.0.1:3782/settings/task-models?dt_workspace=",
+      "bodyTextLength": 3677,
+      "scrollWidth": 1440,
+      "clientWidth": 1440,
+      "horizontalOverflow": false,
+      "visibleButtonCount": 1,
+      "disabledButtonCount": 0,
+      "backgroundColor": "rgb(255, 255, 255)"
+    },
+    {
+      "viewport": {
+        "id": "desktop",
+        "width": 1440,
+        "height": 900
+      },
+      "name": "embedding-models",
+      "route": "/settings/embedding",
+      "status": 200,
+      "navigationMs": 24,
+      "title": "DeepTutor",
+      "url": "http://127.0.0.1:3782/settings/embedding?dt_workspace=",
+      "bodyTextLength": 2180,
+      "scrollWidth": 1440,
+      "clientWidth": 1440,
+      "horizontalOverflow": false,
+      "visibleButtonCount": 3,
+      "disabledButtonCount": 0,
+      "backgroundColor": "rgb(255, 255, 255)"
+    },
+    {
+      "viewport": {
+        "id": "desktop",
+        "width": 1440,
+        "height": 900
+      },
+      "name": "knowledge-base",
+      "route": "/knowledge-bases",
+      "status": 200,
+      "navigationMs": 26,
+      "title": "DeepTutor",
+      "url": "http://127.0.0.1:3782/knowledge-bases?dt_workspace=",
+      "bodyTextLength": 710,
+      "scrollWidth": 1440,
+      "clientWidth": 1440,
+      "horizontalOverflow": false,
+      "visibleButtonCount": 16,
+      "disabledButtonCount": 0,
+      "backgroundColor": "rgb(255, 255, 255)"
+    },
+    {
+      "viewport": {
+        "id": "desktop",
+        "width": 1440,
+        "height": 900
+      },
+      "name": "learning",
+      "route": "/learning",
+      "status": 200,
+      "navigationMs": 24,
+      "title": "DeepTutor",
+      "url": "http://127.0.0.1:3782/learning?dt_workspace=",
+      "bodyTextLength": 998,
+      "scrollWidth": 1440,
+      "clientWidth": 1440,
+      "horizontalOverflow": false,
+      "visibleButtonCount": 22,
+      "disabledButtonCount": 0,
+      "backgroundColor": "rgb(255, 255, 255)"
+    },
+    {
+      "viewport": {
+        "id": "desktop",
+        "width": 1440,
+        "height": 900
+      },
+      "name": "notes",
+      "route": "/co-writer",
+      "status": 200,
+      "navigationMs": 24,
+      "title": "DeepTutor",
+      "url": "http://127.0.0.1:3782/co-writer?dt_workspace=",
+      "bodyTextLength": 1369,
+      "scrollWidth": 1440,
+      "clientWidth": 1440,
+      "horizontalOverflow": false,
+      "visibleButtonCount": 26,
+      "disabledButtonCount": 0,
+      "backgroundColor": "rgb(255, 255, 255)"
+    },
+    {
+      "viewport": {
+        "id": "desktop",
+        "width": 1440,
+        "height": 900
+      },
+      "name": "calendar",
+      "route": "/calendar",
+      "status": 200,
+      "navigationMs": 25,
+      "title": "DeepTutor",
+      "url": "http://127.0.0.1:3782/calendar?dt_workspace=",
+      "bodyTextLength": 1819,
+      "scrollWidth": 1440,
+      "clientWidth": 1440,
+      "horizontalOverflow": false,
+      "visibleButtonCount": 116,
+      "disabledButtonCount": 0,
+      "backgroundColor": "rgb(255, 255, 255)"
+    },
+    {
+      "viewport": {
+        "id": "desktop",
+        "width": 1440,
+        "height": 900
+      },
+      "name": "task-board",
+      "route": "/kanban",
+      "status": 200,
+      "navigationMs": 22,
+      "title": "DeepTutor",
+      "url": "http://127.0.0.1:3782/kanban?dt_workspace=",
+      "bodyTextLength": 1491,
+      "scrollWidth": 1440,
+      "clientWidth": 1440,
+      "horizontalOverflow": false,
+      "visibleButtonCount": 25,
+      "disabledButtonCount": 1,
+      "backgroundColor": "rgb(255, 255, 255)"
+    },
+    {
+      "viewport": {
+        "id": "mobile",
+        "width": 390,
+        "height": 844
+      },
+      "name": "home",
+      "route": "/",
+      "status": 200,
+      "navigationMs": 23,
+      "title": "DeepTutor",
+      "url": "http://127.0.0.1:3782/chat?dt_workspace=",
+      "bodyTextLength": 1597,
+      "scrollWidth": 390,
+      "clientWidth": 390,
+      "horizontalOverflow": false,
+      "visibleButtonCount": 43,
+      "disabledButtonCount": 3,
+      "backgroundColor": "rgb(255, 255, 255)"
+    },
+    {
+      "viewport": {
+        "id": "mobile",
+        "width": 390,
+        "height": 844
+      },
+      "name": "chat",
+      "route": "/chat",
+      "status": 200,
+      "navigationMs": 25,
+      "title": "DeepTutor",
+      "url": "http://127.0.0.1:3782/chat?dt_workspace=",
+      "bodyTextLength": 1610,
+      "scrollWidth": 390,
+      "clientWidth": 390,
+      "horizontalOverflow": false,
+      "visibleButtonCount": 43,
+      "disabledButtonCount": 3,
+      "backgroundColor": "rgb(255, 255, 255)"
+    },
+    {
+      "viewport": {
+        "id": "mobile",
+        "width": 390,
+        "height": 844
+      },
+      "name": "chat-history",
+      "route": "/chat/unified_1796559278247_53b6e76e",
+      "status": 200,
+      "navigationMs": 25,
+      "title": "DeepTutor",
+      "url": "http://127.0.0.1:3782/chat/unified_1796559278247_53b6e76e?dt_workspace=",
+      "bodyTextLength": 4063,
+      "scrollWidth": 390,
+      "clientWidth": 390,
+      "horizontalOverflow": false,
+      "visibleButtonCount": 52,
+      "disabledButtonCount": 1,
+      "backgroundColor": "rgb(255, 255, 255)"
+    },
+    {
+      "viewport": {
+        "id": "mobile",
+        "width": 390,
+        "height": 844
+      },
+      "name": "workspace",
+      "route": "/space",
+      "status": 200,
+      "navigationMs": 25,
+      "title": "DeepTutor",
+      "url": "http://127.0.0.1:3782/space?dt_workspace=",
+      "bodyTextLength": 901,
+      "scrollWidth": 390,
+      "clientWidth": 390,
+      "horizontalOverflow": false,
+      "visibleButtonCount": 9,
+      "disabledButtonCount": 0,
+      "backgroundColor": "rgb(255, 255, 255)"
+    },
+    {
+      "viewport": {
+        "id": "mobile",
+        "width": 390,
+        "height": 844
+      },
+      "name": "providers",
+      "route": "/settings/connections",
+      "status": 200,
+      "navigationMs": 26,
+      "title": "DeepTutor",
+      "url": "http://127.0.0.1:3782/settings/connections?dt_workspace=",
+      "bodyTextLength": 1846,
+      "scrollWidth": 390,
+      "clientWidth": 390,
+      "horizontalOverflow": false,
+      "visibleButtonCount": 5,
+      "disabledButtonCount": 0,
+      "backgroundColor": "rgb(255, 255, 255)"
+    },
+    {
+      "viewport": {
+        "id": "mobile",
+        "width": 390,
+        "height": 844
+      },
+      "name": "language-models",
+      "route": "/settings/llm",
+      "status": 200,
+      "navigationMs": 25,
+      "title": "DeepTutor",
+      "url": "http://127.0.0.1:3782/settings/llm?dt_workspace=",
+      "bodyTextLength": 2156,
+      "scrollWidth": 390,
+      "clientWidth": 390,
+      "horizontalOverflow": false,
+      "visibleButtonCount": 6,
+      "disabledButtonCount": 2,
+      "backgroundColor": "rgb(255, 255, 255)"
+    },
+    {
+      "viewport": {
+        "id": "mobile",
+        "width": 390,
+        "height": 844
+      },
+      "name": "task-models",
+      "route": "/settings/task-models",
+      "status": 200,
+      "navigationMs": 26,
+      "title": "DeepTutor",
+      "url": "http://127.0.0.1:3782/settings/task-models?dt_workspace=",
+      "bodyTextLength": 3267,
+      "scrollWidth": 390,
+      "clientWidth": 390,
+      "horizontalOverflow": false,
+      "visibleButtonCount": 2,
+      "disabledButtonCount": 0,
+      "backgroundColor": "rgb(255, 255, 255)"
+    },
+    {
+      "viewport": {
+        "id": "mobile",
+        "width": 390,
+        "height": 844
+      },
+      "name": "embedding-models",
+      "route": "/settings/embedding",
+      "status": 200,
+      "navigationMs": 24,
+      "title": "DeepTutor",
+      "url": "http://127.0.0.1:3782/settings/embedding?dt_workspace=",
+      "bodyTextLength": 1770,
+      "scrollWidth": 390,
+      "clientWidth": 390,
+      "horizontalOverflow": false,
+      "visibleButtonCount": 4,
+      "disabledButtonCount": 0,
+      "backgroundColor": "rgb(255, 255, 255)"
+    },
+    {
+      "viewport": {
+        "id": "mobile",
+        "width": 390,
+        "height": 844
+      },
+      "name": "knowledge-base",
+      "route": "/knowledge-bases",
+      "status": 200,
+      "navigationMs": 24,
+      "title": "DeepTutor",
+      "url": "http://127.0.0.1:3782/knowledge-bases?dt_workspace=",
+      "bodyTextLength": 590,
+      "scrollWidth": 390,
+      "clientWidth": 390,
+      "horizontalOverflow": false,
+      "visibleButtonCount": 14,
+      "disabledButtonCount": 0,
+      "backgroundColor": "rgb(255, 255, 255)"
+    },
+    {
+      "viewport": {
+        "id": "mobile",
+        "width": 390,
+        "height": 844
+      },
+      "name": "learning",
+      "route": "/learning",
+      "status": 200,
+      "navigationMs": 20,
+      "title": "DeepTutor",
+      "url": "http://127.0.0.1:3782/learning?dt_workspace=",
+      "bodyTextLength": 887,
+      "scrollWidth": 390,
+      "clientWidth": 390,
+      "horizontalOverflow": false,
+      "visibleButtonCount": 20,
+      "disabledButtonCount": 0,
+      "backgroundColor": "rgb(255, 255, 255)"
+    },
+    {
+      "viewport": {
+        "id": "mobile",
+        "width": 390,
+        "height": 844
+      },
+      "name": "notes",
+      "route": "/co-writer",
+      "status": 200,
+      "navigationMs": 22,
+      "title": "DeepTutor",
+      "url": "http://127.0.0.1:3782/co-writer?dt_workspace=",
+      "bodyTextLength": 1262,
+      "scrollWidth": 390,
+      "clientWidth": 390,
+      "horizontalOverflow": false,
+      "visibleButtonCount": 24,
+      "disabledButtonCount": 0,
+      "backgroundColor": "rgb(255, 255, 255)"
+    },
+    {
+      "viewport": {
+        "id": "mobile",
+        "width": 390,
+        "height": 844
+      },
+      "name": "calendar",
+      "route": "/calendar",
+      "status": 200,
+      "navigationMs": 23,
+      "title": "DeepTutor",
+      "url": "http://127.0.0.1:3782/calendar?dt_workspace=",
+      "bodyTextLength": 1280,
+      "scrollWidth": 390,
+      "clientWidth": 390,
+      "horizontalOverflow": false,
+      "visibleButtonCount": 67,
+      "disabledButtonCount": 0,
+      "backgroundColor": "rgb(255, 255, 255)"
+    },
+    {
+      "viewport": {
+        "id": "mobile",
+        "width": 390,
+        "height": 844
+      },
+      "name": "task-board",
+      "route": "/kanban",
+      "status": 200,
+      "navigationMs": 21,
+      "title": "DeepTutor",
+      "url": "http://127.0.0.1:3782/kanban?dt_workspace=",
+      "bodyTextLength": 1382,
+      "scrollWidth": 390,
+      "clientWidth": 390,
+      "horizontalOverflow": false,
+      "visibleButtonCount": 23,
+      "disabledButtonCount": 1,
+      "backgroundColor": "rgb(255, 255, 255)"
+    }
+  ],
+  "theme": {
+    "lightBackground": "rgb(255, 255, 255)",
+    "darkBackground": "rgb(26, 25, 24)",
+    "dialogButtonVisible": true,
+    "dialogOpened": true,
+    "dialogClosed": true
+  },
+  "consoleErrors": [],
+  "blockingConsoleErrors": [],
+  "nonBlockingConsoleErrors": [],
+  "pageErrors": [],
+  "httpErrors": [],
+  "failedRequests": [
+    {
+      "route": "desktop:dialog-smoke",
+      "url": "http://127.0.0.1:3782/api/task-board/events?dt_workspace=",
+      "resourceType": "eventsource",
+      "navigation": false,
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "route": "desktop:dialog-smoke",
+      "url": "http://127.0.0.1:3782/api/calendar/stream?dt_workspace=",
+      "resourceType": "eventsource",
+      "navigation": false,
+      "error": "net::ERR_ABORTED"
+    }
+  ],
+  "navigationAborts": [],
+  "unexpectedFailedRequests": [],
+  "repeatedRequests": [
+    {
+      "url": "http://127.0.0.1:3782/_next/static/css/471d353f576560a5.css",
+      "count": 28
+    },
+    {
+      "url": "http://127.0.0.1:3782/_next/static/css/74748fbfbd679be4.css",
+      "count": 28
+    },
+    {
+      "url": "http://127.0.0.1:3782/_next/static/chunks/webpack-d4492afec6d31057.js",
+      "count": 28
+    },
+    {
+      "url": "http://127.0.0.1:3782/_next/static/chunks/4bd1b696-8cd12253b448cc13.js",
+      "count": 28
+    },
+    {
+      "url": "http://127.0.0.1:3782/_next/static/chunks/3794-7f7b4709fc32c932.js",
+      "count": 28
+    },
+    {
+      "url": "http://127.0.0.1:3782/_next/static/chunks/main-app-902eb3ac2382d774.js",
+      "count": 28
+    },
+    {
+      "url": "http://127.0.0.1:3782/_next/static/chunks/9114-482470db0d522f4d.js",
+      "count": 28
+    },
+    {
+      "url": "http://127.0.0.1:3782/_next/static/chunks/5964-184a99b1a3fe46fd.js",
+      "count": 28
+    },
+    {
+      "url": "http://127.0.0.1:3782/_next/static/chunks/9428-244ce581ef4666fc.js",
+      "count": 28
+    },
+    {
+      "url": "http://127.0.0.1:3782/_next/static/chunks/app/layout-1658b2feba0a41f3.js",
+      "count": 28
+    },
+    {
+      "url": "http://127.0.0.1:3782/_next/static/chunks/app/(settings)/layout-6fa44d993552a258.js",
+      "count": 28
+    },
+    {
+      "url": "http://127.0.0.1:3782/_next/static/chunks/8500-9bd3e39d538d3d06.js",
+      "count": 28
+    },
+    {
+      "url": "http://127.0.0.1:3782/_next/static/chunks/6709-1f384d2d1cde4ebc.js",
+      "count": 28
+    },
+    {
+      "url": "http://127.0.0.1:3782/_next/static/chunks/3676-55075814e44993d1.js",
+      "count": 20
+    },
+    {
+      "url": "http://127.0.0.1:3782/_next/static/chunks/5810-3f1e80b6b2831532.js",
+      "count": 20
+    },
+    {
+      "url": "http://127.0.0.1:3782/_next/static/chunks/5772-5431e976776fd064.js",
+      "count": 20
+    },
+    {
+      "url": "http://127.0.0.1:3782/_next/static/chunks/6840-121f6fc149b8a181.js",
+      "count": 20
+    },
+    {
+      "url": "http://127.0.0.1:3782/_next/static/chunks/4386-cea06568693fbc98.js",
+      "count": 20
+    },
+    {
+      "url": "http://127.0.0.1:3782/_next/static/chunks/6016-d25f16efdea416f4.js",
+      "count": 28
+    },
+    {
+      "url": "http://127.0.0.1:3782/_next/static/chunks/2575-1351fc0ed4e346e7.js",
+      "count": 24
+    },
+    {
+      "url": "http://127.0.0.1:3782/_next/static/chunks/3981-62d3d251cb3a8f13.js",
+      "count": 20
+    },
+    {
+      "url": "http://127.0.0.1:3782/_next/static/chunks/3766-24fdd1398dbf7707.js",
+      "count": 20
+    },
+    {
+      "url": "http://127.0.0.1:3782/_next/static/chunks/3654-8bd12910472c4ab8.js",
+      "count": 20
+    },
+    {
+      "url": "http://127.0.0.1:3782/_next/static/chunks/4574-69743680e739c16c.js",
+      "count": 20
+    },
+    {
+      "url": "http://127.0.0.1:3782/_next/static/chunks/1321-ee8ab49fd7223290.js",
+      "count": 20
+    },
+    {
+      "url": "http://127.0.0.1:3782/_next/static/chunks/8352-b3e1f4cceba4a245.js",
+      "count": 20
+    },
+    {
+      "url": "http://127.0.0.1:3782/_next/static/chunks/210-e71f2af6e9e93434.js",
+      "count": 20
+    },
+    {
+      "url": "http://127.0.0.1:3782/_next/static/chunks/9711-65c396accaa37124.js",
+      "count": 20
+    },
+    {
+      "url": "http://127.0.0.1:3782/_next/static/chunks/3539-11c76a81e87c5175.js",
+      "count": 20
+    },
+    {
+      "url": "http://127.0.0.1:3782/_next/static/chunks/5767-78c1e52916d9c9ea.js",
+      "count": 20
+    },
+    {
+      "url": "http://127.0.0.1:3782/_next/static/chunks/8336-4b226fcbef554dc8.js",
+      "count": 20
+    },
+    {
+      "url": "http://127.0.0.1:3782/_next/static/chunks/7224-4c3b7f193bef17ff.js",
+      "count": 20
+    },
+    {
+      "url": "http://127.0.0.1:3782/_next/static/chunks/app/(workspace)/layout-9df106e935389997.js",
+      "count": 20
+    },
+    {
+      "url": "http://127.0.0.1:3782/_next/static/chunks/9513-c388e91013f41139.js",
+      "count": 14
+    },
+    {
+      "url": "http://127.0.0.1:3782/_next/static/chunks/337-d76f8099234f8a95.js",
+      "count": 14
+    },
+    {
+      "url": "http://127.0.0.1:3782/_next/static/chunks/6266-eb0bf63cef8e1c2e.js",
+      "count": 14
+    },
+    {
+      "url": "http://127.0.0.1:3782/_next/static/chunks/7716-b023a7e782c78d26.js",
+      "count": 28
+    },
+    {
+      "url": "http://127.0.0.1:3782/_next/static/chunks/5538-b2acfd3d899a9179.js",
+      "count": 13
+    },
+    {
+      "url": "http://127.0.0.1:3782/_next/static/chunks/5093-2ed1da407b461b0e.js",
+      "count": 28
+    },
+    {
+      "url": "http://127.0.0.1:3782/_next/static/chunks/2006-e6d7a117173ebb2c.js",
+      "count": 13
+    },
+    {
+      "url": "http://127.0.0.1:3782/_next/static/chunks/5614-a9965c901217dad9.js",
+      "count": 13
+    },
+    {
+      "url": "http://127.0.0.1:3782/_next/static/chunks/9022-7e0f8240751e08fb.js",
+      "count": 13
+    },
+    {
+      "url": "http://127.0.0.1:3782/_next/static/chunks/7174-b901ae21d8710319.js",
+      "count": 14
+    },
+    {
+      "url": "http://127.0.0.1:3782/_next/static/chunks/5363-e76514eceee724e9.js",
+      "count": 14
+    },
+    {
+      "url": "http://127.0.0.1:3782/_next/static/chunks/5955-81ffa815a2bff74e.js",
+      "count": 13
+    },
+    {
+      "url": "http://127.0.0.1:3782/_next/static/chunks/1944-8a1245ac063cc377.js",
+      "count": 13
+    },
+    {
+      "url": "http://127.0.0.1:3782/_next/static/chunks/8794-970c20bbde0cfc18.js",
+      "count": 13
+    },
+    {
+      "url": "http://127.0.0.1:3782/_next/static/chunks/5454-b057ed1bf45771c5.js",
+      "count": 13
+    },
+    {
+      "url": "http://127.0.0.1:3782/_next/static/chunks/5831-50e900b208ae46ae.js",
+      "count": 13
+    },
+    {
+      "url": "http://127.0.0.1:3782/_next/static/chunks/6957-8b16747a4c3cbb36.js",
+      "count": 13
+    },
+    {
+      "url": "http://127.0.0.1:3782/_next/static/chunks/5168-46a0219fb6c7cecf.js",
+      "count": 13
+    },
+    {
+      "url": "http://127.0.0.1:3782/_next/static/chunks/2882-47768a03141baa1d.js",
+      "count": 13
+    },
+    {
+      "url": "http://127.0.0.1:3782/_next/static/chunks/app/(workspace)/chat/page-a6c939f94443e79a.js",
+      "count": 12
+    },
+    {
+      "url": "http://127.0.0.1:3782/_next/static/css/d78642d3b7c77068.css",
+      "count": 13
+    },
+    {
+      "url": "http://127.0.0.1:3782/_next/static/css/508b1054b46eb489.css",
+      "count": 13
+    },
+    {
+      "url": "http://127.0.0.1:3782/_next/static/chunks/8571.f43ebce2f0e76d8f.js",
+      "count": 28
+    },
+    {
+      "url": "http://127.0.0.1:3782/_next/static/chunks/6165.0f4d2431bf0f4582.js",
+      "count": 28
+    },
+    {
+      "url": "http://127.0.0.1:3782/api/auth/status?dt_workspace=",
+      "count": 28
+    },
+    {
+      "url": "http://127.0.0.1:3782/api/settings/ui?dt_workspace=",
+      "count": 27
+    },
+    {
+      "url": "http://127.0.0.1:3782/brand/favicon-32x32.png",
+      "count": 59
+    },
+    {
+      "url": "http://127.0.0.1:3782/api/settings/display?dt_workspace=",
+      "count": 28
+    },
+    {
+      "url": "http://127.0.0.1:3782/_next/static/chunks/5793-95bc3f7846cd2e71.js",
+      "count": 15
+    },
+    {
+      "url": "http://127.0.0.1:3782/_next/static/chunks/2320.2c88bb92c72db19f.js",
+      "count": 13
+    },
+    {
+      "url": "http://127.0.0.1:3782/api/settings/workspace/registrations?dt_workspace=",
+      "count": 49
+    },
+    {
+      "url": "http://127.0.0.1:3782/api/sessions?limit=200&offset=0&dt_workspace=",
+      "count": 22
+    },
+    {
+      "url": "http://127.0.0.1:3782/api/mastery-paths/topics/index?dt_workspace=",
+      "count": 20
+    },
+    {
+      "url": "http://127.0.0.1:3782/api/reading/workspaces/index?dt_workspace=",
+      "count": 20
+    },
+    {
+      "url": "http://127.0.0.1:3782/api/capabilities/registered?dt_workspace=",
+      "count": 20
+    },
+    {
+      "url": "http://127.0.0.1:3782/api/modules?dt_workspace=",
+      "count": 28
+    },
+    {
+      "url": "http://127.0.0.1:3782/api/task-board?dt_workspace=",
+      "count": 15
+    },
+    {
+      "url": "http://127.0.0.1:3782/api/settings/page-customization?dt_workspace=",
+      "count": 15
+    },
+    {
+      "url": "http://127.0.0.1:3782/api/settings?dt_workspace=",
+      "count": 38
+    },
+    {
+      "url": "http://127.0.0.1:3782/_next/static/media/22a5144ee8d83bca-s.p.woff2",
+      "count": 28
+    },
+    {
+      "url": "http://127.0.0.1:3782/provider-icons/modelgo.svg",
+      "count": 20
+    },
+    {
+      "url": "http://127.0.0.1:3782/api/task-board/events?dt_workspace=",
+      "count": 15
+    },
+    {
+      "url": "http://127.0.0.1:3782/_next/image?url=%2Fbrand%2Fcolor-logo.png&w=32&q=75",
+      "count": 20
+    },
+    {
+      "url": "http://127.0.0.1:3782/_next/static/media/5c0c2bcbaa4149ca-s.woff2",
+      "count": 10
+    },
+    {
+      "url": "http://127.0.0.1:3782/api/calendar/stream?dt_workspace=",
+      "count": 20
+    },
+    {
+      "url": "http://127.0.0.1:3782/_next/static/chunks/8409-f614827c65b101f3.js",
+      "count": 9
+    },
+    {
+      "url": "http://127.0.0.1:3782/provider-icons/bailian-color.svg",
+      "count": 13
+    },
+    {
+      "url": "http://127.0.0.1:3782/_next/static/chunks/6084-9d023430e17015ff.js",
+      "count": 8
+    },
+    {
+      "url": "http://127.0.0.1:3782/_next/static/chunks/6509-0462ec372d9284c2.js",
+      "count": 8
+    },
+    {
+      "url": "http://127.0.0.1:3782/_next/static/chunks/7417-88fda6f765c6b8ea.js",
+      "count": 8
+    },
+    {
+      "url": "http://127.0.0.1:3782/_next/static/chunks/app/(settings)/settings/layout-5e304b44a3e2776b.js",
+      "count": 8
+    },
+    {
+      "url": "http://127.0.0.1:3782/_next/static/chunks/app/(settings)/settings/%5Bsection%5D/page-4a3d655c6a1f8691.js",
+      "count": 8
+    },
+    {
+      "url": "http://127.0.0.1:3782/api/settings/draft?dt_workspace=",
+      "count": 8
+    },
+    {
+      "url": "http://127.0.0.1:3782/api/system/status?dt_workspace=",
+      "count": 8
+    },
+    {
+      "url": "http://127.0.0.1:3782/_next/image?url=%2Fbrand%2Fcolor-word.png&w=1200&q=75",
+      "count": 9
+    }
+  ],
+  "passed": true
+}

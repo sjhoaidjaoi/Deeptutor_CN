@@ -1,0 +1,61 @@
+{
+  "generatedAt": "2026-12-06T13:44:00Z",
+  "pythonVersion": "3.14.2",
+  "offlineGuard": "scripts/cn-regression/pytest_offline_guard.py",
+  "collection": {
+    "command": "pytest -p pytest_offline_guard tests deeptutor/learning/tests --collect-only -q",
+    "exitCode": 0,
+    "collected": 15546
+  },
+  "targeted": {
+    "emptyMessage": {
+      "passed": 11,
+      "failed": 0
+    },
+    "emptyMessageWebSocket": {
+      "passed": 4,
+      "failed": 0
+    },
+    "requestAndRegenerate": {
+      "passed": 61,
+      "failed": 0
+    },
+    "offlineAgent": {
+      "passed": 1,
+      "failed": 0
+    },
+    "sqliteStore": {
+      "passed": 52,
+      "failed": 1,
+      "failedTest": "test_sqlite_store_migrates_legacy_chat_history_db",
+      "error": "the legacy database path remains present on Windows"
+    },
+    "testsCore": {
+      "passed": 501,
+      "failed": 3,
+      "failedTests": [
+        "test_exec_tool_runs_python_source_by_default",
+        "test_exec_tool_runs_python_via_sandbox",
+        "test_exec_tool_compiles_cpp"
+      ],
+      "cause": "tests hard-code POSIX python3/c++ commands and forward-slash paths"
+    }
+  },
+  "fullSuite": {
+    "status": "FAIL",
+    "exitCode": 1,
+    "durationSeconds": 1417.79,
+    "passed": 15235,
+    "failed": 89,
+    "skipped": 222,
+    "errors": 1,
+    "warnings": 55,
+    "passedSubtests": 31,
+    "failureIndex": "docs-cn/phase-01/full-python-failures.json"
+  },
+  "explicitLiveExclusions": [
+    "tests/services/llm/test_llm_live.py",
+    "tests/integration/test_prompt_cache.py"
+  ],
+  "status": "FAIL"
+}

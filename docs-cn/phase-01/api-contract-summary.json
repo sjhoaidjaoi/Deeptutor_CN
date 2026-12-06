@@ -1,0 +1,4561 @@
+{
+  "openapi": {
+    "title": "DeepTutor API",
+    "version": "1.0.0",
+    "path_count": 621,
+    "operation_count": 747,
+    "category_counts": {
+      "auth": 31,
+      "files": 16,
+      "other": 336,
+      "knowledge": 86,
+      "learning": 106,
+      "tasks_calendar": 22,
+      "capabilities_tools": 5,
+      "sessions": 20,
+      "settings_models": 125
+    },
+    "operations": [
+      {
+        "method": "GET",
+        "path": "/api/auth/openai-codex/callback",
+        "operation_id": "receive_codex_oauth_callback_api_auth_openai_codex_callback_get",
+        "category": "auth"
+      },
+      {
+        "method": "GET",
+        "path": "/api/auth/status",
+        "operation_id": "auth_status_api_auth_status_get",
+        "category": "auth"
+      },
+      {
+        "method": "POST",
+        "path": "/api/auth/login",
+        "operation_id": "login_api_auth_login_post",
+        "category": "auth"
+      },
+      {
+        "method": "POST",
+        "path": "/api/auth/device-login",
+        "operation_id": "device_login_api_auth_device_login_post",
+        "category": "auth"
+      },
+      {
+        "method": "POST",
+        "path": "/api/auth/session-handoff",
+        "operation_id": "create_session_handoff_api_auth_session_handoff_post",
+        "category": "auth"
+      },
+      {
+        "method": "POST",
+        "path": "/api/auth/session-handoff/exchange",
+        "operation_id": "exchange_session_handoff_api_auth_session_handoff_exchange_post",
+        "category": "auth"
+      },
+      {
+        "method": "POST",
+        "path": "/api/auth/session-handoff/complete",
+        "operation_id": "complete_session_handoff_api_auth_session_handoff_complete_post",
+        "category": "auth"
+      },
+      {
+        "method": "POST",
+        "path": "/api/auth/device/heartbeat",
+        "operation_id": "device_heartbeat_api_auth_device_heartbeat_post",
+        "category": "auth"
+      },
+      {
+        "method": "POST",
+        "path": "/api/auth/logout",
+        "operation_id": "logout_api_auth_logout_post",
+        "category": "auth"
+      },
+      {
+        "method": "POST",
+        "path": "/api/auth/register",
+        "operation_id": "register_api_auth_register_post",
+        "category": "auth"
+      },
+      {
+        "method": "GET",
+        "path": "/api/auth/is_first_user",
+        "operation_id": "check_is_first_user_api_auth_is_first_user_get",
+        "category": "auth"
+      },
+      {
+        "method": "GET",
+        "path": "/api/auth/profile",
+        "operation_id": "get_profile_api_auth_profile_get",
+        "category": "auth"
+      },
+      {
+        "method": "PUT",
+        "path": "/api/auth/profile",
+        "operation_id": "update_profile_api_auth_profile_put",
+        "category": "auth"
+      },
+      {
+        "method": "PUT",
+        "path": "/api/auth/profile/avatar",
+        "operation_id": "upload_avatar_api_auth_profile_avatar_put",
+        "category": "auth"
+      },
+      {
+        "method": "DELETE",
+        "path": "/api/auth/profile/avatar",
+        "operation_id": "remove_avatar_api_auth_profile_avatar_delete",
+        "category": "auth"
+      },
+      {
+        "method": "GET",
+        "path": "/api/auth/avatar/{user_id}",
+        "operation_id": "get_avatar_image_api_auth_avatar__user_id__get",
+        "category": "auth"
+      },
+      {
+        "method": "PUT",
+        "path": "/api/auth/profile/password",
+        "operation_id": "change_password_api_auth_profile_password_put",
+        "category": "auth"
+      },
+      {
+        "method": "GET",
+        "path": "/api/auth/devices",
+        "operation_id": "list_devices_api_auth_devices_get",
+        "category": "auth"
+      },
+      {
+        "method": "POST",
+        "path": "/api/auth/devices",
+        "operation_id": "issue_device_api_auth_devices_post",
+        "category": "auth"
+      },
+      {
+        "method": "DELETE",
+        "path": "/api/auth/devices/{device_credential_id}",
+        "operation_id": "revoke_device_api_auth_devices__device_credential_id__delete",
+        "category": "auth"
+      },
+      {
+        "method": "GET",
+        "path": "/api/auth/users",
+        "operation_id": "get_users_api_auth_users_get",
+        "category": "auth"
+      },
+      {
+        "method": "POST",
+        "path": "/api/auth/users",
+        "operation_id": "admin_create_user_api_auth_users_post",
+        "category": "auth"
+      },
+      {
+        "method": "GET",
+        "path": "/api/auth/profile/learner-profile",
+        "operation_id": "get_current_learner_profile_api_auth_profile_learner_profile_get",
+        "category": "auth"
+      },
+      {
+        "method": "PUT",
+        "path": "/api/auth/profile/learner-profile",
+        "operation_id": "put_current_learner_profile_api_auth_profile_learner_profile_put",
+        "category": "auth"
+      },
+      {
+        "method": "GET",
+        "path": "/api/auth/users/{username}/learner-profile",
+        "operation_id": "get_learner_profile_api_auth_users__username__learner_profile_get",
+        "category": "auth"
+      },
+      {
+        "method": "PUT",
+        "path": "/api/auth/users/{username}/learner-profile",
+        "operation_id": "put_learner_profile_api_auth_users__username__learner_profile_put",
+        "category": "auth"
+      },
+      {
+        "method": "POST",
+        "path": "/api/auth/users/import",
+        "operation_id": "admin_import_users_api_auth_users_import_post",
+        "category": "auth"
+      },
+      {
+        "method": "DELETE",
+        "path": "/api/auth/users/{username}",
+        "operation_id": "remove_user_api_auth_users__username__delete",
+        "category": "auth"
+      },
+      {
+        "method": "POST",
+        "path": "/api/auth/users/batch-delete",
+        "operation_id": "batch_remove_users_api_auth_users_batch_delete_post",
+        "category": "auth"
+      },
+      {
+        "method": "PUT",
+        "path": "/api/auth/users/{username}/role",
+        "operation_id": "update_user_role_api_auth_users__username__role_put",
+        "category": "auth"
+      },
+      {
+        "method": "PUT",
+        "path": "/api/auth/users/{username}/password",
+        "operation_id": "admin_reset_password_api_auth_users__username__password_put",
+        "category": "auth"
+      },
+      {
+        "method": "GET",
+        "path": "/files/outputs/{output_path}",
+        "operation_id": "read_output_get",
+        "category": "files"
+      },
+      {
+        "method": "GET",
+        "path": "/files/workspace-items/{workspace_id}/{workspace_item_id}/render-storage",
+        "operation_id": "render_storage_files_workspace_items__workspace_id___workspace_item_id__render_storage_get",
+        "category": "files"
+      },
+      {
+        "method": "POST",
+        "path": "/files/workspace-items/{workspace_id}/{workspace_item_id}/clean-render-cache",
+        "operation_id": "clean_render_cache_files_workspace_items__workspace_id___workspace_item_id__clean_render_cache_post",
+        "category": "files"
+      },
+      {
+        "method": "POST",
+        "path": "/files/workspace-items/{workspace_id}/{workspace_item_id}/reveal",
+        "operation_id": "reveal_render_file_files_workspace_items__workspace_id___workspace_item_id__reveal_post",
+        "category": "files"
+      },
+      {
+        "method": "GET",
+        "path": "/files/workspace-items/{workspace_id}/{workspace_item_id}/file-storage",
+        "operation_id": "chat_output_file_storage_files_workspace_items__workspace_id___workspace_item_id__file_storage_get",
+        "category": "files"
+      },
+      {
+        "method": "POST",
+        "path": "/files/workspace-items/{workspace_id}/{workspace_item_id}/remove-generated-output",
+        "operation_id": "remove_chat_output_file_files_workspace_items__workspace_id___workspace_item_id__remove_generated_output_post",
+        "category": "files"
+      },
+      {
+        "method": "POST",
+        "path": "/files/workspace-items/{workspace_id}/{workspace_item_id}/reveal-generated-output",
+        "operation_id": "reveal_chat_output_file_files_workspace_items__workspace_id___workspace_item_id__reveal_generated_output_post",
+        "category": "files"
+      },
+      {
+        "method": "GET",
+        "path": "/files/workspace-items/{workspace_id}/{workspace_item_id}",
+        "operation_id": "read_workspace_item_get",
+        "category": "files"
+      },
+      {
+        "method": "GET",
+        "path": "/api/multi-user/admin/resources",
+        "operation_id": "admin_resources_api_multi_user_admin_resources_get",
+        "category": "other"
+      },
+      {
+        "method": "GET",
+        "path": "/api/multi-user/admin/books",
+        "operation_id": "admin_books_api_multi_user_admin_books_get",
+        "category": "other"
+      },
+      {
+        "method": "GET",
+        "path": "/api/multi-user/guardians",
+        "operation_id": "list_guardian_relationships_api_multi_user_guardians_get",
+        "category": "other"
+      },
+      {
+        "method": "POST",
+        "path": "/api/multi-user/guardians",
+        "operation_id": "authorize_guardian_relationship_api_multi_user_guardians_post",
+        "category": "other"
+      },
+      {
+        "method": "DELETE",
+        "path": "/api/multi-user/guardians/{relationship_id}",
+        "operation_id": "revoke_guardian_relationship_api_multi_user_guardians__relationship_id__delete",
+        "category": "other"
+      },
+      {
+        "method": "GET",
+        "path": "/api/multi-user/me/guardianships",
+        "operation_id": "my_guardianships_api_multi_user_me_guardianships_get",
+        "category": "other"
+      },
+      {
+        "method": "DELETE",
+        "path": "/api/multi-user/me/guardianships/{relationship_id}",
+        "operation_id": "revoke_my_guardianship_api_multi_user_me_guardianships__relationship_id__delete",
+        "category": "other"
+      },
+      {
+        "method": "GET",
+        "path": "/api/multi-user/learners/{learner_user_id}/guardian-report",
+        "operation_id": "guardian_report_api_multi_user_learners__learner_user_id__guardian_report_get",
+        "category": "other"
+      },
+      {
+        "method": "GET",
+        "path": "/api/multi-user/learners/{learner_user_id}/materials",
+        "operation_id": "guardian_material_catalog_api_multi_user_learners__learner_user_id__materials_get",
+        "category": "other"
+      },
+      {
+        "method": "PUT",
+        "path": "/api/multi-user/learners/{learner_user_id}/materials",
+        "operation_id": "assign_guardian_materials_api_multi_user_learners__learner_user_id__materials_put",
+        "category": "other"
+      },
+      {
+        "method": "GET",
+        "path": "/api/multi-user/learners/{learner_user_id}/restrictions",
+        "operation_id": "get_guardian_restrictions_api_multi_user_learners__learner_user_id__restrictions_get",
+        "category": "other"
+      },
+      {
+        "method": "PUT",
+        "path": "/api/multi-user/learners/{learner_user_id}/restrictions",
+        "operation_id": "put_guardian_restrictions_api_multi_user_learners__learner_user_id__restrictions_put",
+        "category": "other"
+      },
+      {
+        "method": "POST",
+        "path": "/api/multi-user/learners/{learner_user_id}/credentials/reset",
+        "operation_id": "reset_learner_credentials_api_multi_user_learners__learner_user_id__credentials_reset_post",
+        "category": "other"
+      },
+      {
+        "method": "GET",
+        "path": "/api/multi-user/users/{user_id}/grants",
+        "operation_id": "get_user_grants_api_multi_user_users__user_id__grants_get",
+        "category": "other"
+      },
+      {
+        "method": "PUT",
+        "path": "/api/multi-user/users/{user_id}/grants",
+        "operation_id": "put_user_grants_api_multi_user_users__user_id__grants_put",
+        "category": "other"
+      },
+      {
+        "method": "GET",
+        "path": "/api/multi-user/users/{user_id}/book-permission",
+        "operation_id": "get_user_book_permission_api_multi_user_users__user_id__book_permission_get",
+        "category": "other"
+      },
+      {
+        "method": "PUT",
+        "path": "/api/multi-user/users/{user_id}/book-permission",
+        "operation_id": "put_user_book_permission_api_multi_user_users__user_id__book_permission_put",
+        "category": "other"
+      },
+      {
+        "method": "POST",
+        "path": "/api/multi-user/admin/skills/install",
+        "operation_id": "admin_install_skill_api_multi_user_admin_skills_install_post",
+        "category": "other"
+      },
+      {
+        "method": "GET",
+        "path": "/api/multi-user/users",
+        "operation_id": "multi_user_list_users_api_multi_user_users_get",
+        "category": "other"
+      },
+      {
+        "method": "GET",
+        "path": "/api/knowledge-bases/health",
+        "operation_id": "health_check_api_knowledge_bases_health_get",
+        "category": "knowledge"
+      },
+      {
+        "method": "GET",
+        "path": "/api/knowledge-bases/rag-providers",
+        "operation_id": "get_rag_providers_api_knowledge_bases_rag_providers_get",
+        "category": "knowledge"
+      },
+      {
+        "method": "PUT",
+        "path": "/api/knowledge-bases/rag-providers/{provider}/mode",
+        "operation_id": "set_rag_provider_mode_api_knowledge_bases_rag_providers__provider__mode_put",
+        "category": "knowledge"
+      },
+      {
+        "method": "GET",
+        "path": "/api/knowledge-bases/rag-pipelines/pageindex/config",
+        "operation_id": "get_pageindex_pipeline_config_api_knowledge_bases_rag_pipelines_pageindex_config_get",
+        "category": "knowledge"
+      },
+      {
+        "method": "PUT",
+        "path": "/api/knowledge-bases/rag-pipelines/pageindex/config",
+        "operation_id": "update_pageindex_pipeline_config_api_knowledge_bases_rag_pipelines_pageindex_config_put",
+        "category": "knowledge"
+      },
+      {
+        "method": "GET",
+        "path": "/api/knowledge-bases/rag-pipelines/ima/config",
+        "operation_id": "get_ima_pipeline_config_api_knowledge_bases_rag_pipelines_ima_config_get",
+        "category": "knowledge"
+      },
+      {
+        "method": "PUT",
+        "path": "/api/knowledge-bases/rag-pipelines/ima/config",
+        "operation_id": "update_ima_pipeline_config_api_knowledge_bases_rag_pipelines_ima_config_put",
+        "category": "knowledge"
+      },
+      {
+        "method": "GET",
+        "path": "/api/knowledge-bases/rag-pipelines/llamaindex/config",
+        "operation_id": "get_llamaindex_pipeline_config_api_knowledge_bases_rag_pipelines_llamaindex_config_get",
+        "category": "knowledge"
+      },
+      {
+        "method": "PUT",
+        "path": "/api/knowledge-bases/rag-pipelines/llamaindex/config",
+        "operation_id": "update_llamaindex_pipeline_config_api_knowledge_bases_rag_pipelines_llamaindex_config_put",
+        "category": "knowledge"
+      },
+      {
+        "method": "GET",
+        "path": "/api/knowledge-bases/rag-pipelines/graphrag/config",
+        "operation_id": "get_graphrag_pipeline_config_api_knowledge_bases_rag_pipelines_graphrag_config_get",
+        "category": "knowledge"
+      },
+      {
+        "method": "PUT",
+        "path": "/api/knowledge-bases/rag-pipelines/graphrag/config",
+        "operation_id": "update_graphrag_pipeline_config_api_knowledge_bases_rag_pipelines_graphrag_config_put",
+        "category": "knowledge"
+      },
+      {
+        "method": "GET",
+        "path": "/api/knowledge-bases/rag-pipelines/lightrag/config",
+        "operation_id": "get_lightrag_pipeline_config_api_knowledge_bases_rag_pipelines_lightrag_config_get",
+        "category": "knowledge"
+      },
+      {
+        "method": "PUT",
+        "path": "/api/knowledge-bases/rag-pipelines/lightrag/config",
+        "operation_id": "update_lightrag_pipeline_config_api_knowledge_bases_rag_pipelines_lightrag_config_put",
+        "category": "knowledge"
+      },
+      {
+        "method": "GET",
+        "path": "/api/knowledge-bases/rag-pipelines/lightrag/model-options",
+        "operation_id": "get_lightrag_model_options_api_knowledge_bases_rag_pipelines_lightrag_model_options_get",
+        "category": "knowledge"
+      },
+      {
+        "method": "GET",
+        "path": "/api/knowledge-bases/rag-pipelines/lightrag-server/config",
+        "operation_id": "get_lightrag_server_pipeline_config_api_knowledge_bases_rag_pipelines_lightrag_server_config_get",
+        "category": "knowledge"
+      },
+      {
+        "method": "PUT",
+        "path": "/api/knowledge-bases/rag-pipelines/lightrag-server/config",
+        "operation_id": "update_lightrag_server_pipeline_config_api_knowledge_bases_rag_pipelines_lightrag_server_config_put",
+        "category": "knowledge"
+      },
+      {
+        "method": "GET",
+        "path": "/api/knowledge-bases/rag-pipelines/{provider}/preflight",
+        "operation_id": "get_rag_pipeline_preflight_api_knowledge_bases_rag_pipelines__provider__preflight_get",
+        "category": "knowledge"
+      },
+      {
+        "method": "GET",
+        "path": "/api/knowledge-bases/rag-pipelines/model-options",
+        "operation_id": "get_rag_model_options_api_knowledge_bases_rag_pipelines_model_options_get",
+        "category": "knowledge"
+      },
+      {
+        "method": "GET",
+        "path": "/api/knowledge-bases/embedding-usage",
+        "operation_id": "get_embedding_usage_api_knowledge_bases_embedding_usage_get",
+        "category": "knowledge"
+      },
+      {
+        "method": "POST",
+        "path": "/api/knowledge-bases/rag-pipelines/graphrag/model-compatibility",
+        "operation_id": "test_graphrag_model_compatibility_api_knowledge_bases_rag_pipelines_graphrag_model_compatibility_post",
+        "category": "knowledge"
+      },
+      {
+        "method": "PUT",
+        "path": "/api/knowledge-bases/rag-pipelines/active-model",
+        "operation_id": "set_rag_active_model_api_knowledge_bases_rag_pipelines_active_model_put",
+        "category": "knowledge"
+      },
+      {
+        "method": "GET",
+        "path": "/api/knowledge-bases/supported-file-types",
+        "operation_id": "get_supported_file_types_api_knowledge_bases_supported_file_types_get",
+        "category": "knowledge"
+      },
+      {
+        "method": "GET",
+        "path": "/api/knowledge-bases/configs",
+        "operation_id": "get_all_kb_configs_api_knowledge_bases_configs_get",
+        "category": "knowledge"
+      },
+      {
+        "method": "GET",
+        "path": "/api/knowledge-bases/{kb_name}/config",
+        "operation_id": "get_kb_config_api_knowledge_bases__kb_name__config_get",
+        "category": "knowledge"
+      },
+      {
+        "method": "PUT",
+        "path": "/api/knowledge-bases/{kb_name}/config",
+        "operation_id": "update_kb_config_api_knowledge_bases__kb_name__config_put",
+        "category": "knowledge"
+      },
+      {
+        "method": "POST",
+        "path": "/api/knowledge-bases/configs/sync",
+        "operation_id": "sync_configs_from_metadata_api_knowledge_bases_configs_sync_post",
+        "category": "knowledge"
+      },
+      {
+        "method": "GET",
+        "path": "/api/knowledge-bases/default",
+        "operation_id": "get_default_kb_api_knowledge_bases_default_get",
+        "category": "knowledge"
+      },
+      {
+        "method": "PUT",
+        "path": "/api/knowledge-bases/default/{kb_name}",
+        "operation_id": "set_default_kb_api_knowledge_bases_default__kb_name__put",
+        "category": "knowledge"
+      },
+      {
+        "method": "POST",
+        "path": "/api/knowledge-bases/connect-obsidian",
+        "operation_id": "connect_obsidian_vault_api_knowledge_bases_connect_obsidian_post",
+        "category": "knowledge"
+      },
+      {
+        "method": "POST",
+        "path": "/api/knowledge-bases/connect-marginnote4",
+        "operation_id": "connect_marginnote4_api_knowledge_bases_connect_marginnote4_post",
+        "category": "knowledge"
+      },
+      {
+        "method": "POST",
+        "path": "/api/knowledge-bases/probe-folder",
+        "operation_id": "probe_linked_folder_route_api_knowledge_bases_probe_folder_post",
+        "category": "knowledge"
+      },
+      {
+        "method": "POST",
+        "path": "/api/knowledge-bases/connect-folder",
+        "operation_id": "connect_linked_folder_route_api_knowledge_bases_connect_folder_post",
+        "category": "knowledge"
+      },
+      {
+        "method": "POST",
+        "path": "/api/knowledge-bases/probe-lightrag-server",
+        "operation_id": "probe_lightrag_server_route_api_knowledge_bases_probe_lightrag_server_post",
+        "category": "knowledge"
+      },
+      {
+        "method": "POST",
+        "path": "/api/knowledge-bases/connect-lightrag-server",
+        "operation_id": "connect_lightrag_server_route_api_knowledge_bases_connect_lightrag_server_post",
+        "category": "knowledge"
+      },
+      {
+        "method": "POST",
+        "path": "/api/knowledge-bases/probe-weknora",
+        "operation_id": "probe_weknora_route_api_knowledge_bases_probe_weknora_post",
+        "category": "knowledge"
+      },
+      {
+        "method": "POST",
+        "path": "/api/knowledge-bases/connect-weknora",
+        "operation_id": "connect_weknora_route_api_knowledge_bases_connect_weknora_post",
+        "category": "knowledge"
+      },
+      {
+        "method": "POST",
+        "path": "/api/knowledge-bases/list-ima",
+        "operation_id": "list_ima_route_api_knowledge_bases_list_ima_post",
+        "category": "knowledge"
+      },
+      {
+        "method": "GET",
+        "path": "/api/knowledge-bases/kiwix-catalog",
+        "operation_id": "list_kiwix_catalog_api_knowledge_bases_kiwix_catalog_get",
+        "category": "knowledge"
+      },
+      {
+        "method": "POST",
+        "path": "/api/knowledge-bases/probe-kiwix",
+        "operation_id": "probe_kiwix_route_api_knowledge_bases_probe_kiwix_post",
+        "category": "knowledge"
+      },
+      {
+        "method": "POST",
+        "path": "/api/knowledge-bases/connect-kiwix",
+        "operation_id": "connect_kiwix_route_api_knowledge_bases_connect_kiwix_post",
+        "category": "knowledge"
+      },
+      {
+        "method": "GET",
+        "path": "/api/knowledge-bases/kiwix-articles",
+        "operation_id": "search_kiwix_articles_api_knowledge_bases_kiwix_articles_get",
+        "category": "knowledge"
+      },
+      {
+        "method": "POST",
+        "path": "/api/knowledge-bases/probe-ima",
+        "operation_id": "probe_ima_route_api_knowledge_bases_probe_ima_post",
+        "category": "knowledge"
+      },
+      {
+        "method": "POST",
+        "path": "/api/knowledge-bases/connect-ima",
+        "operation_id": "connect_ima_route_api_knowledge_bases_connect_ima_post",
+        "category": "knowledge"
+      },
+      {
+        "method": "GET",
+        "path": "/api/knowledge-bases",
+        "operation_id": "list_knowledge_bases_api_knowledge_bases_get",
+        "category": "knowledge"
+      },
+      {
+        "method": "POST",
+        "path": "/api/knowledge-bases",
+        "operation_id": "create_knowledge_base_api_knowledge_bases_post",
+        "category": "knowledge"
+      },
+      {
+        "method": "GET",
+        "path": "/api/knowledge-bases/{kb_name}",
+        "operation_id": "get_knowledge_base_details_api_knowledge_bases__kb_name__get",
+        "category": "knowledge"
+      },
+      {
+        "method": "DELETE",
+        "path": "/api/knowledge-bases/{kb_name}",
+        "operation_id": "delete_knowledge_base_api_knowledge_bases__kb_name__delete",
+        "category": "knowledge"
+      },
+      {
+        "method": "GET",
+        "path": "/api/knowledge-bases/{kb_name}/ima-files",
+        "operation_id": "list_ima_kb_files_api_knowledge_bases__kb_name__ima_files_get",
+        "category": "knowledge"
+      },
+      {
+        "method": "GET",
+        "path": "/api/knowledge-bases/{kb_name}/files",
+        "operation_id": "list_kb_raw_files_api_knowledge_bases__kb_name__files_get",
+        "category": "knowledge"
+      },
+      {
+        "method": "POST",
+        "path": "/api/knowledge-bases/{kb_name}/folders",
+        "operation_id": "create_kb_folder_api_knowledge_bases__kb_name__folders_post",
+        "category": "knowledge"
+      },
+      {
+        "method": "POST",
+        "path": "/api/knowledge-bases/{kb_name}/files/move",
+        "operation_id": "move_kb_file_api_knowledge_bases__kb_name__files_move_post",
+        "category": "knowledge"
+      },
+      {
+        "method": "GET",
+        "path": "/api/knowledge-bases/{kb_name}/file-preview-text/{filename}",
+        "operation_id": "serve_kb_raw_file_text_preview_api_knowledge_bases__kb_name__file_preview_text__filename__get",
+        "category": "knowledge"
+      },
+      {
+        "method": "GET",
+        "path": "/api/knowledge-bases/{kb_name}/files/{filename}",
+        "operation_id": "serve_kb_raw_file_api_knowledge_bases__kb_name__files__filename__get",
+        "category": "knowledge"
+      },
+      {
+        "method": "DELETE",
+        "path": "/api/knowledge-bases/{kb_name}/files/{filename}",
+        "operation_id": "delete_kb_file_api_knowledge_bases__kb_name__files__filename__delete",
+        "category": "knowledge"
+      },
+      {
+        "method": "GET",
+        "path": "/api/knowledge-bases/{kb_name}/visual-assets/{asset_id}",
+        "operation_id": "serve_kb_visual_asset_api_knowledge_bases__kb_name__visual_assets__asset_id__get",
+        "category": "knowledge"
+      },
+      {
+        "method": "GET",
+        "path": "/api/knowledge-bases/{kb_name}/visual-coverage",
+        "operation_id": "kb_visual_coverage_api_knowledge_bases__kb_name__visual_coverage_get",
+        "category": "knowledge"
+      },
+      {
+        "method": "GET",
+        "path": "/api/knowledge-bases/{kb_name}/source-page",
+        "operation_id": "kb_source_page_api_knowledge_bases__kb_name__source_page_get",
+        "category": "knowledge"
+      },
+      {
+        "method": "POST",
+        "path": "/api/knowledge-bases/delete",
+        "operation_id": "delete_knowledge_base_by_name_api_knowledge_bases_delete_post",
+        "category": "knowledge"
+      },
+      {
+        "method": "GET",
+        "path": "/api/knowledge-bases/tasks/{task_id}/stream",
+        "operation_id": "stream_task_logs_api_knowledge_bases_tasks__task_id__stream_get",
+        "category": "knowledge"
+      },
+      {
+        "method": "POST",
+        "path": "/api/knowledge-bases/{kb_name}/upload",
+        "operation_id": "upload_files_api_knowledge_bases__kb_name__upload_post",
+        "category": "knowledge"
+      },
+      {
+        "method": "GET",
+        "path": "/api/knowledge-bases/{kb_name}/reindex-config",
+        "operation_id": "get_reindex_config_api_knowledge_bases__kb_name__reindex_config_get",
+        "category": "knowledge"
+      },
+      {
+        "method": "POST",
+        "path": "/api/knowledge-bases/{kb_name}/reindex",
+        "operation_id": "reindex_knowledge_base_api_knowledge_bases__kb_name__reindex_post",
+        "category": "knowledge"
+      },
+      {
+        "method": "PUT",
+        "path": "/api/knowledge-bases/{kb_name}/indexing-policy",
+        "operation_id": "update_pending_indexing_policy_api_knowledge_bases__kb_name__indexing_policy_put",
+        "category": "knowledge"
+      },
+      {
+        "method": "POST",
+        "path": "/api/knowledge-bases/{kb_name}/retry",
+        "operation_id": "retry_knowledge_base_api_knowledge_bases__kb_name__retry_post",
+        "category": "knowledge"
+      },
+      {
+        "method": "GET",
+        "path": "/api/knowledge-bases/{kb_name}/indexing-run",
+        "operation_id": "get_indexing_run_api_knowledge_bases__kb_name__indexing_run_get",
+        "category": "knowledge"
+      },
+      {
+        "method": "POST",
+        "path": "/api/knowledge-bases/{kb_name}/indexing-run/{task_id}/cancel",
+        "operation_id": "cancel_indexing_run_api_knowledge_bases__kb_name__indexing_run__task_id__cancel_post",
+        "category": "knowledge"
+      },
+      {
+        "method": "GET",
+        "path": "/api/knowledge-bases/{kb_name}/indexing-readiness",
+        "operation_id": "get_indexing_readiness_api_knowledge_bases__kb_name__indexing_readiness_get",
+        "category": "knowledge"
+      },
+      {
+        "method": "GET",
+        "path": "/api/knowledge-bases/{kb_name}/progress",
+        "operation_id": "get_progress_api_knowledge_bases__kb_name__progress_get",
+        "category": "knowledge"
+      },
+      {
+        "method": "POST",
+        "path": "/api/knowledge-bases/{kb_name}/progress/clear",
+        "operation_id": "clear_progress_api_knowledge_bases__kb_name__progress_clear_post",
+        "category": "knowledge"
+      },
+      {
+        "method": "POST",
+        "path": "/api/knowledge-bases/{kb_name}/link-folder",
+        "operation_id": "link_folder_api_knowledge_bases__kb_name__link_folder_post",
+        "category": "knowledge"
+      },
+      {
+        "method": "GET",
+        "path": "/api/knowledge-bases/{kb_name}/linked-folders",
+        "operation_id": "get_linked_folders_api_knowledge_bases__kb_name__linked_folders_get",
+        "category": "knowledge"
+      },
+      {
+        "method": "DELETE",
+        "path": "/api/knowledge-bases/{kb_name}/linked-folders/{folder_id}",
+        "operation_id": "unlink_folder_api_knowledge_bases__kb_name__linked_folders__folder_id__delete",
+        "category": "knowledge"
+      },
+      {
+        "method": "POST",
+        "path": "/api/knowledge-bases/{kb_name}/sync-folder/{folder_id}",
+        "operation_id": "sync_folder_api_knowledge_bases__kb_name__sync_folder__folder_id__post",
+        "category": "knowledge"
+      },
+      {
+        "method": "POST",
+        "path": "/api/knowledge-bases/{kb_name}/github-source",
+        "operation_id": "add_github_source_api_knowledge_bases__kb_name__github_source_post",
+        "category": "knowledge"
+      },
+      {
+        "method": "GET",
+        "path": "/api/knowledge-bases/{kb_name}/github-sources",
+        "operation_id": "get_github_sources_api_knowledge_bases__kb_name__github_sources_get",
+        "category": "knowledge"
+      },
+      {
+        "method": "DELETE",
+        "path": "/api/knowledge-bases/{kb_name}/github-source/{source_id}",
+        "operation_id": "remove_github_source_api_knowledge_bases__kb_name__github_source__source_id__delete",
+        "category": "knowledge"
+      },
+      {
+        "method": "POST",
+        "path": "/api/knowledge-bases/{kb_name}/sync-github",
+        "operation_id": "sync_github_sources_api_knowledge_bases__kb_name__sync_github_post",
+        "category": "knowledge"
+      },
+      {
+        "method": "POST",
+        "path": "/api/knowledge-bases/{kb_name}/web-source",
+        "operation_id": "add_web_source_api_knowledge_bases__kb_name__web_source_post",
+        "category": "knowledge"
+      },
+      {
+        "method": "GET",
+        "path": "/api/knowledge-bases/{kb_name}/web-sources",
+        "operation_id": "get_web_sources_api_knowledge_bases__kb_name__web_sources_get",
+        "category": "knowledge"
+      },
+      {
+        "method": "DELETE",
+        "path": "/api/knowledge-bases/{kb_name}/web-source/{source_id}",
+        "operation_id": "remove_web_source_api_knowledge_bases__kb_name__web_source__source_id__delete",
+        "category": "knowledge"
+      },
+      {
+        "method": "GET",
+        "path": "/api/knowledge-bases/{kb_name}/web-source-sync",
+        "operation_id": "get_web_source_sync_jobs_api_knowledge_bases__kb_name__web_source_sync_get",
+        "category": "knowledge"
+      },
+      {
+        "method": "GET",
+        "path": "/api/knowledge-bases/{kb_name}/web-source/{source_id}/pairings",
+        "operation_id": "get_web_source_pairings_api_knowledge_bases__kb_name__web_source__source_id__pairings_get",
+        "category": "knowledge"
+      },
+      {
+        "method": "PUT",
+        "path": "/api/knowledge-bases/{kb_name}/web-source/{source_id}/schedule",
+        "operation_id": "update_web_source_schedule_api_knowledge_bases__kb_name__web_source__source_id__schedule_put",
+        "category": "knowledge"
+      },
+      {
+        "method": "POST",
+        "path": "/api/knowledge-bases/{kb_name}/web-source/{source_id}/cancel",
+        "operation_id": "cancel_web_source_sync_api_knowledge_bases__kb_name__web_source__source_id__cancel_post",
+        "category": "knowledge"
+      },
+      {
+        "method": "POST",
+        "path": "/api/knowledge-bases/{kb_name}/web-source/{source_id}/retry",
+        "operation_id": "retry_web_source_sync_api_knowledge_bases__kb_name__web_source__source_id__retry_post",
+        "category": "knowledge"
+      },
+      {
+        "method": "POST",
+        "path": "/api/knowledge-bases/{kb_name}/sync-web",
+        "operation_id": "sync_web_sources_api_knowledge_bases__kb_name__sync_web_post",
+        "category": "knowledge"
+      },
+      {
+        "method": "GET",
+        "path": "/api/file-preview/pdf",
+        "operation_id": "preview_office_source_api_file_preview_pdf_get",
+        "category": "other"
+      },
+      {
+        "method": "POST",
+        "path": "/api/file-preview/pdf",
+        "operation_id": "preview_office_upload_api_file_preview_pdf_post",
+        "category": "other"
+      },
+      {
+        "method": "POST",
+        "path": "/api/imports/chat-history",
+        "operation_id": "import_chat_history_api_imports_chat_history_post",
+        "category": "other"
+      },
+      {
+        "method": "GET",
+        "path": "/api/imports/chat-history",
+        "operation_id": "list_imported_chat_history_api_imports_chat_history_get",
+        "category": "other"
+      },
+      {
+        "method": "GET",
+        "path": "/api/dashboard/recent",
+        "operation_id": "get_recent_activities_api_dashboard_recent_get",
+        "category": "other"
+      },
+      {
+        "method": "GET",
+        "path": "/api/dashboard/suggestions",
+        "operation_id": "get_starter_suggestions_api_dashboard_suggestions_get",
+        "category": "other"
+      },
+      {
+        "method": "POST",
+        "path": "/api/dashboard/suggestions/refresh",
+        "operation_id": "refresh_starter_suggestions_api_dashboard_suggestions_refresh_post",
+        "category": "other"
+      },
+      {
+        "method": "GET",
+        "path": "/api/dashboard/learning-index",
+        "operation_id": "get_learning_index_api_dashboard_learning_index_get",
+        "category": "other"
+      },
+      {
+        "method": "GET",
+        "path": "/api/dashboard/source-library/{kind}",
+        "operation_id": "get_source_library_api_dashboard_source_library__kind__get",
+        "category": "other"
+      },
+      {
+        "method": "GET",
+        "path": "/api/dashboard/learning-library/{kind}",
+        "operation_id": "get_learning_library_api_dashboard_learning_library__kind__get",
+        "category": "other"
+      },
+      {
+        "method": "GET",
+        "path": "/api/dashboard/{entry_id}",
+        "operation_id": "get_activity_entry_api_dashboard__entry_id__get",
+        "category": "other"
+      },
+      {
+        "method": "GET",
+        "path": "/api/mastery-paths/topics",
+        "operation_id": "list_topics_api_mastery_paths_topics_get",
+        "category": "learning"
+      },
+      {
+        "method": "POST",
+        "path": "/api/mastery-paths/topics",
+        "operation_id": "create_topic_api_mastery_paths_topics_post",
+        "category": "learning"
+      },
+      {
+        "method": "GET",
+        "path": "/api/mastery-paths/topics/index",
+        "operation_id": "list_topic_index_api_mastery_paths_topics_index_get",
+        "category": "learning"
+      },
+      {
+        "method": "GET",
+        "path": "/api/mastery-paths/reading/records",
+        "operation_id": "list_reading_learning_records_api_mastery_paths_reading_records_get",
+        "category": "learning"
+      },
+      {
+        "method": "POST",
+        "path": "/api/mastery-paths/topics/draft",
+        "operation_id": "generate_topic_route_api_mastery_paths_topics_draft_post",
+        "category": "learning"
+      },
+      {
+        "method": "GET",
+        "path": "/api/mastery-paths/topics/{path_id}",
+        "operation_id": "get_topic_api_mastery_paths_topics__path_id__get",
+        "category": "learning"
+      },
+      {
+        "method": "GET",
+        "path": "/api/mastery-paths/topics/{path_id}/review-settings",
+        "operation_id": "get_review_settings_api_mastery_paths_topics__path_id__review_settings_get",
+        "category": "learning"
+      },
+      {
+        "method": "PUT",
+        "path": "/api/mastery-paths/topics/{path_id}/review-settings",
+        "operation_id": "update_review_settings_api_mastery_paths_topics__path_id__review_settings_put",
+        "category": "learning"
+      },
+      {
+        "method": "GET",
+        "path": "/api/mastery-paths/review-strategies",
+        "operation_id": "list_review_strategies_api_mastery_paths_review_strategies_get",
+        "category": "learning"
+      },
+      {
+        "method": "POST",
+        "path": "/api/mastery-paths/review-strategies",
+        "operation_id": "create_review_strategy_api_mastery_paths_review_strategies_post",
+        "category": "learning"
+      },
+      {
+        "method": "GET",
+        "path": "/api/mastery-paths/review-strategies/{template_id}",
+        "operation_id": "get_review_strategy_api_mastery_paths_review_strategies__template_id__get",
+        "category": "learning"
+      },
+      {
+        "method": "PUT",
+        "path": "/api/mastery-paths/review-strategies/{template_id}",
+        "operation_id": "update_review_strategy_api_mastery_paths_review_strategies__template_id__put",
+        "category": "learning"
+      },
+      {
+        "method": "DELETE",
+        "path": "/api/mastery-paths/review-strategies/{template_id}",
+        "operation_id": "delete_review_strategy_api_mastery_paths_review_strategies__template_id__delete",
+        "category": "learning"
+      },
+      {
+        "method": "POST",
+        "path": "/api/mastery-paths/review-strategies/{template_id}/duplicate",
+        "operation_id": "duplicate_review_strategy_api_mastery_paths_review_strategies__template_id__duplicate_post",
+        "category": "learning"
+      },
+      {
+        "method": "PUT",
+        "path": "/api/mastery-paths/topics/{path_id}/review-strategy",
+        "operation_id": "update_path_review_strategy_api_mastery_paths_topics__path_id__review_strategy_put",
+        "category": "learning"
+      },
+      {
+        "method": "PUT",
+        "path": "/api/mastery-paths/topics/{path_id}/map",
+        "operation_id": "edit_topic_map_api_mastery_paths_topics__path_id__map_put",
+        "category": "learning"
+      },
+      {
+        "method": "POST",
+        "path": "/api/mastery-paths/topics/{path_id}/objectives/{kp_id}/override",
+        "operation_id": "set_learner_override_api_mastery_paths_topics__path_id__objectives__kp_id__override_post",
+        "category": "learning"
+      },
+      {
+        "method": "GET",
+        "path": "/api/mastery-paths/topics/{path_id}/sessions",
+        "operation_id": "list_topic_sessions_api_mastery_paths_topics__path_id__sessions_get",
+        "category": "learning"
+      },
+      {
+        "method": "PUT",
+        "path": "/api/mastery-paths/topics/{path_id}/sessions/{session_id}/mode",
+        "operation_id": "set_session_mode_api_mastery_paths_topics__path_id__sessions__session_id__mode_put",
+        "category": "learning"
+      },
+      {
+        "method": "GET",
+        "path": "/api/mastery-paths/topics/{path_id}/ask-hint",
+        "operation_id": "get_topic_ask_hint_api_mastery_paths_topics__path_id__ask_hint_get",
+        "category": "learning"
+      },
+      {
+        "method": "GET",
+        "path": "/api/mastery-paths/progress",
+        "operation_id": "list_all_progress_api_mastery_paths_progress_get",
+        "category": "learning"
+      },
+      {
+        "method": "GET",
+        "path": "/api/mastery-paths/progress/{book_id}",
+        "operation_id": "get_progress_api_mastery_paths_progress__book_id__get",
+        "category": "learning"
+      },
+      {
+        "method": "PATCH",
+        "path": "/api/mastery-paths/progress/{book_id}",
+        "operation_id": "rename_progress_api_mastery_paths_progress__book_id__patch",
+        "category": "learning"
+      },
+      {
+        "method": "DELETE",
+        "path": "/api/mastery-paths/progress/{book_id}",
+        "operation_id": "delete_progress_api_mastery_paths_progress__book_id__delete",
+        "category": "learning"
+      },
+      {
+        "method": "GET",
+        "path": "/api/mastery-paths/progress/{book_id}/map",
+        "operation_id": "get_progress_map_api_mastery_paths_progress__book_id__map_get",
+        "category": "learning"
+      },
+      {
+        "method": "GET",
+        "path": "/api/mastery-paths/progress/{book_id}/board",
+        "operation_id": "get_progress_board_api_mastery_paths_progress__book_id__board_get",
+        "category": "learning"
+      },
+      {
+        "method": "GET",
+        "path": "/api/mastery-paths/progress/{book_id}/objectives/{kp_id}",
+        "operation_id": "get_objective_report_api_mastery_paths_progress__book_id__objectives__kp_id__get",
+        "category": "learning"
+      },
+      {
+        "method": "GET",
+        "path": "/api/mastery-paths/progress/{book_id}/events",
+        "operation_id": "get_progress_events_api_mastery_paths_progress__book_id__events_get",
+        "category": "learning"
+      },
+      {
+        "method": "GET",
+        "path": "/api/mastery-paths/progress/{book_id}/sessions",
+        "operation_id": "get_progress_sessions_api_mastery_paths_progress__book_id__sessions_get",
+        "category": "learning"
+      },
+      {
+        "method": "POST",
+        "path": "/api/mastery-paths/progress/{book_id}/init-modules",
+        "operation_id": "init_modules_api_mastery_paths_progress__book_id__init_modules_post",
+        "category": "learning"
+      },
+      {
+        "method": "POST",
+        "path": "/api/mastery-paths/progress/{book_id}/import-from-book",
+        "operation_id": "import_from_book_api_mastery_paths_progress__book_id__import_from_book_post",
+        "category": "learning"
+      },
+      {
+        "method": "POST",
+        "path": "/api/mastery-paths/progress/{book_id}/skip-question",
+        "operation_id": "skip_pending_question_api_mastery_paths_progress__book_id__skip_question_post",
+        "category": "learning"
+      },
+      {
+        "method": "POST",
+        "path": "/api/mastery-paths/progress/{book_id}/redo",
+        "operation_id": "redo_progress_api_mastery_paths_progress__book_id__redo_post",
+        "category": "learning"
+      },
+      {
+        "method": "POST",
+        "path": "/api/mastery-paths/progress/{book_id}/generate-from-notebook",
+        "operation_id": "generate_from_notebook_api_mastery_paths_progress__book_id__generate_from_notebook_post",
+        "category": "learning"
+      },
+      {
+        "method": "POST",
+        "path": "/api/mastery-paths/progress/{book_id}/generate-from-reading",
+        "operation_id": "generate_from_reading_api_mastery_paths_progress__book_id__generate_from_reading_post",
+        "category": "learning"
+      },
+      {
+        "method": "GET",
+        "path": "/files/library/",
+        "operation_id": "library_list",
+        "category": "files"
+      },
+      {
+        "method": "POST",
+        "path": "/files/library/",
+        "operation_id": "library_add",
+        "category": "files"
+      },
+      {
+        "method": "GET",
+        "path": "/files/library/search",
+        "operation_id": "library_search",
+        "category": "files"
+      },
+      {
+        "method": "GET",
+        "path": "/files/library/{file_id}",
+        "operation_id": "library_get",
+        "category": "files"
+      },
+      {
+        "method": "DELETE",
+        "path": "/files/library/{file_id}",
+        "operation_id": "library_delete",
+        "category": "files"
+      },
+      {
+        "method": "GET",
+        "path": "/files/library/{file_id}/download",
+        "operation_id": "library_download",
+        "category": "files"
+      },
+      {
+        "method": "POST",
+        "path": "/files/library/{file_id}/restore",
+        "operation_id": "library_restore",
+        "category": "files"
+      },
+      {
+        "method": "POST",
+        "path": "/api/documents/actions/edit",
+        "operation_id": "edit_text_api_documents_actions_edit_post",
+        "category": "other"
+      },
+      {
+        "method": "POST",
+        "path": "/api/documents/actions/edit-react",
+        "operation_id": "edit_text_react_api_documents_actions_edit_react_post",
+        "category": "other"
+      },
+      {
+        "method": "POST",
+        "path": "/api/documents/actions/edit-react/stream",
+        "operation_id": "edit_text_react_stream_api_documents_actions_edit_react_stream_post",
+        "category": "other"
+      },
+      {
+        "method": "POST",
+        "path": "/api/documents/actions/automark",
+        "operation_id": "auto_mark_text_api_documents_actions_automark_post",
+        "category": "other"
+      },
+      {
+        "method": "GET",
+        "path": "/api/documents/history",
+        "operation_id": "get_history_api_documents_history_get",
+        "category": "other"
+      },
+      {
+        "method": "GET",
+        "path": "/api/documents/history/{operation_id}",
+        "operation_id": "get_operation_api_documents_history__operation_id__get",
+        "category": "other"
+      },
+      {
+        "method": "GET",
+        "path": "/api/documents/tool-calls/{operation_id}",
+        "operation_id": "get_tool_call_api_documents_tool_calls__operation_id__get",
+        "category": "other"
+      },
+      {
+        "method": "GET",
+        "path": "/api/documents",
+        "operation_id": "list_documents_api_documents_get",
+        "category": "other"
+      },
+      {
+        "method": "POST",
+        "path": "/api/documents",
+        "operation_id": "create_document_api_documents_post",
+        "category": "other"
+      },
+      {
+        "method": "POST",
+        "path": "/api/documents/import/docx",
+        "operation_id": "import_docx_api_documents_import_docx_post",
+        "category": "other"
+      },
+      {
+        "method": "POST",
+        "path": "/api/documents/export/docx",
+        "operation_id": "export_docx_api_documents_export_docx_post",
+        "category": "other"
+      },
+      {
+        "method": "GET",
+        "path": "/api/documents/flashcards/export",
+        "operation_id": "export_all_flashcards_api_documents_flashcards_export_get",
+        "category": "other"
+      },
+      {
+        "method": "GET",
+        "path": "/api/documents/{doc_id}",
+        "operation_id": "get_document_api_documents__doc_id__get",
+        "category": "other"
+      },
+      {
+        "method": "PUT",
+        "path": "/api/documents/{doc_id}",
+        "operation_id": "update_document_api_documents__doc_id__put",
+        "category": "other"
+      },
+      {
+        "method": "DELETE",
+        "path": "/api/documents/{doc_id}",
+        "operation_id": "delete_document_api_documents__doc_id__delete",
+        "category": "other"
+      },
+      {
+        "method": "GET",
+        "path": "/api/documents/{doc_id}/suggestions",
+        "operation_id": "note_suggestions_api_documents__doc_id__suggestions_get",
+        "category": "other"
+      },
+      {
+        "method": "POST",
+        "path": "/api/documents/{doc_id}/suggestions",
+        "operation_id": "create_note_suggestion_api_documents__doc_id__suggestions_post",
+        "category": "other"
+      },
+      {
+        "method": "POST",
+        "path": "/api/documents/{doc_id}/suggestions/{suggestion_id}",
+        "operation_id": "review_note_suggestion_api_documents__doc_id__suggestions__suggestion_id__post",
+        "category": "other"
+      },
+      {
+        "method": "GET",
+        "path": "/api/documents/{doc_id}/backlinks",
+        "operation_id": "note_backlinks_api_documents__doc_id__backlinks_get",
+        "category": "other"
+      },
+      {
+        "method": "POST",
+        "path": "/api/documents/{doc_id}/assets",
+        "operation_id": "upload_note_asset_api_documents__doc_id__assets_post",
+        "category": "other"
+      },
+      {
+        "method": "GET",
+        "path": "/api/documents/{doc_id}/assets/{name}",
+        "operation_id": "read_note_asset_api_documents__doc_id__assets__name__get",
+        "category": "other"
+      },
+      {
+        "method": "POST",
+        "path": "/api/documents/{doc_id}/clips",
+        "operation_id": "append_note_clip_api_documents__doc_id__clips_post",
+        "category": "other"
+      },
+      {
+        "method": "GET",
+        "path": "/api/documents/review/due",
+        "operation_id": "due_note_cards_api_documents_review_due_get",
+        "category": "other"
+      },
+      {
+        "method": "GET",
+        "path": "/api/documents/{doc_id}/flashcards/export",
+        "operation_id": "export_document_flashcards_api_documents__doc_id__flashcards_export_get",
+        "category": "other"
+      },
+      {
+        "method": "POST",
+        "path": "/api/documents/{doc_id}/review",
+        "operation_id": "grade_note_card_api_documents__doc_id__review_post",
+        "category": "other"
+      },
+      {
+        "method": "GET",
+        "path": "/api/documents/{doc_id}/threads",
+        "operation_id": "note_threads_api_documents__doc_id__threads_get",
+        "category": "other"
+      },
+      {
+        "method": "POST",
+        "path": "/api/documents/{doc_id}/threads",
+        "operation_id": "anchor_note_thread_api_documents__doc_id__threads_post",
+        "category": "other"
+      },
+      {
+        "method": "DELETE",
+        "path": "/api/documents/{doc_id}/threads/{session_id}",
+        "operation_id": "delete_note_thread_api_documents__doc_id__threads__session_id__delete",
+        "category": "other"
+      },
+      {
+        "method": "GET",
+        "path": "/api/notebooks/health",
+        "operation_id": "health_check_api_notebooks_health_get",
+        "category": "learning"
+      },
+      {
+        "method": "GET",
+        "path": "/api/notebooks",
+        "operation_id": "list_notebooks_api_notebooks_get",
+        "category": "learning"
+      },
+      {
+        "method": "POST",
+        "path": "/api/notebooks",
+        "operation_id": "create_notebook_api_notebooks_post",
+        "category": "learning"
+      },
+      {
+        "method": "GET",
+        "path": "/api/notebooks/statistics",
+        "operation_id": "get_statistics_api_notebooks_statistics_get",
+        "category": "learning"
+      },
+      {
+        "method": "GET",
+        "path": "/api/notebooks/{notebook_id}",
+        "operation_id": "get_notebook_api_notebooks__notebook_id__get",
+        "category": "learning"
+      },
+      {
+        "method": "PUT",
+        "path": "/api/notebooks/{notebook_id}",
+        "operation_id": "update_notebook_api_notebooks__notebook_id__put",
+        "category": "learning"
+      },
+      {
+        "method": "DELETE",
+        "path": "/api/notebooks/{notebook_id}",
+        "operation_id": "delete_notebook_api_notebooks__notebook_id__delete",
+        "category": "learning"
+      },
+      {
+        "method": "POST",
+        "path": "/api/notebooks/actions/add-record",
+        "operation_id": "add_record_api_notebooks_actions_add_record_post",
+        "category": "learning"
+      },
+      {
+        "method": "POST",
+        "path": "/api/notebooks/actions/add-record-with-summary",
+        "operation_id": "add_record_with_summary_api_notebooks_actions_add_record_with_summary_post",
+        "category": "learning"
+      },
+      {
+        "method": "DELETE",
+        "path": "/api/notebooks/{notebook_id}/records/{record_id}",
+        "operation_id": "remove_record_api_notebooks__notebook_id__records__record_id__delete",
+        "category": "learning"
+      },
+      {
+        "method": "PUT",
+        "path": "/api/notebooks/{notebook_id}/records/{record_id}",
+        "operation_id": "update_record_api_notebooks__notebook_id__records__record_id__put",
+        "category": "learning"
+      },
+      {
+        "method": "GET",
+        "path": "/api/notebooks/records/{record_id}/location",
+        "operation_id": "locate_record_api_notebooks_records__record_id__location_get",
+        "category": "learning"
+      },
+      {
+        "method": "POST",
+        "path": "/api/notebooks/{notebook_id}/records/{record_id}/actions/copy",
+        "operation_id": "copy_record_api_notebooks__notebook_id__records__record_id__actions_copy_post",
+        "category": "learning"
+      },
+      {
+        "method": "POST",
+        "path": "/api/notebooks/{notebook_id}/records/{record_id}/actions/move",
+        "operation_id": "move_record_api_notebooks__notebook_id__records__record_id__actions_move_post",
+        "category": "learning"
+      },
+      {
+        "method": "GET",
+        "path": "/api/notebooks/{notebook_id}/export",
+        "operation_id": "export_notebook_api_notebooks__notebook_id__export_get",
+        "category": "learning"
+      },
+      {
+        "method": "GET",
+        "path": "/api/task-board",
+        "operation_id": "get_board_api_task_board_get",
+        "category": "tasks_calendar"
+      },
+      {
+        "method": "GET",
+        "path": "/api/task-board/events",
+        "operation_id": "board_events_api_task_board_events_get",
+        "category": "tasks_calendar"
+      },
+      {
+        "method": "POST",
+        "path": "/api/task-board/cards",
+        "operation_id": "create_card_api_task_board_cards_post",
+        "category": "tasks_calendar"
+      },
+      {
+        "method": "PATCH",
+        "path": "/api/task-board/cards/{card_id}",
+        "operation_id": "update_card_api_task_board_cards__card_id__patch",
+        "category": "tasks_calendar"
+      },
+      {
+        "method": "PUT",
+        "path": "/api/task-board/colors",
+        "operation_id": "update_colors_api_task_board_colors_put",
+        "category": "tasks_calendar"
+      },
+      {
+        "method": "PUT",
+        "path": "/api/task-board/sessions/{session_id}",
+        "operation_id": "link_tasks_api_task_board_sessions__session_id__put",
+        "category": "tasks_calendar"
+      },
+      {
+        "method": "PATCH",
+        "path": "/api/task-board/sessions/{session_id}/status",
+        "operation_id": "link_status_api_task_board_sessions__session_id__status_patch",
+        "category": "tasks_calendar"
+      },
+      {
+        "method": "GET",
+        "path": "/api/calendar/export.ics",
+        "operation_id": "export_ics_api_calendar_export_ics_get",
+        "category": "tasks_calendar"
+      },
+      {
+        "method": "GET",
+        "path": "/api/calendar/calendars",
+        "operation_id": "calendars_api_calendar_calendars_get",
+        "category": "tasks_calendar"
+      },
+      {
+        "method": "POST",
+        "path": "/api/calendar/calendars",
+        "operation_id": "create_calendar_api_calendar_calendars_post",
+        "category": "tasks_calendar"
+      },
+      {
+        "method": "PATCH",
+        "path": "/api/calendar/calendars/{id}",
+        "operation_id": "update_calendar_api_calendar_calendars__id__patch",
+        "category": "tasks_calendar"
+      },
+      {
+        "method": "DELETE",
+        "path": "/api/calendar/calendars/{id}",
+        "operation_id": "delete_calendar_api_calendar_calendars__id__delete",
+        "category": "tasks_calendar"
+      },
+      {
+        "method": "GET",
+        "path": "/api/calendar/events",
+        "operation_id": "events_api_calendar_events_get",
+        "category": "tasks_calendar"
+      },
+      {
+        "method": "POST",
+        "path": "/api/calendar/events",
+        "operation_id": "create_event_api_calendar_events_post",
+        "category": "tasks_calendar"
+      },
+      {
+        "method": "PATCH",
+        "path": "/api/calendar/events/{id}",
+        "operation_id": "update_event_api_calendar_events__id__patch",
+        "category": "tasks_calendar"
+      },
+      {
+        "method": "DELETE",
+        "path": "/api/calendar/events/{id}",
+        "operation_id": "delete_event_api_calendar_events__id__delete",
+        "category": "tasks_calendar"
+      },
+      {
+        "method": "POST",
+        "path": "/api/calendar/undo/{token}",
+        "operation_id": "undo_api_calendar_undo__token__post",
+        "category": "tasks_calendar"
+      },
+      {
+        "method": "GET",
+        "path": "/api/calendar/search",
+        "operation_id": "search_api_calendar_search_get",
+        "category": "tasks_calendar"
+      },
+      {
+        "method": "GET",
+        "path": "/api/calendar/layers",
+        "operation_id": "layers_api_calendar_layers_get",
+        "category": "tasks_calendar"
+      },
+      {
+        "method": "DELETE",
+        "path": "/api/calendar/automations/{job_id}",
+        "operation_id": "cancel_automation_api_calendar_automations__job_id__delete",
+        "category": "tasks_calendar"
+      },
+      {
+        "method": "GET",
+        "path": "/api/calendar/stream",
+        "operation_id": "stream_api_calendar_stream_get",
+        "category": "tasks_calendar"
+      },
+      {
+        "method": "GET",
+        "path": "/api/calendar/task-blocks",
+        "operation_id": "task_blocks_api_calendar_task_blocks_get",
+        "category": "tasks_calendar"
+      },
+      {
+        "method": "GET",
+        "path": "/api/books/health",
+        "operation_id": "health_check_api_books_health_get",
+        "category": "other"
+      },
+      {
+        "method": "GET",
+        "path": "/api/books/estimate-basis",
+        "operation_id": "estimate_basis_api_books_estimate_basis_get",
+        "category": "other"
+      },
+      {
+        "method": "GET",
+        "path": "/api/books/block-types",
+        "operation_id": "block_types_api_books_block_types_get",
+        "category": "other"
+      },
+      {
+        "method": "GET",
+        "path": "/api/books",
+        "operation_id": "list_books_api_books_get",
+        "category": "other"
+      },
+      {
+        "method": "POST",
+        "path": "/api/books",
+        "operation_id": "create_book_api_books_post",
+        "category": "other"
+      },
+      {
+        "method": "GET",
+        "path": "/api/books/{book_id}/learning-captures",
+        "operation_id": "list_learning_captures_api_books__book_id__learning_captures_get",
+        "category": "other"
+      },
+      {
+        "method": "POST",
+        "path": "/api/books/{book_id}/learning-captures",
+        "operation_id": "create_learning_capture_api_books__book_id__learning_captures_post",
+        "category": "other"
+      },
+      {
+        "method": "PATCH",
+        "path": "/api/books/{book_id}/learning-captures/{capture_id}",
+        "operation_id": "update_learning_capture_api_books__book_id__learning_captures__capture_id__patch",
+        "category": "other"
+      },
+      {
+        "method": "GET",
+        "path": "/api/books/{book_id}",
+        "operation_id": "get_book_api_books__book_id__get",
+        "category": "other"
+      },
+      {
+        "method": "DELETE",
+        "path": "/api/books/{book_id}",
+        "operation_id": "delete_book_api_books__book_id__delete",
+        "category": "other"
+      },
+      {
+        "method": "GET",
+        "path": "/api/books/{book_id}/spine",
+        "operation_id": "get_spine_api_books__book_id__spine_get",
+        "category": "other"
+      },
+      {
+        "method": "GET",
+        "path": "/api/books/{book_id}/pages/{page_id}",
+        "operation_id": "get_page_api_books__book_id__pages__page_id__get",
+        "category": "other"
+      },
+      {
+        "method": "POST",
+        "path": "/api/books/confirm-proposal",
+        "operation_id": "confirm_proposal_api_books_confirm_proposal_post",
+        "category": "other"
+      },
+      {
+        "method": "POST",
+        "path": "/api/books/confirm-spine",
+        "operation_id": "confirm_spine_api_books_confirm_spine_post",
+        "category": "other"
+      },
+      {
+        "method": "POST",
+        "path": "/api/books/compile-page",
+        "operation_id": "compile_page_api_books_compile_page_post",
+        "category": "other"
+      },
+      {
+        "method": "POST",
+        "path": "/api/books/regenerate-block",
+        "operation_id": "regenerate_block_api_books_regenerate_block_post",
+        "category": "other"
+      },
+      {
+        "method": "POST",
+        "path": "/api/books/insert-block",
+        "operation_id": "insert_block_api_books_insert_block_post",
+        "category": "other"
+      },
+      {
+        "method": "POST",
+        "path": "/api/books/delete-block",
+        "operation_id": "delete_block_api_books_delete_block_post",
+        "category": "other"
+      },
+      {
+        "method": "POST",
+        "path": "/api/books/move-block",
+        "operation_id": "move_block_api_books_move_block_post",
+        "category": "other"
+      },
+      {
+        "method": "POST",
+        "path": "/api/books/change-block-type",
+        "operation_id": "change_block_type_api_books_change_block_type_post",
+        "category": "other"
+      },
+      {
+        "method": "POST",
+        "path": "/api/books/{book_id}/chapters",
+        "operation_id": "add_chapter_api_books__book_id__chapters_post",
+        "category": "other"
+      },
+      {
+        "method": "PATCH",
+        "path": "/api/books/{book_id}/chapters/{chapter_id}",
+        "operation_id": "update_chapter_api_books__book_id__chapters__chapter_id__patch",
+        "category": "other"
+      },
+      {
+        "method": "DELETE",
+        "path": "/api/books/{book_id}/chapters/{chapter_id}",
+        "operation_id": "delete_chapter_api_books__book_id__chapters__chapter_id__delete",
+        "category": "other"
+      },
+      {
+        "method": "POST",
+        "path": "/api/books/{book_id}/chapters/{chapter_id}/move",
+        "operation_id": "move_chapter_api_books__book_id__chapters__chapter_id__move_post",
+        "category": "other"
+      },
+      {
+        "method": "POST",
+        "path": "/api/books/deep-dive",
+        "operation_id": "deep_dive_api_books_deep_dive_post",
+        "category": "other"
+      },
+      {
+        "method": "POST",
+        "path": "/api/books/quiz-attempt",
+        "operation_id": "quiz_attempt_api_books_quiz_attempt_post",
+        "category": "other"
+      },
+      {
+        "method": "POST",
+        "path": "/api/books/update-block",
+        "operation_id": "update_block_api_books_update_block_post",
+        "category": "other"
+      },
+      {
+        "method": "POST",
+        "path": "/api/books/progress/visit",
+        "operation_id": "mark_visited_api_books_progress_visit_post",
+        "category": "other"
+      },
+      {
+        "method": "POST",
+        "path": "/api/books/progress/bookmark",
+        "operation_id": "toggle_bookmark_api_books_progress_bookmark_post",
+        "category": "other"
+      },
+      {
+        "method": "GET",
+        "path": "/api/books/{book_id}/export",
+        "operation_id": "export_book_api_books__book_id__export_get",
+        "category": "other"
+      },
+      {
+        "method": "GET",
+        "path": "/api/books/{book_id}/health",
+        "operation_id": "book_health_api_books__book_id__health_get",
+        "category": "other"
+      },
+      {
+        "method": "POST",
+        "path": "/api/books/{book_id}/refresh-fingerprints",
+        "operation_id": "refresh_fingerprints_api_books__book_id__refresh_fingerprints_post",
+        "category": "other"
+      },
+      {
+        "method": "POST",
+        "path": "/api/books/supplement",
+        "operation_id": "supplement_api_books_supplement_post",
+        "category": "other"
+      },
+      {
+        "method": "POST",
+        "path": "/api/books/page-chat-session",
+        "operation_id": "set_page_chat_session_api_books_page_chat_session_post",
+        "category": "other"
+      },
+      {
+        "method": "POST",
+        "path": "/api/books/resume",
+        "operation_id": "resume_book_api_books_resume_post",
+        "category": "other"
+      },
+      {
+        "method": "POST",
+        "path": "/api/books/pause",
+        "operation_id": "pause_book_api_books_pause_post",
+        "category": "other"
+      },
+      {
+        "method": "POST",
+        "path": "/api/books/rebuild",
+        "operation_id": "rebuild_book_api_books_rebuild_post",
+        "category": "other"
+      },
+      {
+        "method": "POST",
+        "path": "/api/books/{book_id}/edits/preview",
+        "operation_id": "preview_book_edit_api_books__book_id__edits_preview_post",
+        "category": "other"
+      },
+      {
+        "method": "GET",
+        "path": "/api/books/{book_id}/edits",
+        "operation_id": "get_book_edits_api_books__book_id__edits_get",
+        "category": "other"
+      },
+      {
+        "method": "POST",
+        "path": "/api/books/{book_id}/edits/{edit_id}/apply",
+        "operation_id": "apply_book_edit_api_books__book_id__edits__edit_id__apply_post",
+        "category": "other"
+      },
+      {
+        "method": "POST",
+        "path": "/api/books/{book_id}/edits/{edit_id}/undo",
+        "operation_id": "undo_book_edit_api_books__book_id__edits__edit_id__undo_post",
+        "category": "other"
+      },
+      {
+        "method": "GET",
+        "path": "/api/reading/library/materials",
+        "operation_id": "list_library_materials_api_reading_library_materials_get",
+        "category": "learning"
+      },
+      {
+        "method": "POST",
+        "path": "/api/reading/library/duplicate-check",
+        "operation_id": "duplicate_check_api_reading_library_duplicate_check_post",
+        "category": "learning"
+      },
+      {
+        "method": "POST",
+        "path": "/api/reading/library/import-urls",
+        "operation_id": "import_urls_api_reading_library_import_urls_post",
+        "category": "learning"
+      },
+      {
+        "method": "POST",
+        "path": "/api/reading/library/import-zim-article",
+        "operation_id": "import_zim_article_api_reading_library_import_zim_article_post",
+        "category": "learning"
+      },
+      {
+        "method": "POST",
+        "path": "/api/reading/materials/{material_id}/retry",
+        "operation_id": "retry_import_api_reading_materials__material_id__retry_post",
+        "category": "learning"
+      },
+      {
+        "method": "GET",
+        "path": "/api/reading/workspaces",
+        "operation_id": "list_workspaces_api_reading_workspaces_get",
+        "category": "learning"
+      },
+      {
+        "method": "POST",
+        "path": "/api/reading/workspaces",
+        "operation_id": "create_workspace_api_reading_workspaces_post",
+        "category": "learning"
+      },
+      {
+        "method": "GET",
+        "path": "/api/reading/workspaces/index",
+        "operation_id": "list_workspace_index_api_reading_workspaces_index_get",
+        "category": "learning"
+      },
+      {
+        "method": "GET",
+        "path": "/api/reading/workspaces/{workspace_id}",
+        "operation_id": "get_workspace_api_reading_workspaces__workspace_id__get",
+        "category": "learning"
+      },
+      {
+        "method": "PATCH",
+        "path": "/api/reading/workspaces/{workspace_id}",
+        "operation_id": "update_workspace_api_reading_workspaces__workspace_id__patch",
+        "category": "learning"
+      },
+      {
+        "method": "DELETE",
+        "path": "/api/reading/workspaces/{workspace_id}",
+        "operation_id": "delete_workspace_api_reading_workspaces__workspace_id__delete",
+        "category": "learning"
+      },
+      {
+        "method": "GET",
+        "path": "/api/reading/workspaces/{workspace_id}/ask-hint",
+        "operation_id": "get_workspace_ask_hint_api_reading_workspaces__workspace_id__ask_hint_get",
+        "category": "learning"
+      },
+      {
+        "method": "POST",
+        "path": "/api/reading/workspaces/{workspace_id}/materials",
+        "operation_id": "add_workspace_material_api_reading_workspaces__workspace_id__materials_post",
+        "category": "learning"
+      },
+      {
+        "method": "PUT",
+        "path": "/api/reading/workspaces/{workspace_id}/materials/order",
+        "operation_id": "reorder_workspace_materials_api_reading_workspaces__workspace_id__materials_order_put",
+        "category": "learning"
+      },
+      {
+        "method": "PUT",
+        "path": "/api/reading/workspaces/{workspace_id}/materials/{material_id}/active",
+        "operation_id": "activate_workspace_material_api_reading_workspaces__workspace_id__materials__material_id__active_put",
+        "category": "learning"
+      },
+      {
+        "method": "DELETE",
+        "path": "/api/reading/workspaces/{workspace_id}/materials/{material_id}",
+        "operation_id": "remove_workspace_material_api_reading_workspaces__workspace_id__materials__material_id__delete",
+        "category": "learning"
+      },
+      {
+        "method": "GET",
+        "path": "/api/reading/workspaces/{workspace_id}/sessions",
+        "operation_id": "list_reading_sessions_api_reading_workspaces__workspace_id__sessions_get",
+        "category": "learning"
+      },
+      {
+        "method": "POST",
+        "path": "/api/reading/workspaces/{workspace_id}/sessions",
+        "operation_id": "create_reading_session_api_reading_workspaces__workspace_id__sessions_post",
+        "category": "learning"
+      },
+      {
+        "method": "PATCH",
+        "path": "/api/reading/workspaces/{workspace_id}/sessions/{session_id}",
+        "operation_id": "rename_reading_session_api_reading_workspaces__workspace_id__sessions__session_id__patch",
+        "category": "learning"
+      },
+      {
+        "method": "DELETE",
+        "path": "/api/reading/workspaces/{workspace_id}/sessions/{session_id}",
+        "operation_id": "delete_reading_session_api_reading_workspaces__workspace_id__sessions__session_id__delete",
+        "category": "learning"
+      },
+      {
+        "method": "POST",
+        "path": "/api/reading/workspaces/{workspace_id}/sessions/{session_id}/links",
+        "operation_id": "link_reading_session_api_reading_workspaces__workspace_id__sessions__session_id__links_post",
+        "category": "learning"
+      },
+      {
+        "method": "DELETE",
+        "path": "/api/reading/workspaces/{workspace_id}/sessions/{session_id}/links/{target_session_id}",
+        "operation_id": "unlink_reading_session_api_reading_workspaces__workspace_id__sessions__session_id__links__target_session_id__delete",
+        "category": "learning"
+      },
+      {
+        "method": "POST",
+        "path": "/api/reading/workspaces/{workspace_id}/notes/organize",
+        "operation_id": "organize_reading_notes_api_reading_workspaces__workspace_id__notes_organize_post",
+        "category": "learning"
+      },
+      {
+        "method": "POST",
+        "path": "/api/reading/workspaces/{workspace_id}/notebook",
+        "operation_id": "capture_reading_to_notebook_api_reading_workspaces__workspace_id__notebook_post",
+        "category": "learning"
+      },
+      {
+        "method": "GET",
+        "path": "/api/reading/supported-formats",
+        "operation_id": "supported_formats_api_reading_supported_formats_get",
+        "category": "learning"
+      },
+      {
+        "method": "GET",
+        "path": "/api/reading/materials",
+        "operation_id": "list_materials_api_reading_materials_get",
+        "category": "learning"
+      },
+      {
+        "method": "POST",
+        "path": "/api/reading/materials",
+        "operation_id": "upload_material_api_reading_materials_post",
+        "category": "learning"
+      },
+      {
+        "method": "GET",
+        "path": "/api/reading/materials/{material_id}",
+        "operation_id": "get_material_api_reading_materials__material_id__get",
+        "category": "learning"
+      },
+      {
+        "method": "DELETE",
+        "path": "/api/reading/materials/{material_id}",
+        "operation_id": "delete_material_api_reading_materials__material_id__delete",
+        "category": "learning"
+      },
+      {
+        "method": "GET",
+        "path": "/api/reading/materials/{material_id}/epub-pairing-candidates",
+        "operation_id": "epub_pairing_candidates_api_reading_materials__material_id__epub_pairing_candidates_get",
+        "category": "learning"
+      },
+      {
+        "method": "GET",
+        "path": "/api/reading/epub-pairings",
+        "operation_id": "epub_pairings_api_reading_epub_pairings_get",
+        "category": "learning"
+      },
+      {
+        "method": "POST",
+        "path": "/api/reading/epub-pairings",
+        "operation_id": "create_epub_pairing_api_reading_epub_pairings_post",
+        "category": "learning"
+      },
+      {
+        "method": "DELETE",
+        "path": "/api/reading/epub-pairings/{pairing_id}",
+        "operation_id": "remove_epub_pairing_api_reading_epub_pairings__pairing_id__delete",
+        "category": "learning"
+      },
+      {
+        "method": "GET",
+        "path": "/api/reading/materials/{material_id}/transcript",
+        "operation_id": "get_transcript_api_reading_materials__material_id__transcript_get",
+        "category": "learning"
+      },
+      {
+        "method": "GET",
+        "path": "/api/reading/materials/{material_id}/units/{locator}",
+        "operation_id": "get_unit_api_reading_materials__material_id__units__locator__get",
+        "category": "learning"
+      },
+      {
+        "method": "GET",
+        "path": "/api/reading/materials/{material_id}/revisions",
+        "operation_id": "list_material_revisions_api_reading_materials__material_id__revisions_get",
+        "category": "learning"
+      },
+      {
+        "method": "GET",
+        "path": "/api/reading/materials/{material_id}/revisions/{revision}/units/{locator}",
+        "operation_id": "get_revision_unit_api_reading_materials__material_id__revisions__revision__units__locator__get",
+        "category": "learning"
+      },
+      {
+        "method": "GET",
+        "path": "/api/reading/materials/{material_id}/raw",
+        "operation_id": "get_raw_api_reading_materials__material_id__raw_get",
+        "category": "learning"
+      },
+      {
+        "method": "GET",
+        "path": "/api/reading/materials/{material_id}/render",
+        "operation_id": "get_render_api_reading_materials__material_id__render_get",
+        "category": "learning"
+      },
+      {
+        "method": "GET",
+        "path": "/api/reading/materials/{material_id}/assets/{asset_name}",
+        "operation_id": "get_snapshot_asset_api_reading_materials__material_id__assets__asset_name__get",
+        "category": "learning"
+      },
+      {
+        "method": "GET",
+        "path": "/api/reading/materials/{material_id}/media",
+        "operation_id": "list_material_media_api_reading_materials__material_id__media_get",
+        "category": "learning"
+      },
+      {
+        "method": "GET",
+        "path": "/api/reading/materials/{material_id}/media/{name}",
+        "operation_id": "get_material_media_api_reading_materials__material_id__media__name__get",
+        "category": "learning"
+      },
+      {
+        "method": "GET",
+        "path": "/api/reading/materials/{material_id}/annotations",
+        "operation_id": "list_annotations_api_reading_materials__material_id__annotations_get",
+        "category": "learning"
+      },
+      {
+        "method": "PUT",
+        "path": "/api/reading/materials/{material_id}/annotations",
+        "operation_id": "save_annotation_api_reading_materials__material_id__annotations_put",
+        "category": "learning"
+      },
+      {
+        "method": "GET",
+        "path": "/api/reading/materials/{material_id}/position",
+        "operation_id": "get_position_api_reading_materials__material_id__position_get",
+        "category": "learning"
+      },
+      {
+        "method": "PUT",
+        "path": "/api/reading/materials/{material_id}/position",
+        "operation_id": "save_position_api_reading_materials__material_id__position_put",
+        "category": "learning"
+      },
+      {
+        "method": "GET",
+        "path": "/api/reading/materials/{material_id}/bookmarks",
+        "operation_id": "list_bookmarks_api_reading_materials__material_id__bookmarks_get",
+        "category": "learning"
+      },
+      {
+        "method": "POST",
+        "path": "/api/reading/materials/{material_id}/bookmarks",
+        "operation_id": "add_bookmark_api_reading_materials__material_id__bookmarks_post",
+        "category": "learning"
+      },
+      {
+        "method": "DELETE",
+        "path": "/api/reading/materials/{material_id}/bookmarks/{bookmark_id}",
+        "operation_id": "delete_bookmark_api_reading_materials__material_id__bookmarks__bookmark_id__delete",
+        "category": "learning"
+      },
+      {
+        "method": "DELETE",
+        "path": "/api/reading/materials/{material_id}/annotations/{annotation_id}",
+        "operation_id": "delete_annotation_api_reading_materials__material_id__annotations__annotation_id__delete",
+        "category": "learning"
+      },
+      {
+        "method": "GET",
+        "path": "/api/reading/materials/{material_id}/export",
+        "operation_id": "export_api_reading_materials__material_id__export_get",
+        "category": "learning"
+      },
+      {
+        "method": "GET",
+        "path": "/api/reading/extensions",
+        "operation_id": "list_extensions_api_reading_extensions_get",
+        "category": "learning"
+      },
+      {
+        "method": "POST",
+        "path": "/api/reading/materials/{material_id}/read-aloud",
+        "operation_id": "read_material_aloud_api_reading_materials__material_id__read_aloud_post",
+        "category": "learning"
+      },
+      {
+        "method": "POST",
+        "path": "/api/reading/materials/{material_id}/extensions/{extension_id}/actions/{action}",
+        "operation_id": "run_extension_action_api_reading_materials__material_id__extensions__extension_id__actions__action__post",
+        "category": "learning"
+      },
+      {
+        "method": "POST",
+        "path": "/api/reading/materials/{material_id}/extensions/quiz/answers",
+        "operation_id": "submit_quiz_answers_api_reading_materials__material_id__extensions_quiz_answers_post",
+        "category": "learning"
+      },
+      {
+        "method": "GET",
+        "path": "/api/reading/materials/{material_id}/quiz/rewards",
+        "operation_id": "list_quiz_rewards_api_reading_materials__material_id__quiz_rewards_get",
+        "category": "learning"
+      },
+      {
+        "method": "GET",
+        "path": "/api/memory/overview",
+        "operation_id": "get_overview_api_memory_overview_get",
+        "category": "other"
+      },
+      {
+        "method": "GET",
+        "path": "/api/memory/resolve_entry/{entry_id}",
+        "operation_id": "resolve_entry_api_memory_resolve_entry__entry_id__get",
+        "category": "other"
+      },
+      {
+        "method": "GET",
+        "path": "/api/memory/backup",
+        "operation_id": "list_backups_api_memory_backup_get",
+        "category": "other"
+      },
+      {
+        "method": "GET",
+        "path": "/api/memory/doc/{layer}/{key}",
+        "operation_id": "get_doc_api_memory_doc__layer___key__get",
+        "category": "other"
+      },
+      {
+        "method": "PUT",
+        "path": "/api/memory/doc/{layer}/{key}",
+        "operation_id": "put_doc_api_memory_doc__layer___key__put",
+        "category": "other"
+      },
+      {
+        "method": "DELETE",
+        "path": "/api/memory/doc/{layer}/{key}/entry/{entry_id}",
+        "operation_id": "delete_entry_api_memory_doc__layer___key__entry__entry_id__delete",
+        "category": "other"
+      },
+      {
+        "method": "POST",
+        "path": "/api/memory/doc/{layer}/{key}/reset",
+        "operation_id": "reset_doc_api_memory_doc__layer___key__reset_post",
+        "category": "other"
+      },
+      {
+        "method": "POST",
+        "path": "/api/memory/runs/start",
+        "operation_id": "start_run_api_memory_runs_start_post",
+        "category": "other"
+      },
+      {
+        "method": "GET",
+        "path": "/api/memory/runs/{run_id}",
+        "operation_id": "get_run_api_memory_runs__run_id__get",
+        "category": "other"
+      },
+      {
+        "method": "POST",
+        "path": "/api/memory/runs/{run_id}/cancel",
+        "operation_id": "cancel_run_api_memory_runs__run_id__cancel_post",
+        "category": "other"
+      },
+      {
+        "method": "POST",
+        "path": "/api/memory/runs/{run_id}/undo",
+        "operation_id": "undo_run_edit_api_memory_runs__run_id__undo_post",
+        "category": "other"
+      },
+      {
+        "method": "GET",
+        "path": "/api/memory/runs",
+        "operation_id": "list_runs_api_memory_runs_get",
+        "category": "other"
+      },
+      {
+        "method": "GET",
+        "path": "/api/memory/runs/{run_id}/events",
+        "operation_id": "stream_run_events_api_memory_runs__run_id__events_get",
+        "category": "other"
+      },
+      {
+        "method": "POST",
+        "path": "/api/memory/doc/{layer}/{key}/update",
+        "operation_id": "update_doc_api_memory_doc__layer___key__update_post",
+        "category": "other"
+      },
+      {
+        "method": "POST",
+        "path": "/api/memory/doc/{layer}/{key}/audit",
+        "operation_id": "audit_doc_api_memory_doc__layer___key__audit_post",
+        "category": "other"
+      },
+      {
+        "method": "POST",
+        "path": "/api/memory/doc/{layer}/{key}/dedup",
+        "operation_id": "dedup_doc_api_memory_doc__layer___key__dedup_post",
+        "category": "other"
+      },
+      {
+        "method": "GET",
+        "path": "/api/memory/doc/{layer}/{key}/lines",
+        "operation_id": "get_doc_lines_api_memory_doc__layer___key__lines_get",
+        "category": "other"
+      },
+      {
+        "method": "GET",
+        "path": "/api/memory/settings",
+        "operation_id": "get_memory_settings_endpoint_api_memory_settings_get",
+        "category": "other"
+      },
+      {
+        "method": "PUT",
+        "path": "/api/memory/settings",
+        "operation_id": "put_memory_settings_api_memory_settings_put",
+        "category": "other"
+      },
+      {
+        "method": "POST",
+        "path": "/api/memory/doc/{layer}/{key}/apply",
+        "operation_id": "apply_doc_ops_api_memory_doc__layer___key__apply_post",
+        "category": "other"
+      },
+      {
+        "method": "GET",
+        "path": "/api/memory/trace/{surface}",
+        "operation_id": "get_trace_api_memory_trace__surface__get",
+        "category": "other"
+      },
+      {
+        "method": "DELETE",
+        "path": "/api/memory/trace/{surface}",
+        "operation_id": "clear_trace_api_memory_trace__surface__delete",
+        "category": "other"
+      },
+      {
+        "method": "DELETE",
+        "path": "/api/memory/trace/{surface}/day/{day}",
+        "operation_id": "clear_trace_day_api_memory_trace__surface__day__day__delete",
+        "category": "other"
+      },
+      {
+        "method": "GET",
+        "path": "/api/memory/snapshot/{surface}",
+        "operation_id": "get_snapshot_api_memory_snapshot__surface__get",
+        "category": "other"
+      },
+      {
+        "method": "POST",
+        "path": "/api/memory/snapshot/{surface}/refresh",
+        "operation_id": "refresh_snapshot_api_memory_snapshot__surface__refresh_post",
+        "category": "other"
+      },
+      {
+        "method": "GET",
+        "path": "/api/memory/snapshot/{surface}/changes",
+        "operation_id": "get_changes_api_memory_snapshot__surface__changes_get",
+        "category": "other"
+      },
+      {
+        "method": "DELETE",
+        "path": "/api/memory/snapshot/{surface}/changes",
+        "operation_id": "clear_snapshot_changes_api_memory_snapshot__surface__changes_delete",
+        "category": "other"
+      },
+      {
+        "method": "GET",
+        "path": "/api/learning-journal",
+        "operation_id": "overview_api_learning_journal_get",
+        "category": "other"
+      },
+      {
+        "method": "GET",
+        "path": "/api/capabilities/settings",
+        "operation_id": "get_capabilities_settings_endpoint_api_capabilities_settings_get",
+        "category": "capabilities_tools"
+      },
+      {
+        "method": "PUT",
+        "path": "/api/capabilities/settings",
+        "operation_id": "put_capabilities_settings_api_capabilities_settings_put",
+        "category": "capabilities_tools"
+      },
+      {
+        "method": "GET",
+        "path": "/api/capabilities/registered",
+        "operation_id": "list_registered_capabilities_api_capabilities_registered_get",
+        "category": "capabilities_tools"
+      },
+      {
+        "method": "GET",
+        "path": "/api/sessions/capabilities",
+        "operation_id": "session_store_capabilities_api_sessions_capabilities_get",
+        "category": "sessions"
+      },
+      {
+        "method": "POST",
+        "path": "/api/sessions/submission-replacement",
+        "operation_id": "replace_submission_api_sessions_submission_replacement_post",
+        "category": "sessions"
+      },
+      {
+        "method": "GET",
+        "path": "/api/sessions",
+        "operation_id": "list_sessions_api_sessions_get",
+        "category": "sessions"
+      },
+      {
+        "method": "GET",
+        "path": "/api/sessions/search",
+        "operation_id": "search_sessions_api_sessions_search_get",
+        "category": "sessions"
+      },
+      {
+        "method": "GET",
+        "path": "/api/sessions/recycle-bin",
+        "operation_id": "list_recycle_bin_api_sessions_recycle_bin_get",
+        "category": "sessions"
+      },
+      {
+        "method": "POST",
+        "path": "/api/sessions/{session_id}/migrate-watching",
+        "operation_id": "migrate_watching_session_api_sessions__session_id__migrate_watching_post",
+        "category": "sessions"
+      },
+      {
+        "method": "GET",
+        "path": "/api/sessions/{session_id}",
+        "operation_id": "get_session_api_sessions__session_id__get",
+        "category": "sessions"
+      },
+      {
+        "method": "PATCH",
+        "path": "/api/sessions/{session_id}",
+        "operation_id": "rename_session_api_sessions__session_id__patch",
+        "category": "sessions"
+      },
+      {
+        "method": "DELETE",
+        "path": "/api/sessions/{session_id}",
+        "operation_id": "delete_session_api_sessions__session_id__delete",
+        "category": "sessions"
+      },
+      {
+        "method": "GET",
+        "path": "/api/sessions/{session_id}/organization",
+        "operation_id": "get_session_organization_api_sessions__session_id__organization_get",
+        "category": "sessions"
+      },
+      {
+        "method": "PATCH",
+        "path": "/api/sessions/{session_id}/organization",
+        "operation_id": "update_session_organization_api_sessions__session_id__organization_patch",
+        "category": "sessions"
+      },
+      {
+        "method": "GET",
+        "path": "/api/sessions/{session_id}/threads",
+        "operation_id": "list_session_threads_api_sessions__session_id__threads_get",
+        "category": "sessions"
+      },
+      {
+        "method": "GET",
+        "path": "/api/sessions/{session_id}/messages/{message_id}/events",
+        "operation_id": "get_message_events_api_sessions__session_id__messages__message_id__events_get",
+        "category": "sessions"
+      },
+      {
+        "method": "GET",
+        "path": "/api/sessions/{session_id}/ask-hint",
+        "operation_id": "get_session_ask_hint_api_sessions__session_id__ask_hint_get",
+        "category": "sessions"
+      },
+      {
+        "method": "PATCH",
+        "path": "/api/sessions/{session_id}/reply-language",
+        "operation_id": "update_session_reply_language_api_sessions__session_id__reply_language_patch",
+        "category": "sessions"
+      },
+      {
+        "method": "POST",
+        "path": "/api/sessions/{session_id}/restore",
+        "operation_id": "restore_session_api_sessions__session_id__restore_post",
+        "category": "sessions"
+      },
+      {
+        "method": "DELETE",
+        "path": "/api/sessions/{session_id}/purge",
+        "operation_id": "purge_session_api_sessions__session_id__purge_delete",
+        "category": "sessions"
+      },
+      {
+        "method": "PUT",
+        "path": "/api/sessions/{session_id}/branch-selection",
+        "operation_id": "update_branch_selection_api_sessions__session_id__branch_selection_put",
+        "category": "sessions"
+      },
+      {
+        "method": "DELETE",
+        "path": "/api/sessions/{session_id}/messages/{message_id}",
+        "operation_id": "delete_turn_by_message_api_sessions__session_id__messages__message_id__delete",
+        "category": "sessions"
+      },
+      {
+        "method": "POST",
+        "path": "/api/sessions/{session_id}/quiz-results",
+        "operation_id": "record_quiz_results_api_sessions__session_id__quiz_results_post",
+        "category": "sessions"
+      },
+      {
+        "method": "POST",
+        "path": "/api/question-notebook/entries/upsert",
+        "operation_id": "upsert_single_entry_api_question_notebook_entries_upsert_post",
+        "category": "other"
+      },
+      {
+        "method": "GET",
+        "path": "/api/question-notebook/entries",
+        "operation_id": "list_entries_api_question_notebook_entries_get",
+        "category": "other"
+      },
+      {
+        "method": "GET",
+        "path": "/api/question-notebook/entries/lookup/by-question",
+        "operation_id": "lookup_entry_api_question_notebook_entries_lookup_by_question_get",
+        "category": "other"
+      },
+      {
+        "method": "GET",
+        "path": "/api/question-notebook/entries/{entry_id}",
+        "operation_id": "get_entry_api_question_notebook_entries__entry_id__get",
+        "category": "other"
+      },
+      {
+        "method": "PATCH",
+        "path": "/api/question-notebook/entries/{entry_id}",
+        "operation_id": "update_entry_api_question_notebook_entries__entry_id__patch",
+        "category": "other"
+      },
+      {
+        "method": "DELETE",
+        "path": "/api/question-notebook/entries/{entry_id}",
+        "operation_id": "delete_entry_api_question_notebook_entries__entry_id__delete",
+        "category": "other"
+      },
+      {
+        "method": "POST",
+        "path": "/api/question-notebook/entries/categories/bulk",
+        "operation_id": "bulk_link_entries_api_question_notebook_entries_categories_bulk_post",
+        "category": "other"
+      },
+      {
+        "method": "POST",
+        "path": "/api/question-notebook/entries/{entry_id}/categories",
+        "operation_id": "add_entry_to_category_api_question_notebook_entries__entry_id__categories_post",
+        "category": "other"
+      },
+      {
+        "method": "DELETE",
+        "path": "/api/question-notebook/entries/{entry_id}/categories/{category_id}",
+        "operation_id": "remove_entry_from_category_api_question_notebook_entries__entry_id__categories__category_id__delete",
+        "category": "other"
+      },
+      {
+        "method": "GET",
+        "path": "/api/question-notebook/stats",
+        "operation_id": "question_bank_stats_api_question_notebook_stats_get",
+        "category": "other"
+      },
+      {
+        "method": "GET",
+        "path": "/api/question-notebook/materials",
+        "operation_id": "list_question_bank_materials_api_question_notebook_materials_get",
+        "category": "other"
+      },
+      {
+        "method": "GET",
+        "path": "/api/question-notebook/categories",
+        "operation_id": "list_categories_api_question_notebook_categories_get",
+        "category": "other"
+      },
+      {
+        "method": "POST",
+        "path": "/api/question-notebook/categories",
+        "operation_id": "create_category_api_question_notebook_categories_post",
+        "category": "other"
+      },
+      {
+        "method": "PATCH",
+        "path": "/api/question-notebook/categories/{category_id}",
+        "operation_id": "rename_category_api_question_notebook_categories__category_id__patch",
+        "category": "other"
+      },
+      {
+        "method": "DELETE",
+        "path": "/api/question-notebook/categories/{category_id}",
+        "operation_id": "delete_category_api_question_notebook_categories__category_id__delete",
+        "category": "other"
+      },
+      {
+        "method": "GET",
+        "path": "/api/question-notebook/practice/summary",
+        "operation_id": "summary_api_question_notebook_practice_summary_get",
+        "category": "other"
+      },
+      {
+        "method": "GET",
+        "path": "/api/question-notebook/practice/queue",
+        "operation_id": "queue_api_question_notebook_practice_queue_get",
+        "category": "other"
+      },
+      {
+        "method": "GET",
+        "path": "/api/question-notebook/practice/analytics",
+        "operation_id": "practice_analytics_api_question_notebook_practice_analytics_get",
+        "category": "other"
+      },
+      {
+        "method": "GET",
+        "path": "/api/question-notebook/practice/questions/{entry_id}",
+        "operation_id": "practice_question_api_question_notebook_practice_questions__entry_id__get",
+        "category": "other"
+      },
+      {
+        "method": "POST",
+        "path": "/api/question-notebook/practice/questions/{entry_id}/check",
+        "operation_id": "check_api_question_notebook_practice_questions__entry_id__check_post",
+        "category": "other"
+      },
+      {
+        "method": "POST",
+        "path": "/api/question-notebook/practice/questions/{entry_id}/review",
+        "operation_id": "review_api_question_notebook_practice_questions__entry_id__review_post",
+        "category": "other"
+      },
+      {
+        "method": "GET",
+        "path": "/api/question-notebook/practice/import/template",
+        "operation_id": "import_template_api_question_notebook_practice_import_template_get",
+        "category": "other"
+      },
+      {
+        "method": "POST",
+        "path": "/api/question-notebook/practice/import/preview",
+        "operation_id": "import_preview_api_question_notebook_practice_import_preview_post",
+        "category": "other"
+      },
+      {
+        "method": "POST",
+        "path": "/api/question-notebook/practice/import/commit",
+        "operation_id": "import_commit_api_question_notebook_practice_import_commit_post",
+        "category": "other"
+      },
+      {
+        "method": "GET",
+        "path": "/api/settings/ui",
+        "operation_id": "get_ui_settings_api_settings_ui_get",
+        "category": "settings_models"
+      },
+      {
+        "method": "PUT",
+        "path": "/api/settings/ui",
+        "operation_id": "update_ui_settings_api_settings_ui_put",
+        "category": "settings_models"
+      },
+      {
+        "method": "GET",
+        "path": "/api/settings",
+        "operation_id": "get_settings_api_settings_get",
+        "category": "settings_models"
+      },
+      {
+        "method": "POST",
+        "path": "/api/settings/providers/openai-codex/oauth/start",
+        "operation_id": "start_openai_codex_oauth_api_settings_providers_openai_codex_oauth_start_post",
+        "category": "settings_models"
+      },
+      {
+        "method": "GET",
+        "path": "/api/settings/providers/openai-codex/oauth/status",
+        "operation_id": "get_openai_codex_oauth_status_api_settings_providers_openai_codex_oauth_status_get",
+        "category": "settings_models"
+      },
+      {
+        "method": "POST",
+        "path": "/api/settings/providers/openai-codex/oauth/complete",
+        "operation_id": "complete_openai_codex_oauth_api_settings_providers_openai_codex_oauth_complete_post",
+        "category": "settings_models"
+      },
+      {
+        "method": "POST",
+        "path": "/api/settings/providers/openai-codex/oauth/cancel",
+        "operation_id": "cancel_openai_codex_oauth_api_settings_providers_openai_codex_oauth_cancel_post",
+        "category": "settings_models"
+      },
+      {
+        "method": "POST",
+        "path": "/api/settings/providers/openai-codex/oauth/logout",
+        "operation_id": "logout_openai_codex_oauth_api_settings_providers_openai_codex_oauth_logout_post",
+        "category": "settings_models"
+      },
+      {
+        "method": "POST",
+        "path": "/api/settings/providers/openai-codex/models/refresh",
+        "operation_id": "refresh_openai_codex_models_api_settings_providers_openai_codex_models_refresh_post",
+        "category": "settings_models"
+      },
+      {
+        "method": "GET",
+        "path": "/api/settings/providers/codebuddy/auth/status",
+        "operation_id": "get_codebuddy_auth_status_api_settings_providers_codebuddy_auth_status_get",
+        "category": "settings_models"
+      },
+      {
+        "method": "POST",
+        "path": "/api/settings/providers/codebuddy/auth/start",
+        "operation_id": "start_codebuddy_auth_api_settings_providers_codebuddy_auth_start_post",
+        "category": "settings_models"
+      },
+      {
+        "method": "POST",
+        "path": "/api/settings/providers/codebuddy/auth/cancel",
+        "operation_id": "cancel_codebuddy_auth_api_settings_providers_codebuddy_auth_cancel_post",
+        "category": "settings_models"
+      },
+      {
+        "method": "POST",
+        "path": "/api/settings/providers/codebuddy/auth/logout",
+        "operation_id": "logout_codebuddy_auth_api_settings_providers_codebuddy_auth_logout_post",
+        "category": "settings_models"
+      },
+      {
+        "method": "GET",
+        "path": "/api/settings/providers/github-copilot/auth/status",
+        "operation_id": "get_github_copilot_auth_status_api_settings_providers_github_copilot_auth_status_get",
+        "category": "settings_models"
+      },
+      {
+        "method": "POST",
+        "path": "/api/settings/providers/github-copilot/auth/start",
+        "operation_id": "start_github_copilot_auth_api_settings_providers_github_copilot_auth_start_post",
+        "category": "settings_models"
+      },
+      {
+        "method": "POST",
+        "path": "/api/settings/providers/github-copilot/auth/cancel",
+        "operation_id": "cancel_github_copilot_auth_api_settings_providers_github_copilot_auth_cancel_post",
+        "category": "settings_models"
+      },
+      {
+        "method": "POST",
+        "path": "/api/settings/providers/github-copilot/auth/logout",
+        "operation_id": "logout_github_copilot_auth_api_settings_providers_github_copilot_auth_logout_post",
+        "category": "settings_models"
+      },
+      {
+        "method": "POST",
+        "path": "/api/settings/providers/openai-codex/models/reasoning-effort",
+        "operation_id": "update_openai_codex_reasoning_effort_api_settings_providers_openai_codex_models_reasoning_effort_post",
+        "category": "settings_models"
+      },
+      {
+        "method": "GET",
+        "path": "/api/settings/catalog",
+        "operation_id": "get_catalog_api_settings_catalog_get",
+        "category": "settings_models"
+      },
+      {
+        "method": "PUT",
+        "path": "/api/settings/catalog",
+        "operation_id": "update_catalog_api_settings_catalog_put",
+        "category": "settings_models"
+      },
+      {
+        "method": "GET",
+        "path": "/api/settings/network",
+        "operation_id": "get_network_settings_api_settings_network_get",
+        "category": "settings_models"
+      },
+      {
+        "method": "PUT",
+        "path": "/api/settings/network",
+        "operation_id": "update_network_settings_api_settings_network_put",
+        "category": "settings_models"
+      },
+      {
+        "method": "GET",
+        "path": "/api/settings/web-fetch",
+        "operation_id": "get_web_fetch_settings_api_settings_web_fetch_get",
+        "category": "settings_models"
+      },
+      {
+        "method": "PUT",
+        "path": "/api/settings/web-fetch",
+        "operation_id": "update_web_fetch_settings_api_settings_web_fetch_put",
+        "category": "settings_models"
+      },
+      {
+        "method": "GET",
+        "path": "/api/settings/chat-attachments",
+        "operation_id": "get_chat_attachment_settings_api_settings_chat_attachments_get",
+        "category": "settings_models"
+      },
+      {
+        "method": "PUT",
+        "path": "/api/settings/chat-attachments",
+        "operation_id": "update_chat_attachment_settings_api_settings_chat_attachments_put",
+        "category": "settings_models"
+      },
+      {
+        "method": "GET",
+        "path": "/api/settings/chat-starters",
+        "operation_id": "get_chat_starter_settings_api_settings_chat_starters_get",
+        "category": "settings_models"
+      },
+      {
+        "method": "PUT",
+        "path": "/api/settings/chat-starters",
+        "operation_id": "update_chat_starter_settings_api_settings_chat_starters_put",
+        "category": "settings_models"
+      },
+      {
+        "method": "GET",
+        "path": "/api/settings/mineru",
+        "operation_id": "get_mineru_settings_api_settings_mineru_get",
+        "category": "settings_models"
+      },
+      {
+        "method": "PUT",
+        "path": "/api/settings/mineru",
+        "operation_id": "update_mineru_settings_api_settings_mineru_put",
+        "category": "settings_models"
+      },
+      {
+        "method": "GET",
+        "path": "/api/settings/document-parsing",
+        "operation_id": "get_document_parsing_settings_api_settings_document_parsing_get",
+        "category": "settings_models"
+      },
+      {
+        "method": "PUT",
+        "path": "/api/settings/document-parsing",
+        "operation_id": "update_document_parsing_settings_api_settings_document_parsing_put",
+        "category": "settings_models"
+      },
+      {
+        "method": "GET",
+        "path": "/api/settings/readiness",
+        "operation_id": "get_settings_readiness_api_settings_readiness_get",
+        "category": "settings_models"
+      },
+      {
+        "method": "GET",
+        "path": "/api/settings/profile",
+        "operation_id": "get_settings_profile_api_settings_profile_get",
+        "category": "settings_models"
+      },
+      {
+        "method": "POST",
+        "path": "/api/settings/profile/diff",
+        "operation_id": "diff_settings_profile_api_settings_profile_diff_post",
+        "category": "settings_models"
+      },
+      {
+        "method": "GET",
+        "path": "/api/settings/presets",
+        "operation_id": "get_settings_presets_api_settings_presets_get",
+        "category": "settings_models"
+      },
+      {
+        "method": "POST",
+        "path": "/api/settings/presets/{preset_id}/draft",
+        "operation_id": "stage_settings_preset_api_settings_presets__preset_id__draft_post",
+        "category": "settings_models"
+      },
+      {
+        "method": "POST",
+        "path": "/api/settings/document-parsing/test",
+        "operation_id": "test_document_parsing_api_settings_document_parsing_test_post",
+        "category": "settings_models"
+      },
+      {
+        "method": "POST",
+        "path": "/api/settings/document-parsing/docling/test",
+        "operation_id": "test_docling_remote_connection_api_settings_document_parsing_docling_test_post",
+        "category": "settings_models"
+      },
+      {
+        "method": "POST",
+        "path": "/api/settings/document-parsing/tika/test",
+        "operation_id": "test_tika_remote_connection_api_settings_document_parsing_tika_test_post",
+        "category": "settings_models"
+      },
+      {
+        "method": "POST",
+        "path": "/api/settings/document-parsing/install",
+        "operation_id": "start_document_parsing_install_api_settings_document_parsing_install_post",
+        "category": "settings_models"
+      },
+      {
+        "method": "POST",
+        "path": "/api/settings/document-parsing/models/download",
+        "operation_id": "start_document_parsing_model_download_api_settings_document_parsing_models_download_post",
+        "category": "settings_models"
+      },
+      {
+        "method": "GET",
+        "path": "/api/settings/document-parsing/job/status",
+        "operation_id": "document_parsing_job_status_api_settings_document_parsing_job_status_get",
+        "category": "settings_models"
+      },
+      {
+        "method": "POST",
+        "path": "/api/settings/document-parsing/job/cancel",
+        "operation_id": "cancel_document_parsing_job_api_settings_document_parsing_job_cancel_post",
+        "category": "settings_models"
+      },
+      {
+        "method": "POST",
+        "path": "/api/settings/mineru/models/download",
+        "operation_id": "start_mineru_models_download_api_settings_mineru_models_download_post",
+        "category": "settings_models"
+      },
+      {
+        "method": "GET",
+        "path": "/api/settings/mineru/models/download/status",
+        "operation_id": "mineru_models_download_status_api_settings_mineru_models_download_status_get",
+        "category": "settings_models"
+      },
+      {
+        "method": "POST",
+        "path": "/api/settings/mineru/models/download/cancel",
+        "operation_id": "cancel_mineru_models_download_api_settings_mineru_models_download_cancel_post",
+        "category": "settings_models"
+      },
+      {
+        "method": "POST",
+        "path": "/api/settings/mineru/test",
+        "operation_id": "test_mineru_connection_api_settings_mineru_test_post",
+        "category": "settings_models"
+      },
+      {
+        "method": "GET",
+        "path": "/api/settings/llm-options",
+        "operation_id": "get_llm_options_api_settings_llm_options_get",
+        "category": "settings_models"
+      },
+      {
+        "method": "POST",
+        "path": "/api/settings/apply/registry",
+        "operation_id": "apply_registry_edit_api_settings_apply_registry_post",
+        "category": "settings_models"
+      },
+      {
+        "method": "POST",
+        "path": "/api/settings/apply/provider",
+        "operation_id": "apply_provider_edit_api_settings_apply_provider_post",
+        "category": "settings_models"
+      },
+      {
+        "method": "POST",
+        "path": "/api/settings/apply/service",
+        "operation_id": "apply_catalog_service_api_settings_apply_service_post",
+        "category": "settings_models"
+      },
+      {
+        "method": "GET",
+        "path": "/api/settings/draft",
+        "operation_id": "get_settings_draft_api_settings_draft_get",
+        "category": "settings_models"
+      },
+      {
+        "method": "PUT",
+        "path": "/api/settings/draft",
+        "operation_id": "update_settings_draft_api_settings_draft_put",
+        "category": "settings_models"
+      },
+      {
+        "method": "DELETE",
+        "path": "/api/settings/draft",
+        "operation_id": "discard_settings_draft_api_settings_draft_delete",
+        "category": "settings_models"
+      },
+      {
+        "method": "POST",
+        "path": "/api/settings/apply",
+        "operation_id": "apply_catalog_api_settings_apply_post",
+        "category": "settings_models"
+      },
+      {
+        "method": "POST",
+        "path": "/api/settings/test-provider",
+        "operation_id": "test_provider_connection_api_settings_test_provider_post",
+        "category": "settings_models"
+      },
+      {
+        "method": "POST",
+        "path": "/api/settings/fetch-models",
+        "operation_id": "fetch_models_from_provider_api_settings_fetch_models_post",
+        "category": "settings_models"
+      },
+      {
+        "method": "POST",
+        "path": "/api/settings/model-capabilities",
+        "operation_id": "resolve_model_capabilities_api_settings_model_capabilities_post",
+        "category": "settings_models"
+      },
+      {
+        "method": "PUT",
+        "path": "/api/settings/theme",
+        "operation_id": "update_theme_api_settings_theme_put",
+        "category": "settings_models"
+      },
+      {
+        "method": "PUT",
+        "path": "/api/settings/language",
+        "operation_id": "update_language_api_settings_language_put",
+        "category": "settings_models"
+      },
+      {
+        "method": "PUT",
+        "path": "/api/settings/voice-autoplay",
+        "operation_id": "update_voice_autoplay_api_settings_voice_autoplay_put",
+        "category": "settings_models"
+      },
+      {
+        "method": "PUT",
+        "path": "/api/settings/voice-math-speak",
+        "operation_id": "update_voice_math_speak_api_settings_voice_math_speak_put",
+        "category": "settings_models"
+      },
+      {
+        "method": "PUT",
+        "path": "/api/settings/chat-response-timeout",
+        "operation_id": "update_chat_response_timeout_api_settings_chat_response_timeout_put",
+        "category": "settings_models"
+      },
+      {
+        "method": "GET",
+        "path": "/api/settings/page-customization",
+        "operation_id": "get_page_customization_api_settings_page_customization_get",
+        "category": "settings_models"
+      },
+      {
+        "method": "PUT",
+        "path": "/api/settings/page-customization/chat",
+        "operation_id": "update_chat_page_customization_api_settings_page_customization_chat_put",
+        "category": "settings_models"
+      },
+      {
+        "method": "PUT",
+        "path": "/api/settings/page-customization/learning",
+        "operation_id": "update_learning_page_customization_api_settings_page_customization_learning_put",
+        "category": "settings_models"
+      },
+      {
+        "method": "GET",
+        "path": "/api/settings/display",
+        "operation_id": "get_display_settings_api_settings_display_get",
+        "category": "settings_models"
+      },
+      {
+        "method": "POST",
+        "path": "/api/settings/reset",
+        "operation_id": "reset_settings_api_settings_reset_post",
+        "category": "settings_models"
+      },
+      {
+        "method": "GET",
+        "path": "/api/settings/themes",
+        "operation_id": "get_themes_api_settings_themes_get",
+        "category": "settings_models"
+      },
+      {
+        "method": "GET",
+        "path": "/api/settings/sidebar",
+        "operation_id": "get_sidebar_settings_api_settings_sidebar_get",
+        "category": "settings_models"
+      },
+      {
+        "method": "PUT",
+        "path": "/api/settings/sidebar/description",
+        "operation_id": "update_sidebar_description_api_settings_sidebar_description_put",
+        "category": "settings_models"
+      },
+      {
+        "method": "PUT",
+        "path": "/api/settings/sidebar/nav-order",
+        "operation_id": "update_sidebar_nav_order_api_settings_sidebar_nav_order_put",
+        "category": "settings_models"
+      },
+      {
+        "method": "PUT",
+        "path": "/api/settings/enabled-tools",
+        "operation_id": "update_enabled_tools_api_settings_enabled_tools_put",
+        "category": "settings_models"
+      },
+      {
+        "method": "POST",
+        "path": "/api/settings/voice/voices",
+        "operation_id": "list_voice_choices_api_settings_voice_voices_post",
+        "category": "settings_models"
+      },
+      {
+        "method": "POST",
+        "path": "/api/settings/voice/preview",
+        "operation_id": "preview_voice_api_settings_voice_preview_post",
+        "category": "settings_models"
+      },
+      {
+        "method": "POST",
+        "path": "/api/settings/services/{service}/preview",
+        "operation_id": "preview_service_api_settings_services__service__preview_post",
+        "category": "settings_models"
+      },
+      {
+        "method": "POST",
+        "path": "/api/settings/tests/{service}/start",
+        "operation_id": "start_service_test_api_settings_tests__service__start_post",
+        "category": "settings_models"
+      },
+      {
+        "method": "GET",
+        "path": "/api/settings/tests/{service}/{run_id}/events",
+        "operation_id": "stream_service_test_events_api_settings_tests__service___run_id__events_get",
+        "category": "settings_models"
+      },
+      {
+        "method": "POST",
+        "path": "/api/settings/tests/{service}/{run_id}/cancel",
+        "operation_id": "cancel_service_test_api_settings_tests__service___run_id__cancel_post",
+        "category": "settings_models"
+      },
+      {
+        "method": "GET",
+        "path": "/api/settings/tour/status",
+        "operation_id": "tour_status_api_settings_tour_status_get",
+        "category": "settings_models"
+      },
+      {
+        "method": "POST",
+        "path": "/api/settings/tour/complete",
+        "operation_id": "complete_tour_api_settings_tour_complete_post",
+        "category": "settings_models"
+      },
+      {
+        "method": "POST",
+        "path": "/api/settings/tour/reopen",
+        "operation_id": "reopen_tour_api_settings_tour_reopen_post",
+        "category": "settings_models"
+      },
+      {
+        "method": "GET",
+        "path": "/api/settings/usage",
+        "operation_id": "get_usage_statistics_api_settings_usage_get",
+        "category": "settings_models"
+      },
+      {
+        "method": "GET",
+        "path": "/api/settings/workspace/folders",
+        "operation_id": "list_server_folders_api_settings_workspace_folders_get",
+        "category": "settings_models"
+      },
+      {
+        "method": "POST",
+        "path": "/api/settings/workspace/knowledge-bases/preview-move",
+        "operation_id": "preview_knowledge_move_api_settings_workspace_knowledge_bases_preview_move_post",
+        "category": "settings_models"
+      },
+      {
+        "method": "POST",
+        "path": "/api/settings/workspace/knowledge-bases/move",
+        "operation_id": "move_knowledge_base_api_settings_workspace_knowledge_bases_move_post",
+        "category": "settings_models"
+      },
+      {
+        "method": "GET",
+        "path": "/api/settings/workspace/data/discover",
+        "operation_id": "discover_workspace_data_api_settings_workspace_data_discover_get",
+        "category": "settings_models"
+      },
+      {
+        "method": "POST",
+        "path": "/api/settings/workspace/data/preview",
+        "operation_id": "preview_workspace_data_api_settings_workspace_data_preview_post",
+        "category": "settings_models"
+      },
+      {
+        "method": "POST",
+        "path": "/api/settings/workspace/data/migrate",
+        "operation_id": "migrate_workspace_data_api_settings_workspace_data_migrate_post",
+        "category": "settings_models"
+      },
+      {
+        "method": "POST",
+        "path": "/api/settings/workspace/data/export",
+        "operation_id": "export_workspace_data_api_settings_workspace_data_export_post",
+        "category": "settings_models"
+      },
+      {
+        "method": "GET",
+        "path": "/api/settings/workspace/data/operations",
+        "operation_id": "workspace_data_operations_api_settings_workspace_data_operations_get",
+        "category": "settings_models"
+      },
+      {
+        "method": "POST",
+        "path": "/api/settings/workspace/data/operations/{operation_id}/recover",
+        "operation_id": "recover_workspace_migration_api_settings_workspace_data_operations__operation_id__recover_post",
+        "category": "settings_models"
+      },
+      {
+        "method": "GET",
+        "path": "/api/settings/workspace/data/exports/{operation_id}",
+        "operation_id": "download_workspace_export_api_settings_workspace_data_exports__operation_id__get",
+        "category": "settings_models"
+      },
+      {
+        "method": "GET",
+        "path": "/api/settings/workspace/registrations",
+        "operation_id": "list_workspaces_api_settings_workspace_registrations_get",
+        "category": "settings_models"
+      },
+      {
+        "method": "POST",
+        "path": "/api/settings/workspace/registrations",
+        "operation_id": "create_workspace_api_settings_workspace_registrations_post",
+        "category": "settings_models"
+      },
+      {
+        "method": "POST",
+        "path": "/api/settings/workspace/registrations/migrate-root",
+        "operation_id": "migrate_workspace_root_api_settings_workspace_registrations_migrate_root_post",
+        "category": "settings_models"
+      },
+      {
+        "method": "POST",
+        "path": "/api/settings/workspace/registrations/{workspace_id}/migrate",
+        "operation_id": "migrate_registered_workspace_api_settings_workspace_registrations__workspace_id__migrate_post",
+        "category": "settings_models"
+      },
+      {
+        "method": "POST",
+        "path": "/api/settings/workspace/registrations/system-snapshot",
+        "operation_id": "system_workspace_snapshot_api_settings_workspace_registrations_system_snapshot_post",
+        "category": "settings_models"
+      },
+      {
+        "method": "GET",
+        "path": "/api/settings/workspace/registrations/system-snapshot",
+        "operation_id": "system_workspace_snapshot_api_settings_workspace_registrations_system_snapshot_get",
+        "category": "settings_models"
+      },
+      {
+        "method": "GET",
+        "path": "/api/settings/workspace/resource-usage",
+        "operation_id": "workspace_resource_usage_api_settings_workspace_resource_usage_get",
+        "category": "settings_models"
+      },
+      {
+        "method": "GET",
+        "path": "/api/settings/workspace/resources",
+        "operation_id": "workspace_resource_catalog_api_settings_workspace_resources_get",
+        "category": "settings_models"
+      },
+      {
+        "method": "PATCH",
+        "path": "/api/settings/workspace/registrations/{workspace_id}",
+        "operation_id": "update_registered_workspace_api_settings_workspace_registrations__workspace_id__patch",
+        "category": "settings_models"
+      },
+      {
+        "method": "GET",
+        "path": "/api/settings/workspace",
+        "operation_id": "get_workspace_settings_api_settings_workspace_get",
+        "category": "settings_models"
+      },
+      {
+        "method": "PUT",
+        "path": "/api/settings/workspace",
+        "operation_id": "update_workspace_api_settings_workspace_put",
+        "category": "settings_models"
+      },
+      {
+        "method": "POST",
+        "path": "/api/settings/workspace/validate",
+        "operation_id": "validate_workspace_api_settings_workspace_validate_post",
+        "category": "settings_models"
+      },
+      {
+        "method": "GET",
+        "path": "/api/settings/workspace/files",
+        "operation_id": "list_files_api_settings_workspace_files_get",
+        "category": "settings_models"
+      },
+      {
+        "method": "DELETE",
+        "path": "/api/settings/workspace/files",
+        "operation_id": "delete_file_api_settings_workspace_files_delete",
+        "category": "settings_models"
+      },
+      {
+        "method": "GET",
+        "path": "/api/settings/workspace/files/grant",
+        "operation_id": "get_grant_api_settings_workspace_files_grant_get",
+        "category": "settings_models"
+      },
+      {
+        "method": "POST",
+        "path": "/api/settings/workspace/files/grant",
+        "operation_id": "post_grant_api_settings_workspace_files_grant_post",
+        "category": "settings_models"
+      },
+      {
+        "method": "DELETE",
+        "path": "/api/settings/workspace/files/grant",
+        "operation_id": "delete_grant_api_settings_workspace_files_grant_delete",
+        "category": "settings_models"
+      },
+      {
+        "method": "POST",
+        "path": "/api/settings/workspace/files/folders",
+        "operation_id": "post_folder_api_settings_workspace_files_folders_post",
+        "category": "settings_models"
+      },
+      {
+        "method": "POST",
+        "path": "/api/settings/workspace/files/upload",
+        "operation_id": "post_upload_api_settings_workspace_files_upload_post",
+        "category": "settings_models"
+      },
+      {
+        "method": "PATCH",
+        "path": "/api/settings/workspace/files/rename",
+        "operation_id": "patch_rename_api_settings_workspace_files_rename_patch",
+        "category": "settings_models"
+      },
+      {
+        "method": "GET",
+        "path": "/api/settings/workspace/files/trash",
+        "operation_id": "get_trash_api_settings_workspace_files_trash_get",
+        "category": "settings_models"
+      },
+      {
+        "method": "POST",
+        "path": "/api/settings/workspace/files/restore",
+        "operation_id": "post_restore_api_settings_workspace_files_restore_post",
+        "category": "settings_models"
+      },
+      {
+        "method": "GET",
+        "path": "/api/settings/workspace/files/preview",
+        "operation_id": "get_preview_api_settings_workspace_files_preview_get",
+        "category": "settings_models"
+      },
+      {
+        "method": "GET",
+        "path": "/api/settings/video-learning",
+        "operation_id": "get_video_learning_settings_api_settings_video_learning_get",
+        "category": "settings_models"
+      },
+      {
+        "method": "PUT",
+        "path": "/api/settings/video-learning",
+        "operation_id": "update_video_learning_settings_api_settings_video_learning_put",
+        "category": "settings_models"
+      },
+      {
+        "method": "POST",
+        "path": "/api/settings/video-learning/test-invidious",
+        "operation_id": "test_invidious_api_settings_video_learning_test_invidious_post",
+        "category": "settings_models"
+      },
+      {
+        "method": "GET",
+        "path": "/api/settings/mcp",
+        "operation_id": "get_mcp_settings_api_settings_mcp_get",
+        "category": "settings_models"
+      },
+      {
+        "method": "PUT",
+        "path": "/api/settings/mcp",
+        "operation_id": "update_mcp_settings_api_settings_mcp_put",
+        "category": "settings_models"
+      },
+      {
+        "method": "PUT",
+        "path": "/api/settings/mcp/servers/{name}",
+        "operation_id": "upsert_mcp_server_api_settings_mcp_servers__name__put",
+        "category": "settings_models"
+      },
+      {
+        "method": "DELETE",
+        "path": "/api/settings/mcp/servers/{name}",
+        "operation_id": "delete_mcp_server_api_settings_mcp_servers__name__delete",
+        "category": "settings_models"
+      },
+      {
+        "method": "POST",
+        "path": "/api/settings/mcp/test",
+        "operation_id": "test_mcp_server_api_settings_mcp_test_post",
+        "category": "settings_models"
+      },
+      {
+        "method": "GET",
+        "path": "/api/space/mcp/servers",
+        "operation_id": "list_servers_api_space_mcp_servers_get",
+        "category": "other"
+      },
+      {
+        "method": "PUT",
+        "path": "/api/space/mcp/servers/{name}",
+        "operation_id": "upsert_server_api_space_mcp_servers__name__put",
+        "category": "other"
+      },
+      {
+        "method": "DELETE",
+        "path": "/api/space/mcp/servers/{name}",
+        "operation_id": "remove_server_api_space_mcp_servers__name__delete",
+        "category": "other"
+      },
+      {
+        "method": "POST",
+        "path": "/api/space/mcp/servers/{name}/authorize",
+        "operation_id": "authorize_server_api_space_mcp_servers__name__authorize_post",
+        "category": "other"
+      },
+      {
+        "method": "GET",
+        "path": "/api/space/mcp/oauth/callback",
+        "operation_id": "oauth_callback_api_space_mcp_oauth_callback_get",
+        "category": "other"
+      },
+      {
+        "method": "POST",
+        "path": "/api/space/mcp/servers/{name}/test",
+        "operation_id": "test_server_api_space_mcp_servers__name__test_post",
+        "category": "other"
+      },
+      {
+        "method": "GET",
+        "path": "/api/space/mcp/catalog",
+        "operation_id": "get_catalog_api_space_mcp_catalog_get",
+        "category": "other"
+      },
+      {
+        "method": "POST",
+        "path": "/api/space/mcp/catalog/{entry_id}/install",
+        "operation_id": "install_catalog_entry_api_space_mcp_catalog__entry_id__install_post",
+        "category": "other"
+      },
+      {
+        "method": "GET",
+        "path": "/api/space/cli-apps/apps",
+        "operation_id": "list_apps_api_space_cli_apps_apps_get",
+        "category": "other"
+      },
+      {
+        "method": "PUT",
+        "path": "/api/space/cli-apps/apps/{app_id}/enabled",
+        "operation_id": "set_enabled_api_space_cli_apps_apps__app_id__enabled_put",
+        "category": "other"
+      },
+      {
+        "method": "GET",
+        "path": "/api/space/cli-apps/catalog",
+        "operation_id": "get_catalog_api_space_cli_apps_catalog_get",
+        "category": "other"
+      },
+      {
+        "method": "POST",
+        "path": "/api/space/cli-apps/catalog/{app_id}/install",
+        "operation_id": "install_api_space_cli_apps_catalog__app_id__install_post",
+        "category": "other"
+      },
+      {
+        "method": "DELETE",
+        "path": "/api/space/cli-apps/apps/{app_id}",
+        "operation_id": "uninstall_api_space_cli_apps_apps__app_id__delete",
+        "category": "other"
+      },
+      {
+        "method": "GET",
+        "path": "/api/skills/tags/list",
+        "operation_id": "list_tags_api_skills_tags_list_get",
+        "category": "other"
+      },
+      {
+        "method": "POST",
+        "path": "/api/skills/tags/create",
+        "operation_id": "create_tag_api_skills_tags_create_post",
+        "category": "other"
+      },
+      {
+        "method": "PUT",
+        "path": "/api/skills/tags/{tag}",
+        "operation_id": "rename_tag_api_skills_tags__tag__put",
+        "category": "other"
+      },
+      {
+        "method": "DELETE",
+        "path": "/api/skills/tags/{tag}",
+        "operation_id": "delete_tag_api_skills_tags__tag__delete",
+        "category": "other"
+      },
+      {
+        "method": "GET",
+        "path": "/api/skills/list",
+        "operation_id": "list_skills_api_skills_list_get",
+        "category": "other"
+      },
+      {
+        "method": "GET",
+        "path": "/api/skills/hub/catalog",
+        "operation_id": "hub_catalog_api_skills_hub_catalog_get",
+        "category": "other"
+      },
+      {
+        "method": "GET",
+        "path": "/api/skills/hub/detail",
+        "operation_id": "hub_detail_api_skills_hub_detail_get",
+        "category": "other"
+      },
+      {
+        "method": "GET",
+        "path": "/api/skills/{name}",
+        "operation_id": "get_skill_api_skills__name__get",
+        "category": "other"
+      },
+      {
+        "method": "PUT",
+        "path": "/api/skills/{name}",
+        "operation_id": "update_skill_api_skills__name__put",
+        "category": "other"
+      },
+      {
+        "method": "DELETE",
+        "path": "/api/skills/{name}",
+        "operation_id": "delete_skill_api_skills__name__delete",
+        "category": "other"
+      },
+      {
+        "method": "POST",
+        "path": "/api/skills/create",
+        "operation_id": "create_skill_api_skills_create_post",
+        "category": "other"
+      },
+      {
+        "method": "POST",
+        "path": "/api/skills/install",
+        "operation_id": "install_skill_api_skills_install_post",
+        "category": "other"
+      },
+      {
+        "method": "GET",
+        "path": "/api/subagents/detect",
+        "operation_id": "detect_subagents_api_subagents_detect_get",
+        "category": "other"
+      },
+      {
+        "method": "GET",
+        "path": "/api/subagents/backends/options",
+        "operation_id": "backend_options_api_subagents_backends_options_get",
+        "category": "other"
+      },
+      {
+        "method": "POST",
+        "path": "/api/subagents/backends/{kind}/sync",
+        "operation_id": "sync_backend_api_subagents_backends__kind__sync_post",
+        "category": "other"
+      },
+      {
+        "method": "GET",
+        "path": "/api/subagents/connections",
+        "operation_id": "list_connections_api_subagents_connections_get",
+        "category": "other"
+      },
+      {
+        "method": "POST",
+        "path": "/api/subagents/connections",
+        "operation_id": "create_connection_api_subagents_connections_post",
+        "category": "other"
+      },
+      {
+        "method": "DELETE",
+        "path": "/api/subagents/connections/{name}",
+        "operation_id": "delete_connection_api_subagents_connections__name__delete",
+        "category": "other"
+      },
+      {
+        "method": "POST",
+        "path": "/api/subagents/connections/{name}/message",
+        "operation_id": "message_connection_api_subagents_connections__name__message_post",
+        "category": "other"
+      },
+      {
+        "method": "GET",
+        "path": "/api/subagents/settings",
+        "operation_id": "get_settings_api_subagents_settings_get",
+        "category": "other"
+      },
+      {
+        "method": "PUT",
+        "path": "/api/subagents/settings",
+        "operation_id": "update_settings_api_subagents_settings_put",
+        "category": "other"
+      },
+      {
+        "method": "GET",
+        "path": "/api/personas",
+        "operation_id": "list_personas_api_personas_get",
+        "category": "other"
+      },
+      {
+        "method": "POST",
+        "path": "/api/personas",
+        "operation_id": "create_persona_api_personas_post",
+        "category": "other"
+      },
+      {
+        "method": "GET",
+        "path": "/api/personas/{name}",
+        "operation_id": "get_persona_api_personas__name__get",
+        "category": "other"
+      },
+      {
+        "method": "PUT",
+        "path": "/api/personas/{name}",
+        "operation_id": "update_persona_api_personas__name__put",
+        "category": "other"
+      },
+      {
+        "method": "DELETE",
+        "path": "/api/personas/{name}",
+        "operation_id": "delete_persona_api_personas__name__delete",
+        "category": "other"
+      },
+      {
+        "method": "GET",
+        "path": "/api/plugins/extensions",
+        "operation_id": "list_extensions_api_plugins_extensions_get",
+        "category": "other"
+      },
+      {
+        "method": "GET",
+        "path": "/api/plugins/{plugin_id}/pages/{extension_id}",
+        "operation_id": "redirect_plugin_frontend_page_api_plugins__plugin_id__pages__extension_id__get",
+        "category": "other"
+      },
+      {
+        "method": "GET",
+        "path": "/api/plugins/{plugin_id}/pages/{extension_id}/",
+        "operation_id": "get_plugin_frontend_page_api_plugins__plugin_id__pages__extension_id___get",
+        "category": "other"
+      },
+      {
+        "method": "GET",
+        "path": "/api/plugins/{plugin_id}/pages/{extension_id}/assets/{asset_path}",
+        "operation_id": "get_plugin_frontend_asset_api_plugins__plugin_id__pages__extension_id__assets__asset_path__get",
+        "category": "other"
+      },
+      {
+        "method": "GET",
+        "path": "/api/plugins/catalog",
+        "operation_id": "plugin_catalog_api_plugins_catalog_get",
+        "category": "other"
+      },
+      {
+        "method": "GET",
+        "path": "/api/plugins/state",
+        "operation_id": "plugin_state_api_plugins_state_get",
+        "category": "other"
+      },
+      {
+        "method": "GET",
+        "path": "/api/plugins/{plugin_id}/info",
+        "operation_id": "plugin_info_api_plugins__plugin_id__info_get",
+        "category": "other"
+      },
+      {
+        "method": "POST",
+        "path": "/api/plugins/{plugin_id}/approve",
+        "operation_id": "approve_plugin_api_plugins__plugin_id__approve_post",
+        "category": "other"
+      },
+      {
+        "method": "POST",
+        "path": "/api/plugins/{plugin_id}/enable",
+        "operation_id": "enable_plugin_api_plugins__plugin_id__enable_post",
+        "category": "other"
+      },
+      {
+        "method": "POST",
+        "path": "/api/plugins/{plugin_id}/disable",
+        "operation_id": "disable_plugin_api_plugins__plugin_id__disable_post",
+        "category": "other"
+      },
+      {
+        "method": "POST",
+        "path": "/api/plugins/{plugin_id}/install",
+        "operation_id": "install_plugin_api_plugins__plugin_id__install_post",
+        "category": "other"
+      },
+      {
+        "method": "POST",
+        "path": "/api/plugins/{plugin_id}/rollback",
+        "operation_id": "rollback_plugin_api_plugins__plugin_id__rollback_post",
+        "category": "other"
+      },
+      {
+        "method": "DELETE",
+        "path": "/api/plugins/{plugin_id}/installation",
+        "operation_id": "uninstall_plugin_api_plugins__plugin_id__installation_delete",
+        "category": "other"
+      },
+      {
+        "method": "GET",
+        "path": "/api/plugins/{plugin_id}/{plugin_path}",
+        "operation_id": "dispatch_plugin_route_get",
+        "category": "other"
+      },
+      {
+        "method": "PUT",
+        "path": "/api/plugins/{plugin_id}/{plugin_path}",
+        "operation_id": "dispatch_plugin_route_put",
+        "category": "other"
+      },
+      {
+        "method": "POST",
+        "path": "/api/plugins/{plugin_id}/{plugin_path}",
+        "operation_id": "dispatch_plugin_route_post",
+        "category": "other"
+      },
+      {
+        "method": "DELETE",
+        "path": "/api/plugins/{plugin_id}/{plugin_path}",
+        "operation_id": "dispatch_plugin_route_delete",
+        "category": "other"
+      },
+      {
+        "method": "PATCH",
+        "path": "/api/plugins/{plugin_id}/{plugin_path}",
+        "operation_id": "dispatch_plugin_route_patch",
+        "category": "other"
+      },
+      {
+        "method": "GET",
+        "path": "/api/tools",
+        "operation_id": "list_builtin_tools_api_tools_get",
+        "category": "capabilities_tools"
+      },
+      {
+        "method": "GET",
+        "path": "/api/system/runtime",
+        "operation_id": "get_runtime_status_api_system_runtime_get",
+        "category": "other"
+      },
+      {
+        "method": "GET",
+        "path": "/api/system/update",
+        "operation_id": "get_update_status_api_system_update_get",
+        "category": "other"
+      },
+      {
+        "method": "POST",
+        "path": "/api/system/update",
+        "operation_id": "request_managed_update_api_system_update_post",
+        "category": "other"
+      },
+      {
+        "method": "POST",
+        "path": "/api/system/update/check",
+        "operation_id": "check_for_update_api_system_update_check_post",
+        "category": "other"
+      },
+      {
+        "method": "PUT",
+        "path": "/api/system/update/settings",
+        "operation_id": "update_check_settings_api_system_update_settings_put",
+        "category": "other"
+      },
+      {
+        "method": "GET",
+        "path": "/api/system/update/job",
+        "operation_id": "get_update_job_api_system_update_job_get",
+        "category": "other"
+      },
+      {
+        "method": "GET",
+        "path": "/api/system/status",
+        "operation_id": "get_system_status_api_system_status_get",
+        "category": "other"
+      },
+      {
+        "method": "GET",
+        "path": "/api/system/memory",
+        "operation_id": "get_memory_usage_api_system_memory_get",
+        "category": "other"
+      },
+      {
+        "method": "POST",
+        "path": "/api/system/test/llm",
+        "operation_id": "test_llm_connection_api_system_test_llm_post",
+        "category": "other"
+      },
+      {
+        "method": "POST",
+        "path": "/api/system/test/embeddings",
+        "operation_id": "test_embeddings_connection_api_system_test_embeddings_post",
+        "category": "other"
+      },
+      {
+        "method": "POST",
+        "path": "/api/system/test/search",
+        "operation_id": "test_search_connection_api_system_test_search_post",
+        "category": "other"
+      },
+      {
+        "method": "POST",
+        "path": "/api/voice/tts",
+        "operation_id": "text_to_speech_api_voice_tts_post",
+        "category": "other"
+      },
+      {
+        "method": "POST",
+        "path": "/api/voice/stt",
+        "operation_id": "speech_to_text_api_voice_stt_post",
+        "category": "other"
+      },
+      {
+        "method": "POST",
+        "path": "/api/video-learning/invidious/account/authorize",
+        "operation_id": "authorize_invidious_account_api_video_learning_invidious_account_authorize_post",
+        "category": "other"
+      },
+      {
+        "method": "GET",
+        "path": "/api/video-learning/invidious/account/callback",
+        "operation_id": "invidious_account_callback_api_video_learning_invidious_account_callback_get",
+        "category": "other"
+      },
+      {
+        "method": "GET",
+        "path": "/api/video-learning/invidious/browse/{kind}",
+        "operation_id": "browse_invidious_api_video_learning_invidious_browse__kind__get",
+        "category": "other"
+      },
+      {
+        "method": "GET",
+        "path": "/api/video-learning/invidious/account/status",
+        "operation_id": "get_invidious_account_status_api_video_learning_invidious_account_status_get",
+        "category": "other"
+      },
+      {
+        "method": "POST",
+        "path": "/api/video-learning/invidious/account/disconnect",
+        "operation_id": "disconnect_invidious_account_api_video_learning_invidious_account_disconnect_post",
+        "category": "other"
+      },
+      {
+        "method": "POST",
+        "path": "/api/video-learning/materials/resolve",
+        "operation_id": "resolve_video_api_video_learning_materials_resolve_post",
+        "category": "other"
+      },
+      {
+        "method": "GET",
+        "path": "/api/video-learning/materials/{material_id}",
+        "operation_id": "get_video_material_api_video_learning_materials__material_id__get",
+        "category": "other"
+      },
+      {
+        "method": "POST",
+        "path": "/api/video-learning/materials/{material_id}/transcript/refresh",
+        "operation_id": "refresh_video_transcript_api_video_learning_materials__material_id__transcript_refresh_post",
+        "category": "other"
+      },
+      {
+        "method": "PUT",
+        "path": "/api/video-learning/materials/{material_id}/progress",
+        "operation_id": "save_video_progress_api_video_learning_materials__material_id__progress_put",
+        "category": "other"
+      },
+      {
+        "method": "GET",
+        "path": "/api/video-learning/materials/{material_id}/notes",
+        "operation_id": "list_video_notes_api_video_learning_materials__material_id__notes_get",
+        "category": "other"
+      },
+      {
+        "method": "POST",
+        "path": "/api/video-learning/materials/{material_id}/notes",
+        "operation_id": "create_video_note_api_video_learning_materials__material_id__notes_post",
+        "category": "other"
+      },
+      {
+        "method": "GET",
+        "path": "/api/video-learning/materials/{material_id}/notes.md",
+        "operation_id": "export_video_notes_api_video_learning_materials__material_id__notes_md_get",
+        "category": "other"
+      },
+      {
+        "method": "PUT",
+        "path": "/api/video-learning/materials/{material_id}/notes/{note_id}",
+        "operation_id": "update_video_note_api_video_learning_materials__material_id__notes__note_id__put",
+        "category": "other"
+      },
+      {
+        "method": "DELETE",
+        "path": "/api/video-learning/materials/{material_id}/notes/{note_id}",
+        "operation_id": "delete_video_note_api_video_learning_materials__material_id__notes__note_id__delete",
+        "category": "other"
+      },
+      {
+        "method": "GET",
+        "path": "/api/video-learning/materials/{material_id}/marks",
+        "operation_id": "list_video_marks_api_video_learning_materials__material_id__marks_get",
+        "category": "other"
+      },
+      {
+        "method": "POST",
+        "path": "/api/video-learning/materials/{material_id}/marks",
+        "operation_id": "create_video_mark_api_video_learning_materials__material_id__marks_post",
+        "category": "other"
+      },
+      {
+        "method": "GET",
+        "path": "/api/video-learning/materials/{material_id}/marks/{mark_id}",
+        "operation_id": "get_video_mark_api_video_learning_materials__material_id__marks__mark_id__get",
+        "category": "other"
+      },
+      {
+        "method": "PATCH",
+        "path": "/api/video-learning/materials/{material_id}/marks/{mark_id}",
+        "operation_id": "update_video_mark_api_video_learning_materials__material_id__marks__mark_id__patch",
+        "category": "other"
+      },
+      {
+        "method": "DELETE",
+        "path": "/api/video-learning/materials/{material_id}/marks/{mark_id}",
+        "operation_id": "delete_video_mark_api_video_learning_materials__material_id__marks__mark_id__delete",
+        "category": "other"
+      },
+      {
+        "method": "POST",
+        "path": "/api/video-learning/materials/{material_id}/mark-suggestions",
+        "operation_id": "suggest_video_marks_api_video_learning_materials__material_id__mark_suggestions_post",
+        "category": "other"
+      },
+      {
+        "method": "GET",
+        "path": "/api/video-learning/materials/{material_id}/subtitles.vtt",
+        "operation_id": "get_video_subtitles_api_video_learning_materials__material_id__subtitles_vtt_get",
+        "category": "other"
+      },
+      {
+        "method": "GET",
+        "path": "/api/video-learning/materials/{material_id}/stream/{format_id}",
+        "operation_id": "stream_video_get",
+        "category": "other"
+      },
+      {
+        "method": "GET",
+        "path": "/api/visualizers/list",
+        "operation_id": "list_visualizers_api_visualizers_list_get",
+        "category": "other"
+      },
+      {
+        "method": "POST",
+        "path": "/api/visualizers/bundled/{visualizer_id}/install",
+        "operation_id": "install_bundled_api_visualizers_bundled__visualizer_id__install_post",
+        "category": "other"
+      },
+      {
+        "method": "POST",
+        "path": "/api/visualizers/{visualizer_id}/enable",
+        "operation_id": "enable_visualizer_api_visualizers__visualizer_id__enable_post",
+        "category": "other"
+      },
+      {
+        "method": "POST",
+        "path": "/api/visualizers/{visualizer_id}/disable",
+        "operation_id": "disable_visualizer_api_visualizers__visualizer_id__disable_post",
+        "category": "other"
+      },
+      {
+        "method": "DELETE",
+        "path": "/api/visualizers/{visualizer_id}",
+        "operation_id": "uninstall_visualizer_api_visualizers__visualizer_id__delete",
+        "category": "other"
+      },
+      {
+        "method": "POST",
+        "path": "/api/visualizers/import",
+        "operation_id": "import_visualizer_api_visualizers_import_post",
+        "category": "other"
+      },
+      {
+        "method": "GET",
+        "path": "/api/visualizers/{visualizer_id}/assets/{asset_path}",
+        "operation_id": "get_visualizer_asset_api_visualizers__visualizer_id__assets__asset_path__get",
+        "category": "other"
+      },
+      {
+        "method": "GET",
+        "path": "/api/agent-config/agents",
+        "operation_id": "get_agent_config_api_agent_config_agents_get",
+        "category": "other"
+      },
+      {
+        "method": "GET",
+        "path": "/api/agent-config/agents/{agent_type}",
+        "operation_id": "get_single_agent_config_api_agent_config_agents__agent_type__get",
+        "category": "other"
+      },
+      {
+        "method": "GET",
+        "path": "/api/partners/souls",
+        "operation_id": "list_souls_api_partners_souls_get",
+        "category": "other"
+      },
+      {
+        "method": "POST",
+        "path": "/api/partners/souls",
+        "operation_id": "create_soul_api_partners_souls_post",
+        "category": "other"
+      },
+      {
+        "method": "GET",
+        "path": "/api/partners/souls/{soul_id}",
+        "operation_id": "get_soul_api_partners_souls__soul_id__get",
+        "category": "other"
+      },
+      {
+        "method": "PUT",
+        "path": "/api/partners/souls/{soul_id}",
+        "operation_id": "update_soul_api_partners_souls__soul_id__put",
+        "category": "other"
+      },
+      {
+        "method": "DELETE",
+        "path": "/api/partners/souls/{soul_id}",
+        "operation_id": "delete_soul_api_partners_souls__soul_id__delete",
+        "category": "other"
+      },
+      {
+        "method": "GET",
+        "path": "/api/partners/soul-sources",
+        "operation_id": "soul_sources_api_partners_soul_sources_get",
+        "category": "other"
+      },
+      {
+        "method": "GET",
+        "path": "/api/partners",
+        "operation_id": "list_partners_api_partners_get",
+        "category": "other"
+      },
+      {
+        "method": "POST",
+        "path": "/api/partners",
+        "operation_id": "create_partner_api_partners_post",
+        "category": "other"
+      },
+      {
+        "method": "GET",
+        "path": "/api/partners/navigation",
+        "operation_id": "partner_navigation_api_partners_navigation_get",
+        "category": "other"
+      },
+      {
+        "method": "GET",
+        "path": "/api/partners/consultation-session",
+        "operation_id": "get_partner_consultation_session_api_partners_consultation_session_get",
+        "category": "other"
+      },
+      {
+        "method": "GET",
+        "path": "/api/partners/recent",
+        "operation_id": "recent_partners_api_partners_recent_get",
+        "category": "other"
+      },
+      {
+        "method": "GET",
+        "path": "/api/partners/channels/schema",
+        "operation_id": "list_channel_schemas_api_partners_channels_schema_get",
+        "category": "other"
+      },
+      {
+        "method": "POST",
+        "path": "/api/partners/{partner_id}/channels/weixin/qr",
+        "operation_id": "start_weixin_qr_api_partners__partner_id__channels_weixin_qr_post",
+        "category": "other"
+      },
+      {
+        "method": "GET",
+        "path": "/api/partners/{partner_id}/channels/weixin/qr/{session_id}",
+        "operation_id": "poll_weixin_qr_api_partners__partner_id__channels_weixin_qr__session_id__get",
+        "category": "other"
+      },
+      {
+        "method": "GET",
+        "path": "/api/partners/tool-options",
+        "operation_id": "tool_options_api_partners_tool_options_get",
+        "category": "other"
+      },
+      {
+        "method": "GET",
+        "path": "/api/partners/drafts/{draft_id}",
+        "operation_id": "get_partner_draft_api_partners_drafts__draft_id__get",
+        "category": "other"
+      },
+      {
+        "method": "POST",
+        "path": "/api/partners/drafts/{draft_id}/confirm",
+        "operation_id": "confirm_partner_draft_api_partners_drafts__draft_id__confirm_post",
+        "category": "other"
+      },
+      {
+        "method": "GET",
+        "path": "/api/partners/{partner_id}",
+        "operation_id": "get_partner_api_partners__partner_id__get",
+        "category": "other"
+      },
+      {
+        "method": "PATCH",
+        "path": "/api/partners/{partner_id}",
+        "operation_id": "update_partner_api_partners__partner_id__patch",
+        "category": "other"
+      },
+      {
+        "method": "DELETE",
+        "path": "/api/partners/{partner_id}",
+        "operation_id": "destroy_partner_api_partners__partner_id__delete",
+        "category": "other"
+      },
+      {
+        "method": "POST",
+        "path": "/api/partners/{partner_id}/start",
+        "operation_id": "start_partner_api_partners__partner_id__start_post",
+        "category": "other"
+      },
+      {
+        "method": "POST",
+        "path": "/api/partners/{partner_id}/stop",
+        "operation_id": "stop_partner_api_partners__partner_id__stop_post",
+        "category": "other"
+      },
+      {
+        "method": "POST",
+        "path": "/api/partners/{partner_id}/channels/reload",
+        "operation_id": "reload_partner_channels_api_partners__partner_id__channels_reload_post",
+        "category": "other"
+      },
+      {
+        "method": "GET",
+        "path": "/api/partners/{partner_id}/channels/status",
+        "operation_id": "get_partner_channel_status_api_partners__partner_id__channels_status_get",
+        "category": "other"
+      },
+      {
+        "method": "POST",
+        "path": "/api/partners/{partner_id}/channel-onboarding/start",
+        "operation_id": "start_partner_channel_onboarding_api_partners__partner_id__channel_onboarding_start_post",
+        "category": "other"
+      },
+      {
+        "method": "GET",
+        "path": "/api/partners/{partner_id}/channel-onboarding/{session_id}",
+        "operation_id": "get_partner_channel_onboarding_api_partners__partner_id__channel_onboarding__session_id__get",
+        "category": "other"
+      },
+      {
+        "method": "DELETE",
+        "path": "/api/partners/{partner_id}/channel-onboarding/{session_id}",
+        "operation_id": "cancel_partner_channel_onboarding_api_partners__partner_id__channel_onboarding__session_id__delete",
+        "category": "other"
+      },
+      {
+        "method": "POST",
+        "path": "/api/partners/{partner_id}/channel-onboarding/{session_id}/apply",
+        "operation_id": "apply_partner_channel_onboarding_api_partners__partner_id__channel_onboarding__session_id__apply_post",
+        "category": "other"
+      },
+      {
+        "method": "GET",
+        "path": "/api/partners/{partner_id}/soul",
+        "operation_id": "get_partner_soul_api_partners__partner_id__soul_get",
+        "category": "other"
+      },
+      {
+        "method": "PUT",
+        "path": "/api/partners/{partner_id}/soul",
+        "operation_id": "put_partner_soul_api_partners__partner_id__soul_put",
+        "category": "other"
+      },
+      {
+        "method": "GET",
+        "path": "/api/partners/{partner_id}/workspaces",
+        "operation_id": "get_partner_workspaces_api_partners__partner_id__workspaces_get",
+        "category": "other"
+      },
+      {
+        "method": "GET",
+        "path": "/api/partners/{partner_id}/assets",
+        "operation_id": "get_partner_assets_api_partners__partner_id__assets_get",
+        "category": "other"
+      },
+      {
+        "method": "POST",
+        "path": "/api/partners/{partner_id}/assets",
+        "operation_id": "add_partner_assets_api_partners__partner_id__assets_post",
+        "category": "other"
+      },
+      {
+        "method": "DELETE",
+        "path": "/api/partners/{partner_id}/assets/{asset_type}/{name}",
+        "operation_id": "delete_partner_asset_api_partners__partner_id__assets__asset_type___name__delete",
+        "category": "other"
+      },
+      {
+        "method": "POST",
+        "path": "/api/partners/{partner_id}/links/code",
+        "operation_id": "create_partner_link_code_api_partners__partner_id__links_code_post",
+        "category": "other"
+      },
+      {
+        "method": "GET",
+        "path": "/api/partners/{partner_id}/links",
+        "operation_id": "list_partner_links_api_partners__partner_id__links_get",
+        "category": "other"
+      },
+      {
+        "method": "DELETE",
+        "path": "/api/partners/{partner_id}/links/{key}",
+        "operation_id": "delete_partner_link_api_partners__partner_id__links__key__delete",
+        "category": "other"
+      },
+      {
+        "method": "GET",
+        "path": "/api/partners/{partner_id}/history",
+        "operation_id": "get_partner_history_api_partners__partner_id__history_get",
+        "category": "other"
+      },
+      {
+        "method": "GET",
+        "path": "/api/partners/{partner_id}/scheduled-tasks/{job_id}",
+        "operation_id": "get_partner_task_api_partners__partner_id__scheduled_tasks__job_id__get",
+        "category": "other"
+      },
+      {
+        "method": "PUT",
+        "path": "/api/partners/{partner_id}/scheduled-tasks/{job_id}",
+        "operation_id": "edit_partner_task_api_partners__partner_id__scheduled_tasks__job_id__put",
+        "category": "other"
+      },
+      {
+        "method": "POST",
+        "path": "/api/partners/{partner_id}/scheduled-tasks",
+        "operation_id": "schedule_partner_task_api_partners__partner_id__scheduled_tasks_post",
+        "category": "other"
+      },
+      {
+        "method": "GET",
+        "path": "/api/partners/{partner_id}/history/page",
+        "operation_id": "get_partner_history_page_api_partners__partner_id__history_page_get",
+        "category": "other"
+      },
+      {
+        "method": "GET",
+        "path": "/api/partners/{partner_id}/web-continuity",
+        "operation_id": "get_partner_web_continuity_api_partners__partner_id__web_continuity_get",
+        "category": "other"
+      },
+      {
+        "method": "PUT",
+        "path": "/api/partners/{partner_id}/web-continuity",
+        "operation_id": "put_partner_web_continuity_api_partners__partner_id__web_continuity_put",
+        "category": "other"
+      },
+      {
+        "method": "GET",
+        "path": "/api/partners/{partner_id}/sessions",
+        "operation_id": "get_partner_sessions_api_partners__partner_id__sessions_get",
+        "category": "other"
+      },
+      {
+        "method": "POST",
+        "path": "/api/partners/{partner_id}/sessions/archive",
+        "operation_id": "archive_partner_session_api_partners__partner_id__sessions_archive_post",
+        "category": "other"
+      },
+      {
+        "method": "POST",
+        "path": "/api/partners/{partner_id}/sessions/resume",
+        "operation_id": "resume_partner_session_api_partners__partner_id__sessions_resume_post",
+        "category": "other"
+      },
+      {
+        "method": "POST",
+        "path": "/api/partners/{partner_id}/sessions/delete",
+        "operation_id": "delete_partner_session_api_partners__partner_id__sessions_delete_post",
+        "category": "other"
+      },
+      {
+        "method": "POST",
+        "path": "/api/partners/{partner_id}/sessions/branch",
+        "operation_id": "branch_partner_session_api_partners__partner_id__sessions_branch_post",
+        "category": "other"
+      },
+      {
+        "method": "GET",
+        "path": "/api/partners/commands/palette",
+        "operation_id": "partner_command_palette_api_partners_commands_palette_get",
+        "category": "other"
+      },
+      {
+        "method": "POST",
+        "path": "/api/partners/{partner_id}/chat",
+        "operation_id": "partner_chat_http_api_partners__partner_id__chat_post",
+        "category": "other"
+      },
+      {
+        "method": "POST",
+        "path": "/api/partners/{partner_id}/chat/execute-stream",
+        "operation_id": "partner_chat_http_stream_api_partners__partner_id__chat_execute_stream_post",
+        "category": "other"
+      },
+      {
+        "method": "GET",
+        "path": "/api/partner-groups",
+        "operation_id": "list_partner_groups_api_partner_groups_get",
+        "category": "other"
+      },
+      {
+        "method": "POST",
+        "path": "/api/partner-groups",
+        "operation_id": "create_partner_group_api_partner_groups_post",
+        "category": "other"
+      },
+      {
+        "method": "GET",
+        "path": "/api/partner-groups/discussion-modes",
+        "operation_id": "list_discussion_modes_api_partner_groups_discussion_modes_get",
+        "category": "other"
+      },
+      {
+        "method": "GET",
+        "path": "/api/partner-groups/shared-memory-types",
+        "operation_id": "list_shared_memory_types_api_partner_groups_shared_memory_types_get",
+        "category": "other"
+      },
+      {
+        "method": "GET",
+        "path": "/api/partner-groups/{group_id}",
+        "operation_id": "get_partner_group_api_partner_groups__group_id__get",
+        "category": "other"
+      },
+      {
+        "method": "PATCH",
+        "path": "/api/partner-groups/{group_id}",
+        "operation_id": "update_partner_group_api_partner_groups__group_id__patch",
+        "category": "other"
+      },
+      {
+        "method": "DELETE",
+        "path": "/api/partner-groups/{group_id}",
+        "operation_id": "delete_partner_group_api_partner_groups__group_id__delete",
+        "category": "other"
+      },
+      {
+        "method": "GET",
+        "path": "/api/partner-groups/{group_id}/history",
+        "operation_id": "partner_group_history_api_partner_groups__group_id__history_get",
+        "category": "other"
+      },
+      {
+        "method": "GET",
+        "path": "/api/partner-groups/{group_id}/sessions",
+        "operation_id": "list_partner_group_sessions_api_partner_groups__group_id__sessions_get",
+        "category": "other"
+      },
+      {
+        "method": "POST",
+        "path": "/api/partner-groups/{group_id}/sessions",
+        "operation_id": "create_partner_group_session_api_partner_groups__group_id__sessions_post",
+        "category": "other"
+      },
+      {
+        "method": "DELETE",
+        "path": "/api/partner-groups/{group_id}/sessions/{session_key}",
+        "operation_id": "delete_partner_group_session_api_partner_groups__group_id__sessions__session_key__delete",
+        "category": "other"
+      },
+      {
+        "method": "GET",
+        "path": "/api/partner-groups/{group_id}/whiteboard",
+        "operation_id": "partner_group_whiteboard_api_partner_groups__group_id__whiteboard_get",
+        "category": "other"
+      },
+      {
+        "method": "POST",
+        "path": "/api/partner-groups/{group_id}/whiteboard/pins",
+        "operation_id": "pin_partner_group_whiteboard_api_partner_groups__group_id__whiteboard_pins_post",
+        "category": "other"
+      },
+      {
+        "method": "DELETE",
+        "path": "/api/partner-groups/{group_id}/whiteboard/pins/{event_id}",
+        "operation_id": "unpin_partner_group_whiteboard_api_partner_groups__group_id__whiteboard_pins__event_id__delete",
+        "category": "other"
+      },
+      {
+        "method": "GET",
+        "path": "/api/partner-groups/{group_id}/invocations",
+        "operation_id": "partner_group_invocations_api_partner_groups__group_id__invocations_get",
+        "category": "other"
+      },
+      {
+        "method": "POST",
+        "path": "/api/partner-groups/{group_id}/invocations",
+        "operation_id": "create_partner_invocation_api_partner_groups__group_id__invocations_post",
+        "category": "other"
+      },
+      {
+        "method": "POST",
+        "path": "/api/partner-groups/{group_id}/messages",
+        "operation_id": "send_partner_group_message_api_partner_groups__group_id__messages_post",
+        "category": "other"
+      },
+      {
+        "method": "POST",
+        "path": "/api/partner-groups/{group_id}/turns/{turn_id}/partners/{partner_id}/retry",
+        "operation_id": "retry_partner_group_seat_api_partner_groups__group_id__turns__turn_id__partners__partner_id__retry_post",
+        "category": "other"
+      },
+      {
+        "method": "POST",
+        "path": "/api/partner-groups/{group_id}/rounds/{turn_id}/summary",
+        "operation_id": "summarize_partner_group_round_api_partner_groups__group_id__rounds__turn_id__summary_post",
+        "category": "other"
+      },
+      {
+        "method": "POST",
+        "path": "/api/partner-groups/{group_id}/invocations/{invocation_id}/approve",
+        "operation_id": "approve_partner_invocation_api_partner_groups__group_id__invocations__invocation_id__approve_post",
+        "category": "other"
+      },
+      {
+        "method": "POST",
+        "path": "/api/partner-groups/{group_id}/invocations/{invocation_id}/reject",
+        "operation_id": "reject_partner_invocation_api_partner_groups__group_id__invocations__invocation_id__reject_post",
+        "category": "other"
+      },
+      {
+        "method": "GET",
+        "path": "/files/attachments/{session_id}/{attachment_id}/{filename}",
+        "operation_id": "get_attachment_files_attachments__session_id___attachment_id___filename__get",
+        "category": "files"
+      },
+      {
+        "method": "POST",
+        "path": "/api/marginnote4/pair",
+        "operation_id": "pair_device_api_marginnote4_pair_post",
+        "category": "other"
+      },
+      {
+        "method": "GET",
+        "path": "/api/marginnote4/devices",
+        "operation_id": "list_devices_api_marginnote4_devices_get",
+        "category": "other"
+      },
+      {
+        "method": "DELETE",
+        "path": "/api/marginnote4/devices/{device_id}",
+        "operation_id": "revoke_device_api_marginnote4_devices__device_id__delete",
+        "category": "other"
+      },
+      {
+        "method": "GET",
+        "path": "/api/marginnote4/status",
+        "operation_id": "status_api_marginnote4_status_get",
+        "category": "other"
+      },
+      {
+        "method": "POST",
+        "path": "/api/marginnote4/sync",
+        "operation_id": "sync_objects_api_marginnote4_sync_post",
+        "category": "other"
+      },
+      {
+        "method": "POST",
+        "path": "/api/marginnote4/heartbeat",
+        "operation_id": "heartbeat_api_marginnote4_heartbeat_post",
+        "category": "other"
+      },
+      {
+        "method": "GET",
+        "path": "/api/creations/drafts/{draft_id}",
+        "operation_id": "get_creation_draft_api_creations_drafts__draft_id__get",
+        "category": "other"
+      },
+      {
+        "method": "POST",
+        "path": "/api/creations/drafts/{draft_id}/approve",
+        "operation_id": "approve_creation_draft_api_creations_drafts__draft_id__approve_post",
+        "category": "other"
+      },
+      {
+        "method": "GET",
+        "path": "/api/modules",
+        "operation_id": "list_modules_api_modules_get",
+        "category": "capabilities_tools"
+      },
+      {
+        "method": "GET",
+        "path": "/",
+        "operation_id": "root__get",
+        "category": "other"
+      },
+      {
+        "method": "GET",
+        "path": "/health/live",
+        "operation_id": "health_live_health_live_get",
+        "category": "other"
+      },
+      {
+        "method": "GET",
+        "path": "/health/ready",
+        "operation_id": "health_ready_health_ready_get",
+        "category": "other"
+      }
+    ]
+  },
+  "websocket": {
+    "endpoints": [
+      "/ws",
+      "/ws/books",
+      "/ws/knowledge-bases/{kb_name}/progress",
+      "/ws/mastery-paths",
+      "/ws/{partner_id}",
+      "/ws/{group_id}",
+      "/ws/mimic",
+      "/ws/generate",
+      "/questions/judge"
+    ],
+    "protocol_version": "2.0",
+    "client_commands": [
+      "StartTurnCommand",
+      "SubscribeTurnCommand",
+      "SubscribeSessionCommand",
+      "ResumeTurnCommand",
+      "UnsubscribeCommand",
+      "CancelTurnCommand",
+      "RegenerateCommand",
+      "SubmitUserReplyCommand",
+      "UserInputCommand",
+      "CheckActiveTurnCommand",
+      "PingCommand"
+    ],
+    "stream_event_types": [
+      "stage_start",
+      "stage_end",
+      "thinking",
+      "observation",
+      "content",
+      "tool_call",
+      "tool_result",
+      "progress",
+      "sources",
+      "result",
+      "error",
+      "session",
+      "session_meta",
+      "wait_for_input",
+      "done"
+    ],
+    "authentication": "Same-origin session cookie when auth is enabled; disabled by default in this local development runtime.",
+    "reconnect": "The unified /ws client supports durable turn/session replay through seq cursors and subscribe_turn/subscribe_session.",
+    "cancellation": "cancel_turn requires a turn_id and command_id and returns command_ack."
+  },
+  "mobile_notes": {
+    "auth": "Use the existing auth status/login/device-handshake endpoints; do not embed provider credentials.",
+    "session_api": "List and load sessions through /api/sessions.",
+    "upload": "Use the canonical knowledge-base upload proxy route with multipart form data.",
+    "agent": "Use WebSocket /ws with protocol_version 2.0 and immutable command IDs.",
+    "files": "Use returned attachment/file URLs and preserve workspace query scope.",
+    "limitations": [
+      "Android client is not implemented in Phase 01.",
+      "WebSocket events are not fully represented by OpenAPI and must use the generated turn protocol schema."
+    ]
+  }
+}

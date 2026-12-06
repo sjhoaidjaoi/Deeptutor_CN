@@ -12,6 +12,15 @@ from deeptutor.api.routers import auth, unified_ws
 class _Turns:
     def __init__(self) -> None:
         self.cancelled: list[tuple[str, str]] = []
+        self.started: list[dict[str, object]] = []
+
+    async def start_turn(self, payload: dict[str, object]):
+        self.started.append(payload)
+        return {"id": "session-1"}, {"id": "turn-1"}
+
+    async def subscribe_turn(self, _turn_id: str, after_seq: int = 0):
+        if False:
+            yield None
 
     async def cancel_turn_and_wait(self, turn_id: str, *, command_id: str) -> bool:
         self.cancelled.append((turn_id, command_id))
@@ -114,6 +123,31 @@ def test_ws_requires_command_ids_for_retryable_mutations(protocol_client) -> Non
     assert frame["error_code"] == "invalid_command"
     assert frame["protocol_version"] == "2.0"
     assert turns.cancelled == []
+
+
+@pytest.mark.parametrize("content", ["", "   ", "\n", "\r\n\t"])
+def test_ws_rejects_blank_new_turn_without_creating_a_task(
+    protocol_client,
+    content: str,
+) -> None:
+    client, turns = protocol_client
+    with client.websocket_connect("/ws") as socket:
+        socket.send_json(
+            {
+                "type": "start_turn",
+                "protocol_version": "2.0",
+                "content": content,
+                "capability": "chat",
+            }
+        )
+        error = socket.receive_json()
+        socket.send_json({"type": "ping", "protocol_version": "2.0"})
+        pong = socket.receive_json()
+
+    assert error["type"] == "protocol_error"
+    assert error["error_code"] == "invalid_command"
+    assert pong == {"type": "pong", "protocol_version": "2.0"}
+    assert turns.started == []
 
 
 @pytest.mark.parametrize("selected", [False, True])

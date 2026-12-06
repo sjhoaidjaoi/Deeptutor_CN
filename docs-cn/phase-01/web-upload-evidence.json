@@ -1,0 +1,144 @@
+{
+  "generatedAt": "2026-12-06T13:39:36.690Z",
+  "kbName": "phase01-web-upload",
+  "fixture": "C:\\Users\\wangiii\\Desktop\\DeepTutor-CN\\docs-cn\\phase-01\\test-fixtures\\web-upload-facts.md",
+  "alreadyExisted": true,
+  "metadata": {
+    "name": "phase01-web-upload",
+    "path": "C:\\Users\\wangiii\\Desktop\\DeepTutor-CN\\data\\knowledge_bases\\phase01-web-upload",
+    "is_default": false,
+    "metadata": {
+      "name": "phase01-web-upload",
+      "description": "Knowledge base: phase01-web-upload",
+      "rag_provider": "llamaindex",
+      "needs_reindex": false,
+      "last_updated": "2026-12-06T21:02:01.369546",
+      "last_indexed_at": "2026-12-06T21:02:01.335152",
+      "last_indexed_count": 1,
+      "last_indexed_action": "create",
+      "embedding_model": "text-embedding-v3",
+      "embedding_dim": 1024,
+      "embedding_selection": {
+        "profile_id": "embedding-profile-dashscope",
+        "model_id": "embedding-model-text-embedding-v3"
+      },
+      "embedding_status": "ready"
+    },
+    "status": "ready",
+    "progress": null,
+    "statistics": {
+      "raw_documents": 1,
+      "images": 0,
+      "content_lists": 0,
+      "rag_initialized": true,
+      "rag_provider": "llamaindex",
+      "needs_reindex": false,
+      "index_versions": [
+        {
+          "version": "version-1",
+          "signature": "2aab35570ded68f2",
+          "binding": "aliyun",
+          "model": "text-embedding-v3",
+          "dimension": 1024,
+          "base_url": "https://dashscope.aliyuncs.com/api/v1/services/embeddings/text-embedding/text-embedding",
+          "api_version": "",
+          "role_semantics": "",
+          "layout": "flat",
+          "created_at": "2026-12-06T13:02:01.154994Z",
+          "provider": "llamaindex",
+          "state": "published",
+          "readiness_verified": true,
+          "ready": true,
+          "storage_path": "C:\\Users\\wangiii\\Desktop\\DeepTutor-CN\\data\\knowledge_bases\\phase01-web-upload\\version-1",
+          "version_path": "C:\\Users\\wangiii\\Desktop\\DeepTutor-CN\\data\\knowledge_bases\\phase01-web-upload\\version-1",
+          "doc_count": 1,
+          "probe_diagnostics": {
+            "vector_stores": [
+              "default__vector_store.json",
+              "image__vector_store.json"
+            ]
+          }
+        }
+      ],
+      "active_signature": "2aab35570ded68f2",
+      "active_match": true,
+      "status": "ready",
+      "progress": null
+    },
+    "id": "admin:kb:phase01-web-upload",
+    "source": "admin",
+    "assigned": false,
+    "read_only": false
+  },
+  "detail": {
+    "name": "phase01-web-upload",
+    "path": "C:\\Users\\wangiii\\Desktop\\DeepTutor-CN\\data\\knowledge_bases\\phase01-web-upload",
+    "is_default": false,
+    "metadata": {
+      "name": "phase01-web-upload",
+      "description": "Knowledge base: phase01-web-upload",
+      "rag_provider": "llamaindex",
+      "needs_reindex": false,
+      "last_updated": "2026-12-06T21:02:01.369546",
+      "last_indexed_at": "2026-12-06T21:02:01.335152",
+      "last_indexed_count": 1,
+      "last_indexed_action": "create",
+      "embedding_model": "text-embedding-v3",
+      "embedding_dim": 1024,
+      "embedding_selection": {
+        "profile_id": "embedding-profile-dashscope",
+        "model_id": "embedding-model-text-embedding-v3"
+      },
+      "embedding_status": "ready"
+    },
+    "status": "ready",
+    "progress": null,
+    "statistics": {
+      "raw_documents": 1,
+      "images": 0,
+      "content_lists": 0,
+      "rag_initialized": true,
+      "rag_provider": "llamaindex",
+      "needs_reindex": false,
+      "index_versions": [
+        {
+          "version": "version-1",
+          "signature": "2aab35570ded68f2",
+          "binding": "aliyun",
+          "model": "text-embedding-v3",
+          "dimension": 1024,
+          "base_url": "https://dashscope.aliyuncs.com/api/v1/services/embeddings/text-embedding/text-embedding",
+          "api_version": "",
+          "role_semantics": "",
+          "layout": "flat",
+          "created_at": "2026-12-06T13:02:01.154994Z",
+          "provider": "llamaindex",
+          "state": "published",
+          "readiness_verified": true,
+          "ready": true,
+          "storage_path": "C:\\Users\\wangiii\\Desktop\\DeepTutor-CN\\data\\knowledge_bases\\phase01-web-upload\\version-1",
+          "version_path": "C:\\Users\\wangiii\\Desktop\\DeepTutor-CN\\data\\knowledge_bases\\phase01-web-upload\\version-1",
+          "doc_count": 1,
+          "probe_diagnostics": {
+            "vector_stores": [
+              "default__vector_store.json",
+              "image__vector_store.json"
+            ]
+          }
+        }
+      ],
+      "active_signature": "2aab35570ded68f2",
+      "active_match": true,
+      "status": "ready",
+      "progress": null
+    },
+    "id": "admin:kb:phase01-web-upload",
+    "source": "admin",
+    "assigned": false,
+    "read_only": false
+  },
+  "consoleErrors": [],
+  "pageErrors": [],
+  "httpErrors": [],
+  "passed": true
+}
