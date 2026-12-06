@@ -1,0 +1,162 @@
+{
+  "generatedAt": "2026-12-06T11:30:35.397Z",
+  "baseUrl": "http://127.0.0.1:3782",
+  "chromeExecutable": "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe",
+  "pages": [
+    {
+      "route": "/",
+      "status": 200,
+      "title": "DeepTutor",
+      "url": "http://127.0.0.1:3782/chat?dt_workspace=",
+      "bodyText": "Search Collapse sidebar Home Learning Resources Partners. Shared by every workspace Personalization. Shared by every workspace Calendar Task Board Notebook Sort by Search conversations New conversation Settings General workspace Home Chat Workspace Calendar Task Board Notebook Conversations 0 No conversations yet New conversation Chat / New chat Good evening. Resources Loading models Mode Skills Auto Connectors Auto Create Partners Preferences Default Explain Solve Practice Plan Research ModelGo is ready! Sponsor One API key, every model. Configure in Settings Not now Get ModelGo Key Customize page Write Markdown in chat Session activity, attachments & previews Start a conversation first Loading models Record voice Send Collapse Mode Skills. Auto Connectors. Auto Create Partners Preferences. Default",
+      "backgroundColor": "rgb(255, 255, 255)",
+      "navigationLinkCount": 7,
+      "navigationHrefs": [
+        "/chat",
+        "/calendar",
+        "/kanban",
+        "/co-writer",
+        "/settings/connections",
+        "https://modelgo.ai/?utm_source=deeptutor&utm_medium=sponsorship&utm_content=app&campaign_id=deeptutor&ad_group_id=app03"
+      ]
+    },
+    {
+      "route": "/settings",
+      "status": 200,
+      "title": "DeepTutor",
+      "url": "http://127.0.0.1:3782/settings/general?dt_workspace=",
+      "bodyText": "Interface language, layout, response language, and setup help System, general and custom workspaces, root folder and storage migration Discover, migrate and export learning data Theme, learning text, and code blocks Model usage and conversation activity Pick a provider, paste your API key, and start chatting in seconds. Manage provider names, addresses, credentials, and connectivity. Model names, context windows, capabilities, and connection tests. The model behind the calls DeepTutor makes on its own. Embedding models, dimensions, and connection tests. Web search providers. Speech synthesis and transcription models with saved providers. Image and video generation models with saved providers. How much history shapes the three lines under the composer. Reading progress and recent learning actions Chunking, budget, dedup, and reference policies Built-in tools the chat agent can invoke. Per-capability LLM parameters and runtime knobs. Document parsing engine Ports, browser API base, and CORS Service readiness, diagnostics, and memory usage Version, updates, and project resources Search, unarchive, or permanently delete archived conversations Settings Personal General Workspace Data migration Appearance Usage statistics Models & services Quick setup Providers Language models Task models Embedding models Search Voice Multimodal generation Learning & conversation Conversation Attachments Video Learning Learning progress Memory Features & integrations Tools Capabilities Partners & agents Knowledge & documents System Network Runtime status About Archived Archived chats General Make DeepTutor feel at home. Apply your preferences using the bar below. Language Interface language Controls navigation, settings, and status text only. English 中文 繁體中文 Français Deutsch Ukrainian Polish Portuguese Tiếng Việt Japanese Türkçe 한국어 (일부 번역) Italiano Magyar Model output language Sets the default language for chat and capability responses. English 简体中文 繁體中文 日本語 한국어 Español Français Deutsch Русский Português Italiano العربية Polski Українська Bahasa Melayu Tiếng Việt Türkçe हिन्दी Magyar فارسی Layout Interface layout Classic keeps the familiar navigation; Modern is the redesigned interface. Classic Modern Set up chat first Connect a provider and choose a language model. Other services are optional. Follow the steps below, or let your own Agent help you configure DeepTutor. Let your Agent help you configure 1. Connect a provider Add your provider and credentials, then test the connection. 2. Choose a chat model Add a language model, test it, and select it as the default for conversations. 3. Apply and check Apply your changes using the bottom bar, then check service status before starting a conversation. Add more when you need it These services are not required for basic chat. Knowledge search Configure an embedding model before indexing a knowledge base. Web search Connect a search service to find information on the web. Background task models Choose models for automatic tasks such as titles and suggestions. Upload caps and extraction budgets for chat attachments. Native YouTube and local Invidious playback providers. Model, reasoning effort, and run params for the local Claude Code.",
+      "backgroundColor": "rgb(255, 255, 255)",
+      "navigationLinkCount": 32,
+      "navigationHrefs": [
+        "/settings/general",
+        "/settings/workspace",
+        "/settings/data-migration",
+        "/settings/appearance",
+        "/settings/usage",
+        "/settings/quick-setup",
+        "/settings/connections",
+        "/settings/llm",
+        "/settings/task-models",
+        "/settings/embedding",
+        "/settings/search",
+        "/settings/voice",
+        "/settings/multimodal",
+        "/settings/starters",
+        "/settings/attachments",
+        "/settings/video-learning",
+        "/settings/progress",
+        "/settings/memory",
+        "/settings/tools",
+        "/settings/capabilities",
+        "/settings/agent-claude-code",
+        "/settings/knowledge",
+        "/settings/network",
+        "/settings/status",
+        "/settings/about",
+        "/settings/archive"
+      ]
+    },
+    {
+      "route": "/settings#llm",
+      "status": 200,
+      "title": "DeepTutor",
+      "url": "http://127.0.0.1:3782/settings/llm?dt_workspace=",
+      "bodyText": "Interface language, layout, response language, and setup help System, general and custom workspaces, root folder and storage migration Discover, migrate and export learning data Theme, learning text, and code blocks Model usage and conversation activity Pick a provider, paste your API key, and start chatting in seconds. Manage provider names, addresses, credentials, and connectivity. Model names, context windows, capabilities, and connection tests. The model behind the calls DeepTutor makes on its own. Embedding models, dimensions, and connection tests. Web search providers. Speech synthesis and transcription models with saved providers. Image and video generation models with saved providers. How much history shapes the three lines under the composer. Reading progress and recent learning actions Chunking, budget, dedup, and reference policies Built-in tools the chat agent can invoke. Per-capability LLM parameters and runtime knobs. Document parsing engine Ports, browser API base, and CORS Service readiness, diagnostics, and memory usage Version, updates, and project resources Search, unarchive, or permanently delete archived conversations Settings Personal General Workspace Data migration Appearance Usage statistics Models & services Quick setup Providers Language models Task models Embedding models Search Voice Multimodal generation Learning & conversation Conversation Attachments Video Learning Learning progress Memory Features & integrations Tools Capabilities Partners & agents Knowledge & documents System Network Runtime status About Archived Archived chats Language models Manage language models and their context, capabilities, and connection tests. Required Core brain for chatting, explanations, problem solving, practice, and deep research. At least one language model is required before you can start chatting. Quick setup Fallback chain (0 configured) When the active model fails before any output, DeepTutor tries these in order and returns to the primary once its cooldown ends. Applies to chat and to background task models. Image, video, speech, search and embedding models are not affected. Add fallback No fallback configured. The turn fails when the active model fails. Save fallback chain Order matters · up to 4 Add a provider before adding models. Go to providers Add model No models configured yet. Nothing selected Select a model to view its settings and connection test. Upload caps and extraction budgets for chat attachments. Native YouTube and local Invidious playback providers. Model, reasoning effort, and run params for the local Claude Code.",
+      "backgroundColor": "rgb(255, 255, 255)",
+      "navigationLinkCount": 28,
+      "navigationHrefs": [
+        "/settings/general",
+        "/settings/workspace",
+        "/settings/data-migration",
+        "/settings/appearance",
+        "/settings/usage",
+        "/settings/quick-setup",
+        "/settings/connections",
+        "/settings/llm",
+        "/settings/task-models",
+        "/settings/embedding",
+        "/settings/search",
+        "/settings/voice",
+        "/settings/multimodal",
+        "/settings/starters",
+        "/settings/attachments",
+        "/settings/video-learning",
+        "/settings/progress",
+        "/settings/memory",
+        "/settings/tools",
+        "/settings/capabilities",
+        "/settings/agent-claude-code",
+        "/settings/knowledge",
+        "/settings/network",
+        "/settings/status",
+        "/settings/about",
+        "/settings/archive"
+      ]
+    },
+    {
+      "route": "/learning",
+      "status": 200,
+      "title": "DeepTutor",
+      "url": "http://127.0.0.1:3782/learning?dt_workspace=",
+      "bodyText": "Search Collapse sidebar Home Learning Resources Partners. Shared by every workspace Personalization. Shared by every workspace New conversation Settings General workspace Learning New learning activity All learning Your learning 0 Filter by type All Mastery Path Practice Books Immersive Reading Create a learning activity to begin. New conversation All learning New learning activity Learning Your books, paths, practice and reading, all in one place. All learning Books Mastery Path Practice Immersive Reading Ways to learn Books Generate, browse and study your AI-authored books. Mastery Path Learn through a living mastery map Practice Your question bank, mistakes and daily reviews. Immersive Reading Read your materials with a tutor by your side. Your next learning journey starts here Choose a book, a topic, a collection or a video to begin. ModelGo is ready! Sponsor One API key, every model. Configure in Settings Not now Get ModelGo Key Sort by Search your learning New learning activity",
+      "backgroundColor": "rgb(255, 255, 255)",
+      "navigationLinkCount": 6,
+      "navigationHrefs": [
+        "/learning/new",
+        "/learning",
+        "/chat",
+        "/learning/new?dt_workspace=",
+        "/settings/connections",
+        "https://modelgo.ai/?utm_source=deeptutor&utm_medium=sponsorship&utm_content=app&campaign_id=deeptutor&ad_group_id=app03"
+      ]
+    },
+    {
+      "route": "/knowledge-bases",
+      "status": 200,
+      "title": "DeepTutor",
+      "url": "http://127.0.0.1:3782/knowledge-bases?dt_workspace=",
+      "bodyText": "Search Collapse sidebar Home Learning Resources Partners. Shared by every workspace Personalization. Shared by every workspace New conversation Settings General workspace Resources All resources Conversations & Materials Chat History Favorites Learning journal Question Bank Knowledge Center New conversation Knowledge Center New knowledge base Knowledge Center Manage your knowledge bases and retrieval engines. Knowledge bases 0 Knowledge engines 11 KNOWLEDGE BASES 0 No knowledge bases yet Create one to upload documents and retrieve grounded context in chat. New knowledge base ModelGo is ready! Sponsor One API key, every model. Configure in Settings Not now Get ModelGo Key Chat History Favorites Learning journal Question Bank Knowledge Center",
+      "backgroundColor": "rgb(255, 255, 255)",
+      "navigationLinkCount": 9,
+      "navigationHrefs": [
+        "/space",
+        "/space/chat-history",
+        "/notebooks",
+        "/space/journal",
+        "/space/questions",
+        "/knowledge-bases",
+        "/chat",
+        "/settings/connections",
+        "https://modelgo.ai/?utm_source=deeptutor&utm_medium=sponsorship&utm_content=app&campaign_id=deeptutor&ad_group_id=app03"
+      ]
+    }
+  ],
+  "darkHome": {
+    "backgroundColor": "rgb(26, 25, 24)",
+    "colorScheme": "dark"
+  },
+  "consoleErrors": [],
+  "pageErrors": [],
+  "failedRequests": [
+    {
+      "url": "http://127.0.0.1:3782/api/task-board/events?dt_workspace=",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "url": "http://127.0.0.1:3782/api/calendar/stream?dt_workspace=",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "url": "http://127.0.0.1:3782/api/task-board/events?dt_workspace=",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "url": "http://127.0.0.1:3782/api/calendar/stream?dt_workspace=",
+      "error": "net::ERR_ABORTED"
+    }
+  ],
+  "unexpectedFailedRequests": [],
+  "httpErrors": [],
+  "passed": true
+}

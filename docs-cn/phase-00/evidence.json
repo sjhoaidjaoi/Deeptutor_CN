@@ -1,0 +1,278 @@
+{
+  "phase": "00",
+  "generated_at": "2026-12-06T11:30:35Z",
+  "project_path": "C:\\Users\\wangiii\\Desktop\\DeepTutor-CN",
+  "runtime_home": "C:\\Users\\wangiii\\Desktop\\DeepTutor-CN",
+  "environment": {
+    "os": "Microsoft Windows 11 家庭版 中文版",
+    "os_version": "10.0.26300",
+    "architecture": "64-bit",
+    "cpu": "AMD Ryzen 9 8945HX 16-Core",
+    "memory_gb": 15.3,
+    "gpu": [
+      "NVIDIA GeForce RTX 5070 Laptop GPU",
+      "AMD Radeon 610M"
+    ],
+    "disk_c_free_gb_at_verification": 56.43,
+    "powershell": "7.7.0",
+    "git": "2.56.0.windows.2",
+    "python": "3.14.2",
+    "node_default_preserved": "24.22.2",
+    "node_project": "22.23.5",
+    "npm_project": "10.9.9",
+    "winget": "1.29.380",
+    "wsl": "command_present_not_configured",
+    "docker": "not_installed",
+    "ffmpeg": "not_installed_optional"
+  },
+  "network": [
+    {
+      "url": "https://github.com",
+      "status": 200
+    },
+    {
+      "url": "https://api.github.com/repos/HKUDS/DeepTutor",
+      "status": 200
+    },
+    {
+      "url": "https://pypi.org/simple/",
+      "status": 200
+    },
+    {
+      "url": "https://registry.npmjs.org/",
+      "status": 200
+    },
+    {
+      "url": "https://deeptutor.info/",
+      "status": 200
+    },
+    {
+      "url": "https://nodejs.org/dist/",
+      "status": 200
+    }
+  ],
+  "source": {
+    "repository": "https://github.com/HKUDS/DeepTutor.git",
+    "version": "v1.7.5",
+    "commit": "a3bbcc70b34bd19d603df1c702cc40c5936105a7",
+    "branch": "develop-cn",
+    "release_is_prerelease": false,
+    "release_is_draft": false,
+    "commit_count": 4734,
+    "license": "Apache-2.0",
+    "partial_clone_filter": "blob:none",
+    "upstream_push": false
+  },
+  "installation": {
+    "python_runtime_dependencies": "requirements/full.txt",
+    "python_editable_package": "deeptutor==1.7.5",
+    "python_dev_extras": [
+      "pytest",
+      "pytest-asyncio",
+      "pre-commit",
+      "bandit",
+      "import-linter"
+    ],
+    "python_packages_after_dev": 212,
+    "pip_check": {
+      "exit_code": 0,
+      "output": "No broken requirements found."
+    },
+    "node22_archive_sha256": "4a191082e9706866830379d577d2cc8a50c776fcd9436a8d061b063ed0d9a0e3",
+    "npm_ci": {
+      "exit_code": 0,
+      "added_packages": 993,
+      "command": "npm ci --legacy-peer-deps",
+      "lockfile_modified": false,
+      "blocking_errors": []
+    },
+    "web": {
+      "next": "16.4.5",
+      "react": "19.2.3",
+      "react_dom": "19.2.3",
+      "typescript": "5.9.3",
+      "typecheck_exit_code": 0,
+      "build_exit_code": 0,
+      "launcher_build_exit_code": 0,
+      "static_pages": 46
+    }
+  },
+  "database": {
+    "required_by_current_scope": false,
+    "MYSQL_STATUS": "NOT_APPLICABLE",
+    "mysql_client_detected": "8.0.46",
+    "mysql_service_detected": "MySQL80 Running",
+    "mysql_configured": false,
+    "mysql_database_created": false,
+    "mysql_tables_created": false,
+    "active_storage": [
+      "data/user/chat_history.db",
+      "data/user/.runtime/workspaces.sqlite3",
+      "data/user/settings/*.json",
+      "data/user/settings/*.yaml",
+      "data/user/workspace/",
+      "data/knowledge_bases/ (on demand)"
+    ]
+  },
+  "services": {
+    "launcher_pid": 51540,
+    "launcher_status": "ready",
+    "backend": {
+      "url": "http://127.0.0.1:8001",
+      "port": 8001,
+      "pid_at_evidence_capture": 28636,
+      "process": "python",
+      "health_live": {
+        "status": 200,
+        "body": {
+          "status": "alive"
+        }
+      },
+      "health_ready": {
+        "status": 200,
+        "body": {
+          "status": "ready"
+        }
+      },
+      "openapi": {
+        "status": 200,
+        "bytes": 882646
+      }
+    },
+    "frontend": {
+      "url": "http://localhost:3782",
+      "port": 3782,
+      "pid_at_evidence_capture": 3676,
+      "process": "node",
+      "home_status": 200,
+      "title": "DeepTutor",
+      "proxy_api": {
+        "url": "/api/settings/ui",
+        "status": 200
+      }
+    }
+  },
+  "browser": {
+    "engine": "Playwright",
+    "browser": "Google Chrome 158.0.8127.108",
+    "headless": true,
+    "checked_routes": [
+      "/",
+      "/settings",
+      "/settings#llm",
+      "/learning",
+      "/knowledge-bases"
+    ],
+    "all_routes_http_200": true,
+    "console_errors": 0,
+    "page_errors": 0,
+    "http_errors": 0,
+    "unexpected_failed_requests": 0,
+    "expected_navigation_aborts": 4,
+    "light_background": "rgb(255, 255, 255)",
+    "dark_background": "rgb(26, 25, 24)",
+    "passed": true,
+    "evidence_file": "docs-cn/phase-00/browser-evidence.json"
+  },
+  "tests": [
+    {
+      "name": "canonical HTTP/WebSocket route surface",
+      "command": ".venv\\Scripts\\python.exe -m pytest tests\\api\\test_canonical_route_surface.py::test_only_canonical_transport_and_resource_routes_are_registered -q",
+      "exit_code": 0,
+      "result": "1 passed"
+    },
+    {
+      "name": "SQLite default history path",
+      "command": ".venv\\Scripts\\python.exe -m pytest tests\\services\\session\\test_sqlite_store.py::test_sqlite_store_defaults_to_data_user_chat_history_db -q",
+      "exit_code": 0,
+      "result": "1 passed"
+    },
+    {
+      "name": "full SQLite test file",
+      "result": "NOT_TESTED",
+      "reason": "A cross-process locking case did not return in the restricted Codex execution environment; stopped without a failure conclusion."
+    },
+    {
+      "name": "health endpoint pytest case",
+      "result": "NOT_TESTED",
+      "reason": "The pytest process did not return in this environment; the actual live and ready HTTP endpoints both returned 200."
+    }
+  ],
+  "commands": [
+    {
+      "command": "git ls-remote --tags --heads https://github.com/HKUDS/DeepTutor.git",
+      "exit_code": 0
+    },
+    {
+      "command": "git -c http.version=HTTP/1.1 clone --filter=blob:none --no-checkout --single-branch --branch main --progress https://github.com/HKUDS/DeepTutor.git .",
+      "exit_code": 0
+    },
+    {
+      "command": "git switch -c develop-cn v1.7.5 --progress",
+      "exit_code": 0
+    },
+    {
+      "command": "python -m venv .venv",
+      "exit_code": 0
+    },
+    {
+      "command": ".venv\\Scripts\\python.exe -m pip install -r requirements\\full.txt",
+      "exit_code": 0
+    },
+    {
+      "command": ".venv\\Scripts\\python.exe -m pip install --no-deps -e .",
+      "exit_code": 0
+    },
+    {
+      "command": ".venv\\Scripts\\python.exe scripts\\install_extras.py dev",
+      "exit_code": 0
+    },
+    {
+      "command": "npm ci --legacy-peer-deps",
+      "exit_code": 0,
+      "cwd": "web"
+    },
+    {
+      "command": "npm run typecheck",
+      "exit_code": 0,
+      "cwd": "web",
+      "node": "22.23.5"
+    },
+    {
+      "command": "npm run build",
+      "exit_code": 0,
+      "cwd": "web",
+      "node": "22.23.5"
+    },
+    {
+      "command": ".\\scripts\\phase00\\start.ps1 -Detach",
+      "exit_code": 0
+    },
+    {
+      "command": ".\\scripts\\phase00\\stop.ps1",
+      "exit_code": 0
+    },
+    {
+      "command": "node .\\scripts\\phase00-check.mjs",
+      "exit_code": 0,
+      "cwd": "web",
+      "node": "22.23.5"
+    }
+  ],
+  "known_limitations": [
+    "No model API key was available, so MODEL_STATUS is BLOCKED.",
+    "Advanced Docling, LiteParse, MarkItDown, Manim, LaTeX and FFmpeg dependencies are deferred.",
+    "The upstream doctor commands did not return within a reasonable time under the current restricted execution environment and were stopped.",
+    "The upstream launcher binds both services to 0.0.0.0 by default; access and tests used loopback addresses, and no public tunnel or reverse proxy was configured."
+  ],
+  "statuses": {
+    "ENVIRONMENT_STATUS": "PASS",
+    "SOURCE_BASELINE_STATUS": "PASS",
+    "BACKEND_STATUS": "PASS",
+    "WEB_STATUS": "PASS",
+    "MODEL_STATUS": "BLOCKED",
+    "MYSQL_STATUS": "NOT_APPLICABLE",
+    "GIT_STATUS": "PASS",
+    "ACCEPTANCE_STATUS": "PASS"
+  }
+}
