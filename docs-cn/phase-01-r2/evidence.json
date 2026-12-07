@@ -1,0 +1,98 @@
+{
+  "phase": "01-R2",
+  "recorded_at": "2026-12-07T16:15:00+08:00",
+  "branch": "develop-cn",
+  "baseline_commit": "921d8be2f9984a933c9aeb67b20c0f9d2188c23d",
+  "phase01_commit": "48a8718517638170cfd54a5c685ad0c7c84786c6",
+  "phase01_r1_code_commit": "dff6375f",
+  "phase01_r1_head": "3802776e541962090785a476937c2b765fb505d7",
+  "phase01_r2_code_commit": "d842cd2483a76a14f42a9c84c12f0330bab7e3ad",
+  "pushed": false,
+  "phase02_started": false,
+  "new_real_external_requests": {
+    "llm": 0,
+    "embedding": 0,
+    "external_rerank": 0,
+    "other_paid": 0
+  },
+  "residual_tests": {
+    "requested": 42,
+    "executed": 42,
+    "passed": 42,
+    "failed": 0,
+    "log": "logs/residual-python.log",
+    "result": "residual-test-results.json"
+  },
+  "symlink_tests": {
+    "requested": 15,
+    "executed": 15,
+    "failed_at_fixture_creation": 15,
+    "root_cause": "WinError 1314",
+    "log": "logs/symlink-only/residual-python.log",
+    "result": "symlink-results.json"
+  },
+  "affected_backend_regression": {
+    "passed": 65,
+    "failed": 0,
+    "command_scope": "process tree, renderer cancellation, plugin runtime/recovery, ACP"
+  },
+  "frontend_targeted": {
+    "files_passed": 4,
+    "tests_passed": 10,
+    "failed": 0
+  },
+  "runtime": {
+    "backend_health": 200,
+    "openapi": 200,
+    "openapi_paths": 621,
+    "frontend": 200,
+    "fake_model_requests": 6,
+    "fake_model_rejected_auth": 0,
+    "stop_restart": "PASS",
+    "sqlite_bytes": 241664,
+    "persisted_messages": 2,
+    "result": "final-runtime-report.json"
+  },
+  "ui": {
+    "screenshots": 52,
+    "pages": 13,
+    "viewports": 2,
+    "themes": 2,
+    "http_errors": 0,
+    "console_errors": 0,
+    "page_errors": 0,
+    "request_failures": 0,
+    "horizontal_overflow": 0,
+    "interactions_passed": true,
+    "screenshot_comparisons": 27,
+    "screenshot_comparison_review": 15,
+    "result": "ui-regression.json"
+  },
+  "statistics": {
+    "collected": 15555,
+    "executed_unique": 15554,
+    "passed": 15255,
+    "failed": 57,
+    "node_skipped": 242,
+    "collection_skips": 2,
+    "deselected": 1,
+    "errors": 0,
+    "subtests_passed": 31,
+    "audit": "test-statistics-audit.json"
+  },
+  "status": {
+    "TEST_ENVIRONMENT_STATUS": "BLOCKED",
+    "ZERO_PAID_CALL_STATUS": "PASS",
+    "RESIDUAL_BACKEND_STATUS": "PASS",
+    "SYMLINK_SECURITY_STATUS": "BLOCKED",
+    "PROCESS_CLEANUP_STATUS": "PASS",
+    "SESSION_RECOVERY_STATUS": "PASS",
+    "SQLITE_REGRESSION_STATUS": "PASS",
+    "FRONTEND_REGRESSION_STATUS": "PASS",
+    "FINAL_RUNTIME_STATUS": "PASS",
+    "UI_REGRESSION_STATUS": "PASS",
+    "TEST_STATISTICS_STATUS": "PASS",
+    "GIT_STATUS": "PASS",
+    "PHASE_01_R2_STATUS": "BLOCKED"
+  }
+}

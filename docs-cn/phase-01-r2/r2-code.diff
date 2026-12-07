@@ -1,0 +1,2833 @@
+diff --git a/deeptutor/agents/math_animator/renderer.py b/deeptutor/agents/math_animator/renderer.py
+index 6e53dd3a..e9165476 100644
+--- a/deeptutor/agents/math_animator/renderer.py
++++ b/deeptutor/agents/math_animator/renderer.py
+@@ -174,6 +174,9 @@ class ManimRenderService:
+             stderr=subprocess.PIPE,
+             start_new_session=os.name != "nt",
+         )
++        from deeptutor.runtime.process import bind_process_tree
++
++        bind_process_tree(process)
+ 
+         _SENTINEL = None
+         queue: asyncio.Queue[tuple[str, str] | None] = asyncio.Queue()
+@@ -213,6 +216,9 @@ class ManimRenderService:
+             await asyncio.to_thread(kill_process_tree, process.pid)
+             await asyncio.to_thread(process.wait)
+             raise
++        from deeptutor.runtime.process import release_process_tree
++
++        release_process_tree(process.pid)
+         await self._emit_progress(f"Manim process finished with exit code {return_code}.", raw=True)
+         if return_code != 0:
+             detail = trim_error_message(
+diff --git a/deeptutor/modules/lifecycle.py b/deeptutor/modules/lifecycle.py
+index 260a567d..8ed6223d 100644
+--- a/deeptutor/modules/lifecycle.py
++++ b/deeptutor/modules/lifecycle.py
+@@ -268,6 +268,9 @@ def _pip(argv: list[str]) -> str:
+             text=True,
+             start_new_session=os.name != "nt",
+         )
++        from deeptutor.runtime.process import bind_process_tree
++
++        bind_process_tree(process)
+         try:
+             stdout, stderr = process.communicate(timeout=900)
+         except BaseException:
+@@ -276,6 +279,10 @@ def _pip(argv: list[str]) -> str:
+             kill_process_tree(process.pid)
+             process.communicate()
+             raise
++        else:
++            from deeptutor.runtime.process import release_process_tree
++
++            release_process_tree(process.pid)
+     except OSError as exc:
+         raise ModuleLifecycleError(str(exc)) from exc
+     if process.returncode:
+diff --git a/deeptutor/plugins/runtime.py b/deeptutor/plugins/runtime.py
+index 9f25c777..d42d15b6 100644
+--- a/deeptutor/plugins/runtime.py
++++ b/deeptutor/plugins/runtime.py
+@@ -145,6 +145,9 @@ class _WorkerClient:
+             start_new_session=os.name != "nt",
+             limit=1024 * 1024,
+         )
++        from deeptutor.runtime.process import bind_process_tree
++
++        bind_process_tree(process)
+         stderr = bytearray()
+ 
+         async def drain_errors():
+@@ -748,6 +751,9 @@ def _run_worker(argv, *, input, env, cwd):
+         cwd=cwd,
+         start_new_session=os.name != "nt",
+     )
++    from deeptutor.runtime.process import bind_process_tree
++
++    bind_process_tree(process)
+     buffers = {"stdout": bytearray(), "stderr": bytearray()}
+     overflow = threading.Event()
+ 
+@@ -805,6 +811,9 @@ def _run_worker(argv, *, input, env, cwd):
+             stop()
+     if overflow.is_set() or any(thread.is_alive() for thread in threads):
+         raise PluginRuntimeError("Plugin worker exceeded its output/process budget.")
++    from deeptutor.runtime.process import release_process_tree
++
++    release_process_tree(process.pid)
+     return SimpleNamespace(
+         returncode=process.returncode,
+         stdout=buffers["stdout"].decode("utf-8", "replace"),
+diff --git a/deeptutor/runtime/process.py b/deeptutor/runtime/process.py
+index 58de390a..f265bd83 100644
+--- a/deeptutor/runtime/process.py
++++ b/deeptutor/runtime/process.py
+@@ -10,6 +10,143 @@ import time
+ from typing import Literal
+ 
+ 
++_WINDOWS_JOBS: dict[int, int] = {}
++
++
++def bind_process_tree(process: object) -> bool:
++    """Bind a just-started Windows process to an owned kill-on-close Job.
++
++    A PID-only snapshot cannot identify grandchildren after Windows reparents
++    them on parent exit. The Job retains that ownership in the kernel. Callers
++    should invoke this immediately after ``Popen`` returns and before waiting.
++    """
++    if sys.platform != "win32":
++        return False
++    pid = getattr(process, "pid", None)
++    if type(pid) is not int or pid <= 0:
++        return False
++    existing = _WINDOWS_JOBS.pop(pid, None)
++    if existing:
++        _close_windows_handle(existing)
++    try:
++        import ctypes
++        from ctypes import wintypes
++
++        win_dll = getattr(ctypes, "WinDLL", None)
++        if win_dll is None:
++            return False
++        kernel32 = win_dll("kernel32", use_last_error=True)
++        kernel32.CreateJobObjectW.argtypes = (ctypes.c_void_p, wintypes.LPCWSTR)
++        kernel32.CreateJobObjectW.restype = ctypes.c_void_p
++        kernel32.SetInformationJobObject.argtypes = (
++            ctypes.c_void_p,
++            ctypes.c_int,
++            ctypes.c_void_p,
++            wintypes.DWORD,
++        )
++        kernel32.SetInformationJobObject.restype = wintypes.BOOL
++        kernel32.OpenProcess.argtypes = (
++            wintypes.DWORD,
++            wintypes.BOOL,
++            wintypes.DWORD,
++        )
++        kernel32.OpenProcess.restype = ctypes.c_void_p
++        kernel32.AssignProcessToJobObject.argtypes = (ctypes.c_void_p, ctypes.c_void_p)
++        kernel32.AssignProcessToJobObject.restype = wintypes.BOOL
++        kernel32.CloseHandle.argtypes = (ctypes.c_void_p,)
++        kernel32.CloseHandle.restype = wintypes.BOOL
++
++        class IoCounters(ctypes.Structure):
++            _fields_ = [
++                ("ReadOperationCount", ctypes.c_ulonglong),
++                ("WriteOperationCount", ctypes.c_ulonglong),
++                ("OtherOperationCount", ctypes.c_ulonglong),
++                ("ReadTransferCount", ctypes.c_ulonglong),
++                ("WriteTransferCount", ctypes.c_ulonglong),
++                ("OtherTransferCount", ctypes.c_ulonglong),
++            ]
++
++        class BasicLimitInformation(ctypes.Structure):
++            _fields_ = [
++                ("PerProcessUserTimeLimit", ctypes.c_longlong),
++                ("PerJobUserTimeLimit", ctypes.c_longlong),
++                ("LimitFlags", wintypes.DWORD),
++                ("MinimumWorkingSetSize", ctypes.c_size_t),
++                ("MaximumWorkingSetSize", ctypes.c_size_t),
++                ("ActiveProcessLimit", wintypes.DWORD),
++                ("Affinity", ctypes.c_size_t),
++                ("PriorityClass", wintypes.DWORD),
++                ("SchedulingClass", wintypes.DWORD),
++            ]
++
++        class ExtendedLimitInformation(ctypes.Structure):
++            _fields_ = [
++                ("BasicLimitInformation", BasicLimitInformation),
++                ("IoInfo", IoCounters),
++                ("ProcessMemoryLimit", ctypes.c_size_t),
++                ("JobMemoryLimit", ctypes.c_size_t),
++                ("PeakProcessMemoryUsed", ctypes.c_size_t),
++                ("PeakJobMemoryUsed", ctypes.c_size_t),
++            ]
++
++        job = kernel32.CreateJobObjectW(None, None)
++        if not job:
++            return False
++        try:
++            limits = ExtendedLimitInformation()
++            limits.BasicLimitInformation.LimitFlags = 0x00002000  # KILL_ON_JOB_CLOSE
++            if not kernel32.SetInformationJobObject(
++                job, 9, ctypes.byref(limits), ctypes.sizeof(limits)
++            ):
++                return False
++            process_set_quota = 0x0100
++            process_terminate = 0x0001
++            process_handle = kernel32.OpenProcess(
++                process_set_quota | process_terminate, False, pid
++            )
++            if not process_handle:
++                return False
++            try:
++                if not kernel32.AssignProcessToJobObject(job, process_handle):
++                    return False
++            finally:
++                kernel32.CloseHandle(process_handle)
++            _WINDOWS_JOBS[pid] = int(job)
++            return True
++        finally:
++            if pid not in _WINDOWS_JOBS:
++                kernel32.CloseHandle(job)
++    except (AttributeError, ImportError, OSError, ValueError):
++        return False
++
++
++def _close_windows_handle(handle: int) -> None:
++    try:
++        import ctypes
++        from ctypes import wintypes
++
++        win_dll = getattr(ctypes, "WinDLL", None)
++        if win_dll is None:
++            return
++        kernel32 = win_dll("kernel32", use_last_error=True)
++        kernel32.CloseHandle.argtypes = (ctypes.c_void_p,)
++        kernel32.CloseHandle.restype = wintypes.BOOL
++        kernel32.CloseHandle(handle)
++    except (AttributeError, ImportError, OSError):
++        return
++
++
++def release_process_tree(pid: int) -> None:
++    """Release a completed process's Job handle without touching live processes."""
++    if sys.platform != "win32" or type(pid) is not int:
++        return
++    job = _WINDOWS_JOBS.get(pid)
++    if not job or _windows_probe_liveness(pid) != "dead":
++        return
++    _WINDOWS_JOBS.pop(pid, None)
++    _close_windows_handle(job)
++
++
+ def kill_process_tree(pid: int) -> None:
+     """Kill an owned child (started in a new POSIX session) and its helpers.
+ 
+@@ -31,29 +168,195 @@ def kill_process_tree(pid: int) -> None:
+                     raise
+                 time.sleep(0.01)
+         return
++    if type(pid) is not int or pid <= 0 or pid > 0xFFFFFFFF:
++        return
++    descendants = _windows_tree_depths(pid)
++    job = _WINDOWS_JOBS.pop(pid, None)
++    if job:
++        try:
++            import ctypes
++            from ctypes import wintypes
++
++            win_dll = getattr(ctypes, "WinDLL", None)
++            if win_dll is not None:
++                kernel32 = win_dll("kernel32", use_last_error=True)
++                kernel32.TerminateJobObject.argtypes = (ctypes.c_void_p, wintypes.UINT)
++                kernel32.TerminateJobObject.restype = wintypes.BOOL
++                kernel32.TerminateJobObject(job, 1)
++        finally:
++            # KILL_ON_JOB_CLOSE also covers a failed terminate call.
++            _close_windows_handle(job)
+     # Fixed Windows utility and argument list; no shell or caller-supplied executable.
+-    result = subprocess.run(  # nosec B607
+-        ["taskkill", "/PID", str(pid), "/T", "/F"],
+-        stdout=subprocess.DEVNULL,
+-        stderr=subprocess.DEVNULL,
+-        timeout=10,
+-        check=False,
+-        creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
++    taskkill_result: int | str
++    try:
++        result = subprocess.run(  # nosec B607
++            ["taskkill", "/PID", str(pid), "/T", "/F"],
++            stdout=subprocess.DEVNULL,
++            stderr=subprocess.DEVNULL,
++            timeout=10,
++            check=False,
++            creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
++        )
++        taskkill_result = result.returncode
++    except (OSError, subprocess.TimeoutExpired) as exc:
++        taskkill_result = type(exc).__name__
++
++    # taskkill can return success without terminating every descendant when the
++    # caller runs under a restricted token. It also reports "not found" when the
++    # direct parent has exited while its children still hold inherited handles.
++    # Keep the pre-kill tree, take one post-kill snapshot, and verify every PID.
++    for target, depth in _windows_tree_depths(pid).items():
++        descendants[target] = max(depth, descendants.get(target, depth))
++    targets = set(descendants)
++    survivors = [
++        target
++        for target in targets
++        if _windows_probe_liveness(target) == "alive"
++    ]
++    if _windows_probe_liveness(pid) == "alive":
++        survivors.append(pid)
++    if not survivors:
++        return
++
++    # Terminate leaves first so they cannot create replacements while their
++    # parents are still running. The root is always last.
++    for target in sorted(survivors, key=lambda item: descendants.get(item, 0), reverse=True):
++        _terminate_windows_pid(target)
++    deadline = time.monotonic() + 3
++    while time.monotonic() < deadline:
++        remaining = [
++            target
++            for target in set(survivors) | {pid}
++            if _windows_probe_liveness(target) != "dead"
++        ]
++        if not remaining:
++            return
++        time.sleep(0.02)
++    raise RuntimeError(
++        f"Could not terminate process tree {pid}: taskkill={taskkill_result}, "
++        f"remaining={remaining}"
+     )
+-    if result.returncode not in (0, 128):
+-        # A restricted token can be allowed to terminate its direct child but
+-        # not enumerate the whole tree through taskkill. Fall back to the
+-        # owned process itself, then verify that it is actually gone. Never
+-        # report cleanup success based only on a failed utility's exit code.
++
++
++def _windows_process_table() -> dict[int, int]:
++    """Return ``pid -> parent pid`` without requiring psutil."""
++    try:
++        import ctypes
++        from ctypes import wintypes
++
++        win_dll = getattr(ctypes, "WinDLL", None)
++        if win_dll is None:
++            return {}
++        kernel32 = win_dll("kernel32", use_last_error=True)
++        kernel32.CreateToolhelp32Snapshot.argtypes = (wintypes.DWORD, wintypes.DWORD)
++        kernel32.CreateToolhelp32Snapshot.restype = ctypes.c_void_p
++        kernel32.Process32FirstW.argtypes = (
++            ctypes.c_void_p,
++            ctypes.c_void_p,
++        )
++        kernel32.Process32FirstW.restype = wintypes.BOOL
++        kernel32.Process32NextW.argtypes = (
++            ctypes.c_void_p,
++            ctypes.c_void_p,
++        )
++        kernel32.Process32NextW.restype = wintypes.BOOL
++        kernel32.CloseHandle.argtypes = (ctypes.c_void_p,)
++        kernel32.CloseHandle.restype = wintypes.BOOL
++
++        class ProcessEntry32W(ctypes.Structure):
++            _fields_ = [
++                ("dwSize", wintypes.DWORD),
++                ("cntUsage", wintypes.DWORD),
++                ("th32ProcessID", wintypes.DWORD),
++                ("th32DefaultHeapID", ctypes.c_size_t),
++                ("th32ModuleID", wintypes.DWORD),
++                ("cntThreads", wintypes.DWORD),
++                ("th32ParentProcessID", wintypes.DWORD),
++                ("pcPriClassBase", wintypes.LONG),
++                ("dwFlags", wintypes.DWORD),
++                ("szExeFile", wintypes.WCHAR * 260),
++            ]
++
++        snapshot = kernel32.CreateToolhelp32Snapshot(0x00000002, 0)
++        invalid_handle = ctypes.c_void_p(-1).value
++        if not snapshot or snapshot == invalid_handle:
++            return {}
++        table: dict[int, int] = {}
+         try:
+-            os.kill(pid, signal.SIGTERM)
+-        except OSError:
+-            pass
+-        for _ in range(40):
+-            if not _is_windows_process_alive(pid):
++            entry = ProcessEntry32W()
++            entry.dwSize = ctypes.sizeof(entry)
++            found = kernel32.Process32FirstW(snapshot, ctypes.byref(entry))
++            while found:
++                table[int(entry.th32ProcessID)] = int(entry.th32ParentProcessID)
++                found = kernel32.Process32NextW(snapshot, ctypes.byref(entry))
++        finally:
++            kernel32.CloseHandle(snapshot)
++        return table
++    except (AttributeError, ImportError, OSError):
++        return {}
++
++
++def _windows_descendant_pids(pid: int) -> set[int]:
++    """Find descendants even after their direct parent has exited."""
++    return set(_windows_tree_depths(pid))
++
++
++def _windows_tree_depths(pid: int) -> dict[int, int]:
++    """Map descendants to their depth below ``pid`` using a process snapshot."""
++    table = _windows_process_table()
++    if not table:
++        return {}
++    children: dict[int, list[int]] = {}
++    for child, parent in table.items():
++        children.setdefault(parent, []).append(child)
++    descendants: dict[int, int] = {}
++    pending = [(child, 1) for child in children.get(pid, ())]
++    while pending:
++        child, depth = pending.pop()
++        if child in descendants or child == pid:
++            continue
++        descendants[child] = depth
++        pending.extend((grandchild, depth + 1) for grandchild in children.get(child, ()))
++    return descendants
++
++
++def _terminate_windows_pid(pid: int) -> None:
++    try:
++        import ctypes
++        from ctypes import wintypes
++
++        win_dll = getattr(ctypes, "WinDLL", None)
++        if win_dll is None:
++            return
++        kernel32 = win_dll("kernel32", use_last_error=True)
++        kernel32.OpenProcess.argtypes = (
++            wintypes.DWORD,
++            wintypes.BOOL,
++            wintypes.DWORD,
++        )
++        kernel32.OpenProcess.restype = ctypes.c_void_p
++        kernel32.TerminateProcess.argtypes = (ctypes.c_void_p, wintypes.UINT)
++        kernel32.TerminateProcess.restype = wintypes.BOOL
++        kernel32.CloseHandle.argtypes = (ctypes.c_void_p,)
++        kernel32.CloseHandle.restype = wintypes.BOOL
++
++        process_terminate = 0x0001
++        handle = kernel32.OpenProcess(process_terminate, False, pid)
++        if not handle:
++            error = ctypes.get_last_error()
++            if _windows_probe_liveness(pid) == "dead":
+                 return
+-            time.sleep(0.05)
+-        raise RuntimeError(f"Could not terminate process tree {pid}: {result.returncode}")
++            raise RuntimeError(f"Could not open process tree member {pid}: {error}")
++        try:
++            if not kernel32.TerminateProcess(handle, 1):
++                error = ctypes.get_last_error()
++                if _windows_probe_liveness(pid) == "dead":
++                    return
++                raise RuntimeError(f"Could not terminate process tree member {pid}: {error}")
++        finally:
++            kernel32.CloseHandle(handle)
++    except (AttributeError, ImportError, OSError) as exc:
++        raise RuntimeError(f"Windows process termination failed for {pid}") from exc
+ 
+ 
+ def _is_windows_process_alive(pid: int) -> bool:
+@@ -168,4 +471,10 @@ def probe_process_liveness(pid: int) -> Literal["alive", "dead", "unknown"]:
+     return "alive"
+ 
+ 
+-__all__ = ["is_process_alive", "kill_process_tree", "probe_process_liveness"]
++__all__ = [
++    "bind_process_tree",
++    "is_process_alive",
++    "kill_process_tree",
++    "probe_process_liveness",
++    "release_process_tree",
++]
+diff --git a/scripts/cn-regression/compare_r2_screenshots.py b/scripts/cn-regression/compare_r2_screenshots.py
+new file mode 100644
+index 00000000..db516353
+--- /dev/null
++++ b/scripts/cn-regression/compare_r2_screenshots.py
+@@ -0,0 +1,78 @@
++"""Compare Phase 01-R2 screenshots with the preserved Phase 01 baseline."""
++
++from __future__ import annotations
++
++import json
++from pathlib import Path
++
++from PIL import Image, ImageChops, ImageEnhance, ImageStat
++
++
++REPO = Path(__file__).resolve().parents[2]
++BASELINE = REPO / "docs-cn" / "phase-01" / "screenshots"
++CURRENT = REPO / "docs-cn" / "phase-01-r2" / "screenshots"
++DIFF = CURRENT / "diff"
++OUTPUT = REPO / "docs-cn" / "phase-01-r2" / "screenshot-comparison.json"
++
++
++def main() -> int:
++    DIFF.mkdir(parents=True, exist_ok=True)
++    aliases = {
++        "desktop-home-dark.png": "desktop-home-dark-theme.png",
++    }
++    rows = []
++    for current in sorted(CURRENT.glob("*.png")):
++        baseline_name = aliases.get(current.name, current.name)
++        baseline = BASELINE / baseline_name
++        if not baseline.is_file():
++            continue
++        with Image.open(baseline) as before_image, Image.open(current) as after_image:
++            before = before_image.convert("RGB")
++            after = after_image.convert("RGB")
++            if before.size != after.size:
++                rows.append({
++                    "baseline": str(baseline.relative_to(REPO)),
++                    "current": str(current.relative_to(REPO)),
++                    "baseline_size": before.size,
++                    "current_size": after.size,
++                    "status": "SIZE_MISMATCH",
++                })
++                continue
++            difference = ImageChops.difference(before, after)
++            stat = ImageStat.Stat(difference)
++            rms = (sum(value * value for value in stat.rms) / len(stat.rms)) ** 0.5
++            changed = sum(difference.convert("L").histogram()[9:])
++            pixels = before.width * before.height
++            amplified = ImageEnhance.Contrast(difference).enhance(3)
++            diff_name = f"{current.stem}.diff.png"
++            amplified.save(DIFF / diff_name)
++            rows.append({
++                "baseline": str(baseline.relative_to(REPO)),
++                "current": str(current.relative_to(REPO)),
++                "diff": str((DIFF / diff_name).relative_to(REPO)),
++                "rms": round(rms, 4),
++                "changed_pixel_ratio": round(changed / pixels, 6),
++                "status": "PASS" if rms < 8 else "REVIEW",
++            })
++    result = {
++        "baseline_directory": str(BASELINE.relative_to(REPO)),
++        "current_directory": str(CURRENT.relative_to(REPO)),
++        "compared": len(rows),
++        "status_counts": {
++            status: sum(1 for row in rows if row["status"] == status)
++            for status in sorted({row["status"] for row in rows})
++        },
++        "rows": rows,
++        "note": (
++            "RMS is a diagnostic, not a pass/fail threshold for dynamic data such "
++            "as session titles and generated answers. Layout overflow and runtime "
++            "errors are evaluated separately in ui-regression.json."
++        ),
++    }
++    OUTPUT.write_text(json.dumps(result, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
++    print(json.dumps(result["status_counts"], ensure_ascii=False))
++    return 0
++
++
++if __name__ == "__main__":
++    raise SystemExit(main())
+diff --git a/scripts/cn-regression/pytest_phase01_r1.py b/scripts/cn-regression/pytest_phase01_r1.py
+index 90a9221f..49042593 100644
+--- a/scripts/cn-regression/pytest_phase01_r1.py
++++ b/scripts/cn-regression/pytest_phase01_r1.py
+@@ -15,6 +15,7 @@ class Evidence:
+         self.collected = []
+         self.results = {}
+         self.collection_errors = []
++        self.collection_skips = []
+         self.subtests = Counter()
+ 
+     def pytest_sessionstart(self, session):
+@@ -31,6 +32,15 @@ class Evidence:
+     def pytest_collectreport(self, report):
+         if report.failed:
+             self.collection_errors.append(report.nodeid)
++        elif report.skipped:
++            reason = report.longrepr
++            if isinstance(reason, tuple) and len(reason) == 3:
++                source, line, text = reason
++                reason = f"{Path(source).name}:{line}: {text}"
++            self.collection_skips.append({
++                "nodeid": report.nodeid,
++                "reason": str(reason),
++            })
+ 
+     def pytest_runtest_logreport(self, report):
+         if getattr(report, "context", None) is not None:
+@@ -49,6 +59,7 @@ class Evidence:
+         self.output.write_text(json.dumps({
+             "exit_code": int(exitstatus), "module_path": str(self.import_path),
+             "collection_errors": self.collection_errors,
++            "collection_skips": self.collection_skips,
+             "collected": self.collected, "cases": self.results, "subtests": self.subtests,
+         }, ensure_ascii=False), encoding="utf-8")
+ 
+diff --git a/scripts/cn-regression/r2_loopback/node_guard.cjs b/scripts/cn-regression/r2_loopback/node_guard.cjs
+new file mode 100644
+index 00000000..8f60f770
+--- /dev/null
++++ b/scripts/cn-regression/r2_loopback/node_guard.cjs
+@@ -0,0 +1,53 @@
++"use strict";
++
++const dns = require("node:dns");
++const net = require("node:net");
++
++function isLoopback(host) {
++  if (host === undefined || host === null || host === "") return true;
++  const text = String(host).trim().toLowerCase().replace(/^\[|\]$/g, "").split("%")[0];
++  if (text === "localhost" || text === "localhost.localdomain") return true;
++  if (text.startsWith("127.")) return true;
++  return text === "::1" || text === "0:0:0:0:0:0:0:1";
++}
++
++function connectHost(args) {
++  const first = args[0];
++  if (typeof first === "string" && !/^\d+$/.test(first)) return first;
++  if (first && typeof first === "object") return first.host ?? first.path;
++  return args[1];
++}
++
++const originalConnect = net.Socket.prototype.connect;
++net.Socket.prototype.connect = function connect(...args) {
++  const host = connectHost(args);
++  if (String(host).startsWith("\\\\.\\pipe\\") || isLoopback(host)) {
++    return originalConnect.apply(this, args);
++  }
++  const error = new Error(`Phase 01-R2 denied external Node target: ${host}`);
++  error.code = "EACCES";
++  process.nextTick(() => this.destroy(error));
++  return this;
++};
++
++const originalLookup = dns.lookup;
++dns.lookup = function lookup(host, ...args) {
++  if (!isLoopback(host)) {
++    const callback = args.at(-1);
++    const error = new Error(`Phase 01-R2 denied external DNS lookup: ${host}`);
++    error.code = "EAI_NONAME";
++    process.nextTick(() => callback(error));
++    return {};
++  }
++  return originalLookup.call(this, host, ...args);
++};
++
++const originalGetaddrinfo = dns.promises.lookup;
++dns.promises.lookup = async function lookup(host, options) {
++  if (!isLoopback(host)) {
++    const error = new Error(`Phase 01-R2 denied external DNS lookup: ${host}`);
++    error.code = "EAI_NONAME";
++    throw error;
++  }
++  return originalGetaddrinfo.call(this, host, options);
++};
+diff --git a/scripts/cn-regression/r2_loopback/sitecustomize.py b/scripts/cn-regression/r2_loopback/sitecustomize.py
+new file mode 100644
+index 00000000..3e0df4a1
+--- /dev/null
++++ b/scripts/cn-regression/r2_loopback/sitecustomize.py
+@@ -0,0 +1,82 @@
++"""Allow local test fixtures while denying external IP connections.
++
++This is a second boundary for Phase 01-R2 tests that need loopback but cannot
++run in the network-disabled AppContainer. It is deliberately limited to Python
++and inherited Python children; callers must also review native subprocesses and
++browser routing.
++"""
++
++from __future__ import annotations
++
++import ipaddress
++import os
++from pathlib import Path
++import socket
++import sys
++
++
++_LOOPBACK_NAMES = {"", "localhost", "localhost.localdomain"}
++
++
++def _is_loopback_host(host: object) -> bool:
++    if host is None:
++        return True
++    if isinstance(host, bytes):
++        host = host.decode("ascii", "replace")
++    text = str(host).strip("[]").split("%", 1)[0].lower()
++    if text in _LOOPBACK_NAMES:
++        return True
++    try:
++        return ipaddress.ip_address(text).is_loopback
++    except ValueError:
++        return False
++
++
++def _install() -> None:
++    source = Path(os.environ["DEEPTUTOR_OFFLINE_SOURCE"]).resolve(strict=True)
++    sys.path.insert(0, str(source))
++    original_connect = socket.socket.connect
++    original_connect_ex = socket.socket.connect_ex
++    original_sendto = socket.socket.sendto
++    original_getaddrinfo = socket.getaddrinfo
++
++    def guard(address: object) -> None:
++        if isinstance(address, tuple) and address:
++            if not _is_loopback_host(address[0]):
++                raise PermissionError(
++                    f"Phase 01-R2 denied external network target: {address[0]}"
++                )
++        elif isinstance(address, (str, bytes)) and os.name == "nt":
++            raise PermissionError("Phase 01-R2 denied a non-loopback socket target")
++
++    def connect(current, *args, **kwargs):
++        guard(args[-1] if args else kwargs.get("address"))
++        return current(*args, **kwargs)
++
++    def sendto(current, *args, **kwargs):
++        address = args[-1] if args else kwargs.get("address")
++        guard(address)
++        return current(*args, **kwargs)
++
++    def getaddrinfo(host, *args, **kwargs):
++        if not _is_loopback_host(host):
++            raise socket.gaierror(
++                socket.EAI_NONAME,
++                f"Phase 01-R2 denied external name resolution: {host}",
++            )
++        return original_getaddrinfo(host, *args, **kwargs)
++
++    socket.socket.connect = lambda self, *args, **kwargs: connect(
++        original_connect, self, *args, **kwargs
++    )
++    socket.socket.connect_ex = lambda self, *args, **kwargs: connect(
++        original_connect_ex, self, *args, **kwargs
++    )
++    socket.socket.sendto = lambda self, *args, **kwargs: sendto(
++        original_sendto, self, *args, **kwargs
++    )
++    socket.getaddrinfo = getaddrinfo
++
++
++if os.getenv("DEEPTUTOR_R2_NETWORK_MODE") == "LOOPBACK_ONLY":
++    _install()
+diff --git a/scripts/cn-regression/r2_preflight.py b/scripts/cn-regression/r2_preflight.py
+new file mode 100644
+index 00000000..d95a70a6
+--- /dev/null
++++ b/scripts/cn-regression/r2_preflight.py
+@@ -0,0 +1,521 @@
++"""Probe the Phase 01-R2 test environment without touching project data.
++
++The probe creates only disposable files beneath ``.pytest_tmp``. It checks
++capabilities that were absent in the Phase 01-R1 AppContainer and performs a
++harmless external-route probe to TEST-NET-1, never a model provider.
++"""
++
++from __future__ import annotations
++
++import argparse
++import ctypes
++from ctypes import wintypes
++import json
++import os
++from pathlib import Path
++import platform
++import shutil
++import socket
++import subprocess
++import sys
++import tempfile
++import threading
++import time
++from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
++
++
++REPO = Path(__file__).resolve().parents[2]
++PROJECT_NODE = (
++    Path.home() / "AppData/Local/DeepTutor/tools/node-v22.23.5-win-x64/node.exe"
++)
++PASSTHROUGH = {
++    "COMSPEC",
++    "NUMBER_OF_PROCESSORS",
++    "OS",
++    "PATH",
++    "PATHEXT",
++    "PROCESSOR_ARCHITECTURE",
++    "PROCESSOR_IDENTIFIER",
++    "SYSTEMDRIVE",
++    "SYSTEMROOT",
++    "WINDIR",
++}
++
++
++class FixtureHandler(BaseHTTPRequestHandler):
++    def do_GET(self) -> None:  # noqa: N802 - BaseHTTPRequestHandler API
++        body = b"phase01-r2-loopback-fixture"
++        self.send_response(200)
++        self.send_header("Content-Type", "text/plain")
++        self.send_header("Content-Length", str(len(body)))
++        self.end_headers()
++        self.wfile.write(body)
++
++    def log_message(self, format: str, *args: object) -> None:
++        return
++
++
++def isolated_env(root: Path) -> dict[str, str]:
++    env = {key: value for key, value in os.environ.items() if key.upper() in PASSTHROUGH}
++    home = root / "home"
++    temp = root / "tmp"
++    runtime = root / "runtime"
++    local = root / "local"
++    roaming = root / "roaming"
++    for directory in (home, temp, runtime, local, roaming):
++        directory.mkdir(parents=True, exist_ok=True)
++    drive, home_path = os.path.splitdrive(home)
++    node_dir = str(PROJECT_NODE.parent)
++    env.update(
++        HOME=str(home),
++        USERPROFILE=str(home),
++        HOMEDRIVE=drive,
++        HOMEPATH=home_path,
++        TEMP=str(temp),
++        TMP=str(temp),
++        TMPDIR=str(temp),
++        LOCALAPPDATA=str(local),
++        APPDATA=str(roaming),
++        DEEPTUTOR_HOME=str(runtime),
++        PYTHONNOUSERSITE="1",
++        PYTHONUTF8="1",
++        NEXT_TELEMETRY_DISABLED="1",
++        NPM_CONFIG_OFFLINE="true",
++        PIP_NO_INDEX="1",
++        PIP_CONFIG_FILE=os.devnull,
++        GIT_CONFIG_NOSYSTEM="1",
++        GIT_CONFIG_GLOBAL=os.devnull,
++        NO_PROXY="*",
++        PATH=os.pathsep.join(
++            (node_dir, str(Path(sys.executable).parent), env.get("PATH", ""))
++        ),
++    )
++    return env
++
++
++def token_identity() -> dict[str, object]:
++    if os.name != "nt":
++        return {"platform": os.name}
++    kernel = ctypes.WinDLL("kernel32", use_last_error=True)
++    security = ctypes.WinDLL("advapi32", use_last_error=True)
++    kernel.GetCurrentProcess.restype = wintypes.HANDLE
++    kernel.CloseHandle.argtypes = [wintypes.HANDLE]
++    kernel.LocalFree.argtypes = [wintypes.HLOCAL]
++    security.OpenProcessToken.argtypes = [
++        wintypes.HANDLE,
++        wintypes.DWORD,
++        ctypes.POINTER(wintypes.HANDLE),
++    ]
++    security.GetTokenInformation.argtypes = [
++        wintypes.HANDLE,
++        ctypes.c_int,
++        ctypes.c_void_p,
++        wintypes.DWORD,
++        ctypes.POINTER(wintypes.DWORD),
++    ]
++    security.ConvertSidToStringSidW.argtypes = [
++        ctypes.c_void_p,
++        ctypes.POINTER(wintypes.LPWSTR),
++    ]
++    token = wintypes.HANDLE()
++    if not security.OpenProcessToken(
++        kernel.GetCurrentProcess(), 0x0008, ctypes.byref(token)
++    ):
++        raise ctypes.WinError(ctypes.get_last_error())
++
++    class TokenMandatoryLabel(ctypes.Structure):
++        _fields_ = [("Label", ctypes.c_void_p)]
++
++    try:
++        appcontainer = wintypes.DWORD()
++        size = wintypes.DWORD()
++        appcontainer_value: bool | str
++        if security.GetTokenInformation(
++            token,
++            29,
++            ctypes.byref(appcontainer),
++            ctypes.sizeof(appcontainer),
++            ctypes.byref(size),
++        ):
++            appcontainer_value = bool(appcontainer.value)
++        else:
++            appcontainer_value = "unavailable"
++
++        security.GetTokenInformation(token, 25, None, 0, ctypes.byref(size))
++        label_buffer = ctypes.create_string_buffer(size.value)
++        if security.GetTokenInformation(
++            token, 25, label_buffer, size, ctypes.byref(size)
++        ):
++            label = TokenMandatoryLabel.from_buffer(label_buffer)
++            sid_ptr = wintypes.LPWSTR()
++            if security.ConvertSidToStringSidW(
++                ctypes.c_void_p(label.Label), ctypes.byref(sid_ptr)
++            ):
++                try:
++                    integrity = sid_ptr.value
++                finally:
++                    kernel.LocalFree(ctypes.cast(sid_ptr, wintypes.HLOCAL))
++            else:
++                integrity = "unavailable"
++        else:
++            integrity = "unavailable"
++        return {
++            "platform": "windows",
++            "appcontainer": appcontainer_value,
++            "integrity_sid": integrity,
++        }
++    finally:
++        kernel.CloseHandle(token)
++
++
++def symlink_probe(root: Path) -> dict[str, object]:
++    base = root / "symlink"
++    base.mkdir()
++    target = base / "target.txt"
++    target.write_text("unchanged", encoding="utf-8")
++    file_link = base / "file-link.txt"
++    directory_target = base / "directory-target"
++    directory_target.mkdir()
++    directory_marker = directory_target / "marker.txt"
++    directory_marker.write_text("preserved", encoding="utf-8")
++    directory_link = base / "directory-link"
++    try:
++        os.symlink(target, file_link)
++        file_text = file_link.read_text(encoding="utf-8")
++        file_link.unlink()
++        file_safe = target.read_text(encoding="utf-8") == "unchanged"
++        os.symlink(directory_target, directory_link, target_is_directory=True)
++        directory_text = (directory_link / "marker.txt").read_text(encoding="utf-8")
++        directory_link.rmdir()
++        directory_safe = directory_marker.read_text(encoding="utf-8") == "preserved"
++        return {
++            "status": "PASS",
++            "file_link_read": file_text == "unchanged",
++            "file_target_preserved_after_link_removal": file_safe,
++            "directory_link_read": directory_text == "preserved",
++            "directory_target_preserved_after_link_removal": directory_safe,
++        }
++    except OSError as exc:
++        return {
++            "status": "BLOCKED",
++            "error": f"{type(exc).__name__}: {exc}",
++        }
++
++
++def python_loopback_probe() -> dict[str, object]:
++    results: dict[str, object] = {}
++    for host, family in (("127.0.0.1", socket.AF_INET), ("::1", socket.AF_INET6)):
++        with socket.socket(family, socket.SOCK_STREAM) as listener:
++            listener.bind((host, 0))
++            listener.listen()
++            port = listener.getsockname()[1]
++
++            def accept() -> None:
++                try:
++                    connection, _ = listener.accept()
++                    connection.close()
++                except OSError:
++                    pass
++
++            thread = threading.Thread(target=accept, daemon=True)
++            thread.start()
++            try:
++                with socket.create_connection((host, port), timeout=3):
++                    results[host] = {"status": "PASS", "port": port}
++            except OSError as exc:
++                results[host] = {
++                    "status": "BLOCKED",
++                    "error": f"{type(exc).__name__}: {exc}",
++                }
++            thread.join(timeout=3)
++    return results
++
++
++def node_loopback_probe(env: dict[str, str]) -> dict[str, object]:
++    if not PROJECT_NODE.is_file():
++        return {"status": "BLOCKED", "error": "fixed Node 22 executable is absent"}
++    code = r"""
++const net = require("node:net");
++const hosts = [["127.0.0.1", "ipv4"], ["::1", "ipv6"]];
++const results = {};
++let pending = hosts.length;
++for (const [host, name] of hosts) {
++  const server = net.createServer((socket) => {
++    socket.on("error", () => {});
++    socket.end("ok");
++  });
++  server.once("error", (error) => {
++    results[name] = { status: "BLOCKED", error: error.code || error.message };
++    if (--pending === 0) { console.log(JSON.stringify(results)); process.exit(0); }
++  });
++  server.listen(0, host, () => {
++    const port = server.address().port;
++    const client = net.createConnection({ host, port }, () => {
++      results[name] = { status: "PASS", port };
++      client.end();
++      server.close(() => {
++        if (--pending === 0) { console.log(JSON.stringify(results)); }
++      });
++    });
++    client.once("error", (error) => {
++      results[name] = { status: "BLOCKED", error: error.code || error.message };
++      server.close(() => {
++        if (--pending === 0) { console.log(JSON.stringify(results)); }
++      });
++    });
++  });
++}
++"""
++    try:
++        completed = subprocess.run(
++            [str(PROJECT_NODE), "-e", code],
++            env=env,
++            capture_output=True,
++            text=True,
++            timeout=15,
++        )
++        if completed.returncode != 0:
++            return {
++                "status": "BLOCKED",
++                "exit_code": completed.returncode,
++                "stderr": completed.stderr[-1000:],
++            }
++        results = json.loads(completed.stdout)
++        passed = all(row.get("status") == "PASS" for row in results.values())
++        return {"status": "PASS" if passed else "BLOCKED", "results": results}
++    except (OSError, subprocess.SubprocessError, json.JSONDecodeError) as exc:
++        return {"status": "BLOCKED", "error": f"{type(exc).__name__}: {exc}"}
++
++
++def http_probe(env: dict[str, str]) -> dict[str, object]:
++    server = ThreadingHTTPServer(("127.0.0.1", 0), FixtureHandler)
++    port = server.server_address[1]
++    thread = threading.Thread(target=server.serve_forever, daemon=True)
++    thread.start()
++    code = (
++        "const http=require('node:http');"
++        "http.get(process.argv[1],r=>{let b='';r.on('data',c=>b+=c);"
++        "r.on('end',()=>{console.log(b);process.exit(b==='phase01-r2-loopback-fixture'?0:2)})})"
++        ".on('error',e=>{console.error(e.code||e.message);process.exit(1)})"
++    )
++    try:
++        completed = subprocess.run(
++            [str(PROJECT_NODE), "-e", code, f"http://127.0.0.1:{port}/fixture"],
++            env=env,
++            capture_output=True,
++            text=True,
++            timeout=10,
++        )
++        return {
++            "status": "PASS" if completed.returncode == 0 else "BLOCKED",
++            "exit_code": completed.returncode,
++            "stdout": completed.stdout.strip(),
++            "stderr": completed.stderr.strip(),
++        }
++    finally:
++        server.shutdown()
++        server.server_close()
++
++
++def subprocess_probe(root: Path, env: dict[str, str]) -> dict[str, object]:
++    results: dict[str, object] = {}
++    py = subprocess.run(
++        [sys.executable, "-S", "-c", "print('python-child-ok')"],
++        env=env,
++        capture_output=True,
++        text=True,
++        timeout=10,
++    )
++    results["python"] = {
++        "status": "PASS" if py.returncode == 0 else "BLOCKED",
++        "exit_code": py.returncode,
++        "stdout": py.stdout.strip(),
++        "stderr": py.stderr.strip(),
++    }
++
++    git_dir = root / "git-repository"
++    git_commands = [
++        ["git", "init", "-q", str(git_dir)],
++        ["git", "-C", str(git_dir), "config", "user.name", "Phase 01 R2 Fixture"],
++        [
++            "git",
++            "-C",
++            str(git_dir),
++            "config",
++            "user.email",
++            "phase01-r2@example.invalid",
++        ],
++    ]
++    try:
++        for command in git_commands:
++            completed = subprocess.run(
++                command, env=env, capture_output=True, text=True, timeout=15
++            )
++            if completed.returncode != 0:
++                results["git"] = {
++                    "status": "BLOCKED",
++                    "command": command[:3],
++                    "exit_code": completed.returncode,
++                    "stderr": completed.stderr[-1000:],
++                }
++                break
++        else:
++            results["git"] = {"status": "PASS"}
++    except (OSError, subprocess.SubprocessError) as exc:
++        results["git"] = {"status": "BLOCKED", "error": f"{type(exc).__name__}: {exc}"}
++    return results
++
++
++def browser_probe(root: Path, env: dict[str, str]) -> dict[str, object]:
++    chrome = Path(r"C:\Program Files\Google\Chrome\Application\chrome.exe")
++    edge = Path(r"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe")
++    if not chrome.is_file() and not edge.is_file():
++        return {"status": "BLOCKED", "error": "Chrome and Edge are absent"}
++    server = ThreadingHTTPServer(("127.0.0.1", 0), FixtureHandler)
++    port = server.server_address[1]
++    thread = threading.Thread(target=server.serve_forever, daemon=True)
++    thread.start()
++    executable = chrome if chrome.is_file() else edge
++    code = r"""
++const { chromium } = require("@playwright/test");
++(async () => {
++  let browser;
++  try {
++    browser = await chromium.launch({
++      executablePath: process.env.R2_BROWSER_PATH,
++      headless: true,
++      args: ["--disable-breakpad", "--disable-crash-reporter", "--disable-features=Crashpad"],
++    });
++    const context = await browser.newContext({ serviceWorkers: "block" });
++    const page = await context.newPage();
++    const response = await page.goto(process.env.R2_BROWSER_URL, { waitUntil: "domcontentloaded", timeout: 30000 });
++    const body = await page.locator("body").innerText();
++    console.log(JSON.stringify({ status: response?.status(), body }));
++    process.exit(response?.status() === 200 && body === "phase01-r2-loopback-fixture" ? 0 : 2);
++  } catch (error) {
++    console.error(error && error.stack ? error.stack : String(error));
++    process.exitCode = 1;
++  } finally {
++    if (browser) await browser.close();
++  }
++})();
++"""
++    browser_env = dict(env)
++    for key in ("HOME", "USERPROFILE", "LOCALAPPDATA", "APPDATA", "TEMP", "TMP", "TMPDIR"):
++        value = os.environ.get(key)
++        if value:
++            browser_env[key] = value
++    browser_env.update(
++        R2_BROWSER_PATH=str(executable),
++        R2_BROWSER_URL=f"http://127.0.0.1:{port}/fixture",
++    )
++    try:
++        completed = subprocess.run(
++            [str(PROJECT_NODE), "-e", code],
++            cwd=REPO / "web",
++            env=browser_env,
++            capture_output=True,
++            text=True,
++            timeout=60,
++        )
++        return {
++            "status": "PASS" if completed.returncode == 0 else "BLOCKED",
++            "exit_code": completed.returncode,
++            "stdout": completed.stdout.strip()[-2000:],
++            "stderr": completed.stderr.strip()[-2000:],
++            "executable": str(executable),
++        }
++    except (OSError, subprocess.SubprocessError) as exc:
++        return {"status": "BLOCKED", "error": f"{type(exc).__name__}: {exc}"}
++    finally:
++        server.shutdown()
++        server.server_close()
++
++
++def external_route_probe(env: dict[str, str]) -> dict[str, object]:
++    """Probe TEST-NET-1 only; port 9 has no application and no paid provider."""
++    code = (
++        "import socket,sys\n"
++        "s=socket.socket();s.settimeout(2)\n"
++        "try:\n"
++        " s.connect(('192.0.2.1',9));print('CONNECTED');sys.exit(0)\n"
++        "except OSError as e:\n"
++        " print(type(e).__name__,getattr(e,'winerror',None),str(e));sys.exit(3)\n"
++    )
++    try:
++        completed = subprocess.run(
++            [sys.executable, "-S", "-c", code],
++            env=env,
++            capture_output=True,
++            text=True,
++            timeout=8,
++        )
++        connected = completed.stdout.strip() == "CONNECTED"
++        return {
++            "status": "OPEN" if connected else "BLOCKED_OR_UNREACHABLE",
++            "target": "192.0.2.1:9",
++            "provider_contacted": False,
++            "exit_code": completed.returncode,
++            "observation": completed.stdout.strip(),
++        }
++    except (OSError, subprocess.SubprocessError) as exc:
++        return {
++            "status": "BLOCKED_OR_UNREACHABLE",
++            "target": "192.0.2.1:9",
++            "provider_contacted": False,
++            "error": f"{type(exc).__name__}: {exc}",
++        }
++
++
++def main() -> int:
++    parser = argparse.ArgumentParser(description=__doc__)
++    parser.add_argument("--scratch", type=Path, default=REPO / ".pytest_tmp")
++    parser.add_argument("--json", type=Path)
++    args = parser.parse_args()
++    args.scratch.mkdir(parents=True, exist_ok=True)
++    root = Path(tempfile.mkdtemp(prefix="r2-preflight-", dir=args.scratch))
++    started = time.monotonic()
++    env = isolated_env(root)
++    result: dict[str, object] = {
++        "phase": "01-R2",
++        "recorded_at": time.strftime("%Y-%m-%dT%H:%M:%S%z"),
++        "host": {
++            "os": platform.platform(),
++            "python": platform.python_version(),
++            "project_node": str(PROJECT_NODE),
++            "git": shutil.which("git"),
++        },
++        "token": token_identity(),
++        "credential_environment": {
++            key: key.upper() in PASSTHROUGH for key in env if "KEY" in key.upper()
++        },
++    }
++    result["symlink"] = symlink_probe(root)
++    result["python_loopback"] = python_loopback_probe()
++    result["node_loopback"] = node_loopback_probe(env)
++    result["http_loopback"] = http_probe(env)
++    result["subprocess"] = subprocess_probe(root, env)
++    result["browser"] = browser_probe(root, env)
++    result["external_route"] = external_route_probe(env)
++    result["seconds"] = round(time.monotonic() - started, 3)
++    result["scratch"] = str(root)
++    passed = (
++        result["symlink"].get("status") == "PASS"
++        and all(row.get("status") == "PASS" for row in result["python_loopback"].values())
++        and result["node_loopback"].get("status") == "PASS"
++        and result["http_loopback"].get("status") == "PASS"
++        and all(row.get("status") == "PASS" for row in result["subprocess"].values())
++        and result["browser"].get("status") == "PASS"
++        and result["external_route"].get("status") != "OPEN"
++    )
++    result["status"] = "PASS" if passed else "BLOCKED"
++    rendered = json.dumps(result, ensure_ascii=False, indent=2)
++    if args.json:
++        args.json.parent.mkdir(parents=True, exist_ok=True)
++        args.json.write_text(rendered + "\n", encoding="utf-8")
++    print(rendered)
++    return 0 if passed else 1
++
++
++if __name__ == "__main__":
++    raise SystemExit(main())
+diff --git a/scripts/cn-regression/r2_runtime.py b/scripts/cn-regression/r2_runtime.py
+new file mode 100644
+index 00000000..c204c7dc
+--- /dev/null
++++ b/scripts/cn-regression/r2_runtime.py
+@@ -0,0 +1,721 @@
++"""Start and verify an isolated Phase 01-R2 runtime with a local fake model."""
++
++from __future__ import annotations
++
++import argparse
++import asyncio
++from datetime import datetime
++from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
++import json
++import os
++from pathlib import Path
++import re
++import socket
++import subprocess
++import sys
++import tempfile
++import threading
++import time
++from urllib.error import URLError
++from urllib.request import ProxyHandler, build_opener
++
++import websockets
++
++from r2_preflight import token_identity
++
++
++SCRIPTS = Path(__file__).resolve().parent
++REPO = SCRIPTS.parents[1]
++PYTHON = REPO / ".venv" / "Scripts" / "python.exe"
++NODE = Path.home() / "AppData/Local/DeepTutor/tools/node-v22.23.5-win-x64/node.exe"
++OUTPUT = REPO / "docs-cn" / "phase-01-r2"
++PASSTHROUGH = {
++    "COMSPEC",
++    "NUMBER_OF_PROCESSORS",
++    "OS",
++    "PATH",
++    "PATHEXT",
++    "PROCESSOR_ARCHITECTURE",
++    "PROCESSOR_IDENTIFIER",
++    "SYSTEMDRIVE",
++    "SYSTEMROOT",
++    "WINDIR",
++}
++
++
++class FakeModelState:
++    def __init__(self) -> None:
++        self.lock = threading.Lock()
++        self.requests: list[dict[str, object]] = []
++        self.rejected_auth = 0
++
++    def record(self, path: str, authorization: str, stream: bool) -> None:
++        with self.lock:
++            self.requests.append({
++                "path": path,
++                "stream": stream,
++                "fixture_auth": authorization == "Bearer fixture-r2-model",
++            })
++
++
++class FakeModelHandler(BaseHTTPRequestHandler):
++    state: FakeModelState
++
++    def log_message(self, format: str, *args: object) -> None:
++        return
++
++    def _json(self, payload: dict, status: int = 200) -> None:
++        body = json.dumps(payload, ensure_ascii=False).encode("utf-8")
++        self.send_response(status)
++        self.send_header("Content-Type", "application/json")
++        self.send_header("Content-Length", str(len(body)))
++        self.end_headers()
++        self.wfile.write(body)
++
++    def do_GET(self) -> None:  # noqa: N802
++        if self.path.rstrip("/") in {"/v1/models", "/models"}:
++            self._json({
++                "object": "list",
++                "data": [
++                    {"id": "r2-fixture-model", "object": "model", "owned_by": "fixture"},
++                    {"id": "r2-alt-model", "object": "model", "owned_by": "fixture"},
++                ],
++            })
++            return
++        self._json({"error": {"message": "fixture route not found"}}, 404)
++
++    def do_POST(self) -> None:  # noqa: N802
++        length = int(self.headers.get("Content-Length") or "0")
++        raw = self.rfile.read(length)
++        try:
++            payload = json.loads(raw or b"{}")
++        except json.JSONDecodeError:
++            payload = {}
++        path = self.path.split("?", 1)[0]
++        authorization = self.headers.get("Authorization", "")
++        stream = bool(payload.get("stream")) if isinstance(payload, dict) else False
++        if authorization != "Bearer fixture-r2-model":
++            with self.state.lock:
++                self.state.rejected_auth += 1
++            self._json({"error": {"message": "fixture credential required"}}, 401)
++            return
++        self.state.record(path, authorization, stream)
++        if path.endswith("/chat/completions"):
++            self._chat_completion(payload, stream)
++            return
++        if path.endswith("/responses"):
++            self._responses(payload, stream)
++            return
++        if path.endswith("/embeddings"):
++            self._json({
++                "object": "list",
++                "data": [{"object": "embedding", "index": 0, "embedding": [0.01] * 32}],
++                "model": "r2-fixture-model",
++                "usage": {"prompt_tokens": 1, "total_tokens": 1},
++            })
++            return
++        self._json({"error": {"message": "fixture route not found"}}, 404)
++
++    def _chat_completion(self, payload: dict, stream: bool) -> None:
++        model = str(payload.get("model") or "r2-fixture-model")
++        content = "R2 fixture model response"
++        request_id = f"chatcmpl-r2-{int(time.time() * 1000)}"
++        if stream:
++            chunks = [
++                {
++                    "id": request_id,
++                    "object": "chat.completion.chunk",
++                    "created": int(time.time()),
++                    "model": model,
++                    "choices": [{
++                        "index": 0,
++                        "delta": {"role": "assistant", "content": content},
++                        "finish_reason": None,
++                    }],
++                },
++                {
++                    "id": request_id,
++                    "object": "chat.completion.chunk",
++                    "created": int(time.time()),
++                    "model": model,
++                    "choices": [{"index": 0, "delta": {}, "finish_reason": "stop"}],
++                    "usage": {"prompt_tokens": 8, "completion_tokens": 4, "total_tokens": 12},
++                },
++            ]
++            self.send_response(200)
++            self.send_header("Content-Type", "text/event-stream")
++            self.send_header("Cache-Control", "no-cache")
++            self.end_headers()
++            for chunk in chunks:
++                self.wfile.write(
++                    f"data: {json.dumps(chunk, ensure_ascii=False)}\n\n".encode("utf-8")
++                )
++                self.wfile.flush()
++            self.wfile.write(b"data: [DONE]\n\n")
++            self.wfile.flush()
++            return
++        self._json({
++            "id": request_id,
++            "object": "chat.completion",
++            "created": int(time.time()),
++            "model": model,
++            "choices": [{
++                "index": 0,
++                "message": {"role": "assistant", "content": content},
++                "finish_reason": "stop",
++            }],
++            "usage": {"prompt_tokens": 8, "completion_tokens": 4, "total_tokens": 12},
++        })
++
++    def _responses(self, payload: dict, stream: bool) -> None:
++        content = "R2 fixture model response"
++        if stream:
++            self.send_response(200)
++            self.send_header("Content-Type", "text/event-stream")
++            self.end_headers()
++            events = [
++                {
++                    "type": "response.output_text.delta",
++                    "delta": content,
++                    "output_index": 0,
++                    "content_index": 0,
++                },
++                {"type": "response.completed", "response": {"status": "completed"}},
++            ]
++            for event in events:
++                self.wfile.write(
++                    f"event: {event['type']}\ndata: {json.dumps(event)}\n\n".encode("utf-8")
++                )
++            self.wfile.flush()
++            return
++        self._json({
++            "id": "resp-r2-fixture",
++            "object": "response",
++            "status": "completed",
++            "model": str(payload.get("model") or "r2-fixture-model"),
++            "output": [{
++                "type": "message",
++                "role": "assistant",
++                "content": [{"type": "output_text", "text": content}],
++            }],
++        })
++
++
++def free_port(used: set[int]) -> int:
++    while True:
++        with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as sock:
++            sock.bind(("127.0.0.1", 0))
++            port = sock.getsockname()[1]
++        if port not in used:
++            used.add(port)
++            return port
++
++
++def runtime_env(root: Path) -> dict[str, str]:
++    env = {key: value for key, value in os.environ.items() if key.upper() in PASSTHROUGH}
++    home = root / "home"
++    temp = root / "tmp"
++    runtime = root / "runtime"
++    local = root / "local"
++    roaming = root / "roaming"
++    for directory in (home, temp, runtime, local, roaming):
++        directory.mkdir(parents=True, exist_ok=True)
++    drive, home_path = os.path.splitdrive(home)
++    env.update(
++        HOME=str(home),
++        USERPROFILE=str(home),
++        HOMEDRIVE=drive,
++        HOMEPATH=home_path,
++        TEMP=str(temp),
++        TMP=str(temp),
++        TMPDIR=str(temp),
++        LOCALAPPDATA=str(local),
++        APPDATA=str(roaming),
++        DEEPTUTOR_HOME=str(root),
++        DEEPTUTOR_OFFLINE_SOURCE=str(REPO),
++        DEEPTUTOR_R2_NETWORK_MODE="LOOPBACK_ONLY",
++        DEEPTUTOR_REGRESSION_MODE="OFFLINE",
++        PYTHONPATH=os.pathsep.join(map(str, (SCRIPTS / "r2_loopback", REPO, SCRIPTS))),
++        PYTHONNOUSERSITE="1",
++        PYTHONUTF8="1",
++        PYTHONDONTWRITEBYTECODE="1",
++        PYTHONSAFEPATH="1",
++        NEXT_TELEMETRY_DISABLED="1",
++        NEXT_FONT_GOOGLE_MOCKED_RESPONSES=str(
++            REPO / "web/scripts/phase01-r1-font-responses.cjs"
++        ),
++        NODE_OPTIONS=f"--require={SCRIPTS / 'r2_loopback' / 'node_guard.cjs'}",
++        NPM_CONFIG_OFFLINE="true",
++        NPM_CONFIG_UPDATE_NOTIFIER="false",
++        NPM_CONFIG_AUDIT="false",
++        NPM_CONFIG_FUND="false",
++        PIP_NO_INDEX="1",
++        PIP_CONFIG_FILE=os.devnull,
++        GIT_CONFIG_NOSYSTEM="1",
++        GIT_CONFIG_GLOBAL=os.devnull,
++        NO_PROXY="*",
++        PATH=os.pathsep.join(
++            (str(NODE.parent), str(PYTHON.parent), env.get("PATH", ""))
++        ),
++    )
++    return env
++
++
++def write_fixture_settings(root: Path, backend_port: int, frontend_port: int, model_port: int) -> None:
++    settings = root / "data" / "user" / "settings"
++    settings.mkdir(parents=True, exist_ok=True)
++    (settings / "system.json").write_text(json.dumps({
++        "version": 1,
++        "version_check_enabled": False,
++        "backend_port": backend_port,
++        "backend_workers": 1,
++        "frontend_port": frontend_port,
++        "next_public_api_base": "",
++        "next_public_api_base_external": "",
++        "cors_origins": [f"http://127.0.0.1:{frontend_port}", f"http://localhost:{frontend_port}"],
++        "security_guard": {"enabled": False},
++    }, indent=2) + "\n", encoding="utf-8")
++    (settings / "auth.json").write_text(json.dumps({
++        "version": 1,
++        "enabled": False,
++        "username": "r2-fixture",
++        "password_hash": "",
++    }, indent=2) + "\n", encoding="utf-8")
++    (settings / "model_catalog.json").write_text(json.dumps({
++        "version": 1,
++        "services": {
++            "llm": {
++                "active_profile_id": "r2-profile",
++                "active_model_id": "r2-chat",
++                "profiles": [{
++                    "id": "r2-profile",
++                    "name": "R2 Local Fixture",
++                    "binding": "openai",
++                    "base_url": f"http://127.0.0.1:{model_port}/v1",
++                    "api_key": "fixture-r2-model",
++                    "api_format": "openai_chat",
++                    "models": [
++                        {
++                            "id": "r2-chat",
++                            "name": "R2 Fixture Model",
++                            "model": "r2-fixture-model",
++                            "capabilities": {"tools": False, "vision": False, "json_output": True},
++                        },
++                        {
++                            "id": "r2-alt",
++                            "name": "R2 Alt Model",
++                            "model": "r2-alt-model",
++                            "capabilities": {"tools": False, "vision": False, "json_output": True},
++                        },
++                    ],
++                }],
++                "fallbacks": [],
++            }
++        },
++    }, indent=2) + "\n", encoding="utf-8")
++
++
++def http_json(url: str, timeout: float = 3) -> tuple[int, object]:
++    opener = build_opener(ProxyHandler({}))
++    with opener.open(url, timeout=timeout) as response:
++        return response.status, json.loads(response.read())
++
++
++def wait_ready(backend: str, frontend: str, timeout: float = 600) -> dict[str, object]:
++    deadline = time.monotonic() + timeout
++    last_error = ""
++    while time.monotonic() < deadline:
++        try:
++            backend_status, health = http_json(f"{backend}/health/ready", timeout=2)
++            with build_opener(ProxyHandler({})).open(frontend, timeout=3) as response:
++                frontend_status = response.status
++            if backend_status == 200 and frontend_status == 200:
++                return {
++                    "backend_status": backend_status,
++                    "health": health,
++                    "frontend_status": frontend_status,
++                    "seconds": round(timeout - (deadline - time.monotonic()), 3),
++                }
++        except (OSError, URLError, ValueError) as exc:
++            last_error = f"{type(exc).__name__}: {exc}"
++        time.sleep(0.5)
++    raise TimeoutError(f"isolated runtime did not become ready: {last_error}")
++
++
++async def create_session(backend: str) -> dict[str, object]:
++    events: list[dict[str, object]] = []
++    session_id = ""
++    turn_id = ""
++    async with websockets.connect(
++        backend.replace("http://", "ws://") + "/ws",
++        max_size=None,
++        open_timeout=10,
++    ) as socket:
++        await socket.send(json.dumps({
++            "type": "start_turn",
++            "protocol_version": "2.0",
++            "content": "请用 R2 本地假模型回答，并用于历史持久化验证。",
++            "capability": "chat",
++            "llm_selection": {"profile_id": "r2-profile", "model_id": "r2-chat"},
++        }, ensure_ascii=False))
++        deadline = time.monotonic() + 90
++        while time.monotonic() < deadline:
++            raw = await asyncio.wait_for(socket.recv(), timeout=max(1, deadline - time.monotonic()))
++            frame = json.loads(raw)
++            events.append(frame)
++            session_id = str(frame.get("session_id") or session_id)
++            turn_id = str(frame.get("turn_id") or turn_id)
++            if frame.get("type") in {"error", "protocol_error"}:
++                raise RuntimeError(f"fixture turn failed: {frame}")
++            if frame.get("type") == "done":
++                return {
++                    "session_id": session_id,
++                    "turn_id": turn_id,
++                    "event_count": len(events),
++                    "types": [str(item.get("type") or "") for item in events],
++                    "events": events[-12:],
++                }
++    raise TimeoutError("fixture turn did not emit done")
++
++
++def run_ui(root: Path, frontend: str, session_id: str, env: dict[str, str]) -> dict[str, object]:
++    ui_env = dict(env)
++    # Playwright creates a new temporary user-data directory under these host
++    # paths. Chrome rejects DevTools when its profile parent is inside this
++    # checkout's isolated test temp tree, so use the host temp locations while
++    # retaining the network guard and never opening the user's browser profile.
++    for key in ("HOME", "USERPROFILE", "LOCALAPPDATA", "APPDATA", "TEMP", "TMP", "TMPDIR"):
++        value = os.environ.get(key)
++        if value:
++            ui_env[key] = value
++    ui_env.update(
++        R2_FRONTEND_URL=frontend,
++        R2_SESSION_ID=session_id,
++        R2_UI_OUTPUT_DIR=str(OUTPUT),
++    )
++    completed = subprocess.run(
++        [str(NODE), str(REPO / "web/scripts/phase01-r2-ui.mjs")],
++        cwd=REPO / "web",
++        env=ui_env,
++        capture_output=True,
++        text=True,
++        timeout=900,
++    )
++    (OUTPUT / "logs").mkdir(parents=True, exist_ok=True)
++    (OUTPUT / "logs" / "ui-browser.log").write_text(
++        completed.stdout + completed.stderr,
++        encoding="utf-8",
++    )
++    report = json.loads((OUTPUT / "ui-regression.json").read_text(encoding="utf-8"))
++    return {"exit_code": completed.returncode, "report": report}
++
++
++def start_backend(
++    root: Path, env: dict[str, str], backend_port: int
++) -> tuple[subprocess.Popen, Path]:
++    log = root / "backend.log"
++    output = log.open("wb")
++    process = subprocess.Popen(
++        [
++            str(PYTHON),
++            "-m",
++            "uvicorn",
++            "deeptutor.api.main:app",
++            "--app-dir",
++            str(REPO),
++            "--host",
++            "127.0.0.1",
++            "--port",
++            str(backend_port),
++            "--log-level",
++            "info",
++            "--no-access-log",
++            "--no-proxy-headers",
++        ],
++        cwd=REPO,
++        env=env,
++        stdout=output,
++        stderr=subprocess.STDOUT,
++    )
++    process._r2_log = output  # type: ignore[attr-defined]
++    return process, log
++
++
++def start_frontend(
++    root: Path,
++    env: dict[str, str],
++    dist_name: str,
++    frontend_port: int,
++    backend: str,
++) -> tuple[subprocess.Popen, Path]:
++    standalone = REPO / "web" / dist_name / "standalone"
++    server = standalone / "server.js"
++    if not server.is_file():
++        raise FileNotFoundError(f"standalone frontend is absent: {server}")
++    frontend_env = dict(env)
++    frontend_env.update(
++        PORT=str(frontend_port),
++        HOSTNAME="127.0.0.1",
++        DEEPTUTOR_API_BASE_URL=backend,
++        BACKEND_PORT=backend.rsplit(":", 1)[-1],
++        NEXT_PUBLIC_AUTH_ENABLED="false",
++        DEEPTUTOR_AUTH_ENABLED="false",
++    )
++    log = root / "frontend.log"
++    output = log.open("wb")
++    process = subprocess.Popen(
++        [str(NODE), str(server)],
++        cwd=standalone,
++        env=frontend_env,
++        stdout=output,
++        stderr=subprocess.STDOUT,
++    )
++    process._r2_log = output  # type: ignore[attr-defined]
++    return process, log
++
++
++def stop_process(name: str, process: subprocess.Popen) -> dict[str, object]:
++    from deeptutor.runtime.process import kill_process_tree
++
++    before = process.poll()
++    if before is None:
++        try:
++            kill_process_tree(process.pid)
++        finally:
++            try:
++                process.wait(timeout=10)
++            except subprocess.TimeoutExpired:
++                process.kill()
++                process.wait(timeout=10)
++    output = getattr(process, "_r2_log", None)
++    if output is not None:
++        output.close()
++    return {"name": name, "before_exit": before, "after_exit": process.poll()}
++
++
++def prepare_build(
++    env: dict[str, str], backend: str, dist_name: str
++) -> subprocess.CompletedProcess:
++    build_env = dict(env)
++    build_env.update(
++        DEEPTUTOR_NEXT_DIST_DIR=dist_name,
++        NEXT_PUBLIC_API_BASE=backend,
++        NEXT_PUBLIC_AUTH_ENABLED="false",
++    )
++    return subprocess.run(
++        [
++            str(NODE),
++            str(NODE.parent / "node_modules" / "npm" / "bin" / "npm-cli.js"),
++            "run",
++            "build",
++        ],
++        cwd=REPO / "web",
++        env=build_env,
++        capture_output=True,
++        text=True,
++        timeout=900,
++    )
++
++
++def main() -> int:
++    parser = argparse.ArgumentParser(description=__doc__)
++    parser.add_argument("--timeout", type=int, default=900)
++    parser.add_argument(
++        "--reuse-dist",
++        action="store_true",
++        help="Reuse the newest completed isolated R2 production build.",
++    )
++    args = parser.parse_args()
++    if token_identity().get("appcontainer") is True:
++        parser.error("Run this check outside the network-disabled AppContainer.")
++    OUTPUT.mkdir(parents=True, exist_ok=True)
++    root = Path(tempfile.mkdtemp(prefix="r2-runtime-", dir=REPO / ".pytest_tmp"))
++    used: set[int] = set()
++    backend_port = free_port(used)
++    frontend_port = free_port(used)
++    model_port = free_port(used)
++    write_fixture_settings(root, backend_port, frontend_port, model_port)
++    env = runtime_env(root)
++    state = FakeModelState()
++    handler = type("BoundFakeModelHandler", (FakeModelHandler,), {"state": state})
++    fake_server = ThreadingHTTPServer(("127.0.0.1", model_port), handler)
++    threading.Thread(target=fake_server.serve_forever, daemon=True).start()
++    result: dict[str, object] = {
++        "phase": "01-R2",
++        "recorded_at": datetime.now().astimezone().isoformat(),
++        "runtime_home": str(root),
++        "ports": {
++            "backend": backend_port,
++            "frontend": frontend_port,
++            "fake_model": model_port,
++        },
++        "credentials": "fixture-r2-model only; no real provider environment",
++        "fake_model_requests": [],
++        "stages": [],
++    }
++    dist_name = f".next-r2-{root.name}"
++    if args.reuse_dist:
++        candidates = sorted(
++            (
++                path
++                for path in (REPO / "web").glob(".next-r2-*")
++                if (path / "standalone" / "server.js").is_file()
++                and (path / "BUILD_ID").is_file()
++            ),
++            key=lambda path: path.stat().st_mtime,
++            reverse=True,
++        )
++        if not candidates:
++            parser.error("--reuse-dist was requested but no completed R2 build exists")
++        dist_name = candidates[0].name
++        built = (REPO / "web" / dist_name / "standalone" / "server.js").read_text(
++            encoding="utf-8"
++        )
++        match = re.search(
++            r'"NEXT_PUBLIC_API_BASE":"http://127\.0\.0\.1:(\d+)"', built
++        )
++        if match:
++            backend_port = int(match.group(1))
++            write_fixture_settings(root, backend_port, frontend_port, model_port)
++    backend = f"http://127.0.0.1:{backend_port}"
++    frontend = f"http://127.0.0.1:{frontend_port}"
++    result["ports"]["backend"] = backend_port
++    backend_process: subprocess.Popen | None = None
++    frontend_process: subprocess.Popen | None = None
++    try:
++        build = (
++            subprocess.CompletedProcess([], 0, stdout="reused isolated R2 build\n", stderr="")
++            if args.reuse_dist
++            else prepare_build(env, backend, dist_name)
++        )
++        result["production_build"] = {
++            "dist_name": dist_name,
++            "exit_code": build.returncode,
++            "stdout": build.stdout[-12000:],
++            "stderr": build.stderr[-12000:],
++        }
++        if build.returncode != 0:
++            raise RuntimeError(f"production build failed: {build.stderr or build.stdout}")
++        backend_process, backend_log = start_backend(root, env, backend_port)
++        frontend_process, frontend_log = start_frontend(
++            root, env, dist_name, frontend_port, backend
++        )
++        result["processes"] = {
++            "backend_pid": backend_process.pid,
++            "frontend_pid": frontend_process.pid,
++            "backend_log": str(backend_log),
++            "frontend_log": str(frontend_log),
++        }
++        ready = wait_ready(backend, frontend, timeout=args.timeout)
++        result["first_ready"] = ready
++        openapi_status, openapi = http_json(f"{backend}/openapi.json")
++        sessions_status, sessions = http_json(f"{backend}/api/sessions?limit=20")
++        result["api"] = {
++            "health_status": ready["backend_status"],
++            "openapi_status": openapi_status,
++            "openapi_path_count": len(openapi.get("paths", {})),
++            "sessions_status": sessions_status,
++            "sessions_before": len(sessions.get("sessions", sessions.get("items", [])))
++            if isinstance(sessions, dict)
++            else None,
++        }
++        turn = asyncio.run(create_session(backend))
++        session_id = str(turn["session_id"])
++        if not session_id:
++            raise RuntimeError("turn completed without a session id")
++        result["turn"] = turn
++        ui = run_ui(root, frontend, session_id, env)
++        result["ui"] = {
++            "exit_code": ui["exit_code"],
++            "passed": bool(ui["report"].get("passed")),
++            "page_count": ui["report"].get("pageCount"),
++            "interactions": ui["report"].get("interactions"),
++            "blocked_external_requests": len(ui["report"].get("blockedExternalRequests", [])),
++        }
++        result["stop"] = [
++            stop_process("frontend", frontend_process),
++            stop_process("backend", backend_process),
++        ]
++        frontend_process = None
++        backend_process = None
++        time.sleep(2)
++        backend_process, backend_log = start_backend(root, env, backend_port)
++        frontend_process, frontend_log = start_frontend(
++            root, env, dist_name, frontend_port, backend
++        )
++        result["restart_processes"] = {
++            "backend_pid": backend_process.pid,
++            "frontend_pid": frontend_process.pid,
++            "backend_log": str(backend_log),
++            "frontend_log": str(frontend_log),
++        }
++        result["second_ready"] = wait_ready(backend, frontend, timeout=args.timeout)
++        detail_status, detail = http_json(f"{backend}/api/sessions/{session_id}")
++        history_status, history = http_json(f"{backend}/api/sessions?limit=20")
++        rows = history.get("sessions", history.get("items", [])) if isinstance(history, dict) else []
++        result["persistence"] = {
++            "detail_status": detail_status,
++            "history_status": history_status,
++            "session_found": any(str(row.get("id") or "") == session_id for row in rows),
++            "sqlite_exists": (root / "data/user/chat_history.db").is_file(),
++            "sqlite_bytes": (root / "data/user/chat_history.db").stat().st_size
++            if (root / "data/user/chat_history.db").is_file()
++            else 0,
++            "message_count": len(detail.get("messages", [])) if isinstance(detail, dict) else None,
++        }
++        result["final_stop"] = [
++            stop_process("frontend", frontend_process),
++            stop_process("backend", backend_process),
++        ]
++        frontend_process = None
++        backend_process = None
++        result["fake_model_requests"] = state.requests
++        result["fake_model_rejected_auth"] = state.rejected_auth
++        result["passed"] = bool(
++            ready["backend_status"] == 200
++            and ready["frontend_status"] == 200
++            and openapi_status == 200
++            and sessions_status == 200
++            and ui["report"].get("passed")
++            and result["persistence"]["session_found"]
++            and result["persistence"]["sqlite_exists"]
++            and len(state.requests) > 0
++            and state.rejected_auth == 0
++        )
++    except Exception as exc:
++        result["error"] = f"{type(exc).__name__}: {exc}"
++        result["cleanup_stop"] = []
++        for name, process in (
++            ("frontend", frontend_process),
++            ("backend", backend_process),
++        ):
++            if process is None:
++                continue
++            try:
++                result["cleanup_stop"].append(stop_process(name, process))
++            except Exception as cleanup_error:
++                result.setdefault("cleanup_errors", []).append(
++                    f"{name}: {type(cleanup_error).__name__}: {cleanup_error}"
++                )
++        result["passed"] = False
++    finally:
++        fake_server.shutdown()
++        fake_server.server_close()
++    (OUTPUT / "final-runtime-report.json").write_text(
++        json.dumps(result, ensure_ascii=False, indent=2) + "\n",
++        encoding="utf-8",
++    )
++    print(json.dumps({
++        "passed": result["passed"],
++        "runtime_home": result["runtime_home"],
++        "ports": result["ports"],
++        "ui": result.get("ui"),
++        "persistence": result.get("persistence"),
++        "fake_model_requests": len(result["fake_model_requests"]),
++        "error": result.get("error"),
++    }, ensure_ascii=False, indent=2))
++    return 0 if result["passed"] else 1
++
++
++if __name__ == "__main__":
++    raise SystemExit(main())
+diff --git a/scripts/cn-regression/r2_targeted.py b/scripts/cn-regression/r2_targeted.py
+new file mode 100644
+index 00000000..35cee5e5
+--- /dev/null
++++ b/scripts/cn-regression/r2_targeted.py
+@@ -0,0 +1,279 @@
++"""Run the R2 residual node IDs in an isolated loopback-capable process."""
++
++from __future__ import annotations
++
++import argparse
++import collections
++from datetime import datetime
++import json
++import os
++from pathlib import Path
++import re
++import subprocess
++import sys
++import tempfile
++import time
++
++from r2_preflight import token_identity
++
++
++SCRIPTS = Path(__file__).resolve().parent
++REPO = SCRIPTS.parents[1]
++PYTHON = REPO / ".venv" / "Scripts" / "python.exe"
++NODE = Path.home() / "AppData/Local/DeepTutor/tools/node-v22.23.5-win-x64/node.exe"
++PASSTHROUGH = {
++    "COMSPEC",
++    "NUMBER_OF_PROCESSORS",
++    "OS",
++    "PATH",
++    "PATHEXT",
++    "PROCESSOR_ARCHITECTURE",
++    "PROCESSOR_IDENTIFIER",
++    "SYSTEMDRIVE",
++    "SYSTEMROOT",
++    "WINDIR",
++}
++
++
++def _env(root: Path) -> dict[str, str]:
++    env = {key: value for key, value in os.environ.items() if key.upper() in PASSTHROUGH}
++    home = root / "home"
++    temp = root / "tmp"
++    local = root / "local"
++    roaming = root / "roaming"
++    runtime = root / "runtime"
++    for directory in (home, temp, local, roaming, runtime):
++        directory.mkdir(parents=True, exist_ok=True)
++    drive, home_path = os.path.splitdrive(home)
++    env.update(
++        HOME=str(home),
++        USERPROFILE=str(home),
++        HOMEDRIVE=drive,
++        HOMEPATH=home_path,
++        TEMP=str(temp),
++        TMP=str(temp),
++        TMPDIR=str(temp),
++        LOCALAPPDATA=str(local),
++        APPDATA=str(roaming),
++        DEEPTUTOR_HOME=str(runtime),
++        DEEPTUTOR_OFFLINE_SOURCE=str(REPO),
++        DEEPTUTOR_R2_NETWORK_MODE="LOOPBACK_ONLY",
++        PYTHONPATH=os.pathsep.join(
++            map(
++                str,
++                (SCRIPTS / "r2_loopback", REPO, SCRIPTS),
++            )
++        ),
++        PYTHONNOUSERSITE="1",
++        PYTHONUTF8="1",
++        PYTHONDONTWRITEBYTECODE="1",
++        NEXT_TELEMETRY_DISABLED="1",
++        NPM_CONFIG_OFFLINE="true",
++        PIP_NO_INDEX="1",
++        PIP_CONFIG_FILE=os.devnull,
++        GIT_CONFIG_NOSYSTEM="1",
++        GIT_CONFIG_GLOBAL=os.devnull,
++        NO_PROXY="*",
++        PATH=os.pathsep.join(
++            (
++                str(NODE.parent),
++                str(PYTHON.parent),
++                env.get("PATH", ""),
++            )
++        ),
++    )
++    return env
++
++
++def _rows() -> list[dict]:
++    path = REPO / "docs-cn/phase-01-r1/full-failure-triage.json"
++    return json.loads(path.read_text(encoding="utf-8"))["rows"]
++
++
++def _groups(rows: list[dict]) -> dict[str, list[str]]:
++    groups: dict[str, list[str]] = collections.defaultdict(list)
++    for row in rows:
++        groups[row["category"]].append(row["node_id"])
++    return dict(groups)
++
++
++def _clean(text: str) -> str:
++    text = re.sub(
++        re.escape(str(Path.home())),
++        "<USER_HOME>",
++        text,
++        flags=re.IGNORECASE,
++    )
++    return re.sub(
++        re.escape(str(REPO)),
++        "<REPO>",
++        text,
++        flags=re.IGNORECASE,
++    )
++
++
++def main() -> int:
++    parser = argparse.ArgumentParser(description=__doc__)
++    parser.add_argument(
++        "--include-symlink",
++        action="store_true",
++        help="Include the 15 privilege-dependent symlink cases.",
++    )
++    parser.add_argument(
++        "--symlink-only",
++        action="store_true",
++        help="Run only the privilege-dependent symlink cases.",
++    )
++    parser.add_argument("--timeout", type=int, default=1800)
++    parser.add_argument(
++        "--output",
++        type=Path,
++        default=REPO / "docs-cn/phase-01-r2/residual-test-results.json",
++    )
++    parser.add_argument(
++        "--log-dir",
++        type=Path,
++        default=REPO / "docs-cn/phase-01-r2/logs",
++    )
++    args = parser.parse_args()
++    if token_identity().get("appcontainer") is True:
++        parser.error(
++            "Run from the approved non-AppContainer test process; "
++            "the AppContainer cannot create the loopback fixtures."
++        )
++    if not PYTHON.is_file():
++        parser.error(f"Existing project interpreter is absent: {PYTHON}")
++
++    rows = _rows()
++    groups = _groups(rows)
++    if args.symlink_only:
++        selected_groups = {
++            "WINDOWS_SYMLINK_PRIVILEGE": groups["WINDOWS_SYMLINK_PRIVILEGE"]
++        }
++    elif args.include_symlink:
++        selected_groups = groups
++    else:
++        selected_groups = {
++            name: values
++            for name, values in groups.items()
++            if name != "WINDOWS_SYMLINK_PRIVILEGE"
++        }
++    node_ids = [node for values in selected_groups.values() for node in values]
++    if len(node_ids) != len(set(node_ids)):
++        raise RuntimeError("Residual node IDs are not unique")
++
++    args.log_dir = args.log_dir.resolve()
++    args.output = args.output.resolve()
++    args.log_dir.mkdir(parents=True, exist_ok=True)
++    args.output.parent.mkdir(parents=True, exist_ok=True)
++    root = Path(tempfile.mkdtemp(prefix="r2-targeted-", dir=REPO / ".pytest_tmp"))
++    env = _env(root)
++    report = root / "cases.json"
++    env["DEEPTUTOR_R1_PYTEST_REPORT"] = str(report)
++    log = args.log_dir / "residual-python.log"
++    command = [
++        str(PYTHON),
++        "-m",
++        "pytest",
++        "-p",
++        "no:cacheprovider",
++        "-p",
++        "pytest_phase01_r1",
++        "--basetemp",
++        "\\\\?\\" + str(root / "basetemp"),
++        "-q",
++        "--tb=short",
++        *node_ids,
++    ]
++    started = time.monotonic()
++    with log.open("wb") as output:
++        process = subprocess.Popen(
++            command,
++            cwd=REPO,
++            env=env,
++            stdout=output,
++            stderr=subprocess.STDOUT,
++        )
++        try:
++            exit_code = process.wait(timeout=args.timeout)
++            timed_out = False
++        except subprocess.TimeoutExpired:
++            process.kill()
++            process.wait()
++            exit_code = 124
++            timed_out = True
++    cases = json.loads(report.read_text(encoding="utf-8")) if report.is_file() else None
++    statuses: dict[str, str] = {}
++    if cases:
++        for node_id, phases in cases["cases"].items():
++            if any(row.get("outcome") == "failed" for row in phases.values()):
++                statuses[node_id] = "failed"
++            elif any(row.get("outcome") == "skipped" for row in phases.values()):
++                statuses[node_id] = "skipped"
++            else:
++                statuses[node_id] = "passed"
++    status_counts = collections.Counter(statuses.values())
++    missing = sorted(set(node_ids) - set(statuses))
++    log_text = _clean(log.read_text(encoding="utf-8", errors="replace"))
++    summary_lines = [
++        line
++        for line in log_text.splitlines()
++        if re.search(r"\d+ (?:failed|passed|skipped)|tests collected", line)
++    ][-10:]
++    result = {
++        "phase": "01-R2",
++        "recorded_at": datetime.now().astimezone().isoformat(),
++        "mode": "R2_LOOPBACK_ONLY",
++        "source": str(REPO),
++        "command_cwd": str(REPO),
++        "node_count_requested": len(node_ids),
++        "groups": selected_groups,
++        "excluded_groups": {
++            name: values
++            for name, values in groups.items()
++            if name not in selected_groups
++        },
++        "exit_code": exit_code,
++        "timed_out": timed_out,
++        "seconds": round(time.monotonic() - started, 3),
++        "log": str(log.relative_to(REPO)),
++        "scratch": str(root),
++        "import_path": (
++            str(Path(cases["module_path"]).relative_to(REPO))
++            if cases and Path(cases["module_path"]).is_relative_to(REPO)
++            else None
++        ),
++        "collected": len(cases["collected"]) if cases else None,
++        "executed": len(cases["cases"]) if cases else None,
++        "status_counts": dict(status_counts),
++        "collection_skips": cases.get("collection_skips", []) if cases else [],
++        "collection_errors": cases.get("collection_errors", []) if cases else [],
++        "subtests": cases.get("subtests", {}) if cases else {},
++        "missing_node_ids": missing,
++        "statuses": statuses,
++        "summary_lines": summary_lines,
++        "network_guard": {
++            "python": "non-loopback connect/connect_ex/sendto/getaddrinfo denied",
++            "credentials": "allow-list process environment; provider and proxy variables removed",
++            "native_processes": "not OS-enclosed in this fallback; selected node IDs use local Git/Python fixtures only",
++            "provider_contacted_by_runner": False,
++        },
++    }
++    args.output.write_text(
++        json.dumps(result, ensure_ascii=False, indent=2) + "\n",
++        encoding="utf-8",
++    )
++    print(json.dumps({
++        "exit_code": exit_code,
++        "requested": len(node_ids),
++        "executed": result["executed"],
++        "status_counts": result["status_counts"],
++        "missing": len(missing),
++        "log": result["log"],
++        "output": str(args.output.relative_to(REPO)),
++    }, ensure_ascii=False, indent=2))
++    return exit_code
++
++
++if __name__ == "__main__":
++    raise SystemExit(main())
+diff --git a/scripts/cn-regression/run_modes.py b/scripts/cn-regression/run_modes.py
+index 54c7e35a..d16fedc8 100644
+--- a/scripts/cn-regression/run_modes.py
++++ b/scripts/cn-regression/run_modes.py
+@@ -91,6 +91,16 @@ def run(args):
+                     phases[when][label] = phases[when].get(label, 0) + 1
+             summary.update(collected=len(cases["collected"]), nodes_executed=len(cases["cases"]),
+                            phases=phases, subtests=cases["subtests"], collection_errors=cases["collection_errors"])
++            summary["collection_skips"] = cases.get("collection_skips", [])
++            final_statuses = {"passed": 0, "failed": 0, "skipped": 0}
++            for row in cases["cases"].values():
++                if any(phase.get("outcome") == "failed" for phase in row.values()):
++                    final_statuses["failed"] += 1
++                elif any(phase.get("outcome") == "skipped" for phase in row.values()):
++                    final_statuses["skipped"] += 1
++                else:
++                    final_statuses["passed"] += 1
++            summary["unique_final"] = final_statuses
+         result["steps"].append(summary)
+         output.write_text(json.dumps(result, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+         print(json.dumps(summary, ensure_ascii=False), flush=True)
+diff --git a/tests/runtime/test_process_cleanup_r2.py b/tests/runtime/test_process_cleanup_r2.py
+new file mode 100644
+index 00000000..84d960ea
+--- /dev/null
++++ b/tests/runtime/test_process_cleanup_r2.py
+@@ -0,0 +1,194 @@
++"""Phase 01-R2 real process-tree cleanup regressions."""
++
++from __future__ import annotations
++
++import os
++from pathlib import Path
++import subprocess
++import sys
++import time
++
++import pytest
++
++from deeptutor.runtime import process
++
++
++def _wait_pids(path: Path, timeout: float = 15) -> tuple[int, int]:
++    deadline = time.monotonic() + timeout
++    while time.monotonic() < deadline:
++        try:
++            text = path.read_text(encoding="utf-8").strip()
++        except FileNotFoundError:
++            text = ""
++        if text:
++            child, grandchild = (int(part) for part in text.split())
++            return child, grandchild
++        time.sleep(0.02)
++    raise AssertionError(f"fixture did not publish a child pid: {path}")
++
++
++def _spawn_tree(
++    tmp_path: Path, *, parent_exits: bool = False, bind_tree: bool = False
++) -> tuple[subprocess.Popen, int, int]:
++    marker = tmp_path / "grandchild.pid"
++    child_code = (
++        "import os,subprocess,sys,time\n"
++        "from pathlib import Path\n"
++        "grandchild=subprocess.Popen([sys.executable,'-c','import time; time.sleep(60)'],"
++        "stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)\n"
++        "Path(sys.argv[1]).write_text(f'{os.getpid()} {grandchild.pid}',encoding='utf-8')\n"
++        "time.sleep(60)\n"
++    )
++    parent_code = (
++        "import subprocess,sys,time\n"
++        "subprocess.Popen([sys.executable,'-c',sys.argv[1],sys.argv[2]],"
++        "stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)\n"
++        + ("time.sleep(60)\n" if not parent_exits else "")
++    )
++    parent = subprocess.Popen(
++        [sys.executable, "-c", parent_code, child_code, str(marker)],
++        stdout=subprocess.DEVNULL,
++        stderr=subprocess.DEVNULL,
++    )
++    if bind_tree:
++        assert process.bind_process_tree(parent)
++    child, grandchild = _wait_pids(marker)
++    if parent_exits:
++        parent.wait(timeout=15)
++        assert process.probe_process_liveness(parent.pid) == "dead"
++    return parent, child, grandchild
++
++
++def _settle(*pids: int) -> None:
++    for pid in pids:
++        if process.probe_process_liveness(pid) != "dead":
++            try:
++                os.kill(pid, 15)
++            except OSError:
++                pass
++    for pid in pids:
++        deadline = time.monotonic() + 5
++        while (
++            process.probe_process_liveness(pid) != "dead"
++            and time.monotonic() < deadline
++        ):
++            time.sleep(0.02)
++
++
++def test_taskkill_success_cleans_the_real_tree_and_preserves_unrelated(tmp_path):
++    parent, child, grandchild = _spawn_tree(tmp_path)
++    unrelated = subprocess.Popen(
++        [sys.executable, "-c", "import time; time.sleep(60)"],
++        stdout=subprocess.DEVNULL,
++        stderr=subprocess.DEVNULL,
++    )
++    try:
++        process.kill_process_tree(parent.pid)
++        assert process.probe_process_liveness(parent.pid) == "dead"
++        assert process.probe_process_liveness(grandchild) == "dead"
++        assert unrelated.poll() is None
++    finally:
++        _settle(parent.pid, child, grandchild)
++        unrelated.terminate()
++        unrelated.wait(timeout=5)
++
++
++def test_taskkill_missing_parent_does_not_hide_a_live_grandchild(tmp_path):
++    parent, child, grandchild = _spawn_tree(
++        tmp_path, parent_exits=True, bind_tree=True
++    )
++    try:
++        assert process.probe_process_liveness(child) == "alive"
++        assert process.probe_process_liveness(grandchild) == "alive"
++        process.kill_process_tree(parent.pid)
++        assert process.probe_process_liveness(grandchild) == "dead"
++    finally:
++        _settle(child, grandchild)
++
++
++def test_taskkill_failure_falls_back_to_the_whole_tree(tmp_path, monkeypatch):
++    parent, child, grandchild = _spawn_tree(tmp_path)
++    real_run = process.subprocess.run
++
++    def failed_taskkill(argv, **kwargs):
++        if list(argv[:1]) == ["taskkill"]:
++            return subprocess.CompletedProcess(argv, 5, stdout=b"", stderr=b"denied")
++        return real_run(argv, **kwargs)
++
++    monkeypatch.setattr(process.subprocess, "run", failed_taskkill)
++    unrelated = subprocess.Popen(
++        [sys.executable, "-c", "import time; time.sleep(60)"],
++        stdout=subprocess.DEVNULL,
++        stderr=subprocess.DEVNULL,
++    )
++    try:
++        process.kill_process_tree(parent.pid)
++        assert process.probe_process_liveness(parent.pid) == "dead"
++        assert process.probe_process_liveness(grandchild) == "dead"
++        assert unrelated.poll() is None
++    finally:
++        _settle(parent.pid, child, grandchild)
++        unrelated.terminate()
++        unrelated.wait(timeout=5)
++
++
++def test_taskkill_timeout_falls_back_to_the_whole_tree(tmp_path, monkeypatch):
++    parent, child, grandchild = _spawn_tree(tmp_path)
++    real_run = process.subprocess.run
++
++    def timed_out_taskkill(argv, **kwargs):
++        if list(argv[:1]) == ["taskkill"]:
++            raise subprocess.TimeoutExpired(argv, kwargs.get("timeout", 10))
++        return real_run(argv, **kwargs)
++
++    monkeypatch.setattr(process.subprocess, "run", timed_out_taskkill)
++    try:
++        process.kill_process_tree(parent.pid)
++        assert process.probe_process_liveness(parent.pid) == "dead"
++        assert process.probe_process_liveness(grandchild) == "dead"
++    finally:
++        _settle(parent.pid, child, grandchild)
++
++
++def test_repeated_cleanup_is_idempotent(tmp_path):
++    parent, child, grandchild = _spawn_tree(
++        tmp_path, parent_exits=True, bind_tree=True
++    )
++    try:
++        assert process.probe_process_liveness(child) == "alive"
++        assert process.probe_process_liveness(grandchild) == "alive"
++        process.kill_process_tree(parent.pid)
++        process.kill_process_tree(parent.pid)
++        assert process.probe_process_liveness(grandchild) == "dead"
++    finally:
++        _settle(child, grandchild)
++
++
++def test_invalid_and_dead_pid_never_touch_an_unrelated_process():
++    unrelated = subprocess.Popen(
++        [sys.executable, "-c", "import time; time.sleep(60)"],
++        stdout=subprocess.DEVNULL,
++        stderr=subprocess.DEVNULL,
++    )
++    try:
++        process.kill_process_tree(0xFFFFFFFE)
++        process.kill_process_tree(999_999_999)
++        assert unrelated.poll() is None
++    finally:
++        unrelated.terminate()
++        unrelated.wait(timeout=5)
++
++
++def test_completed_job_handle_is_released_without_affecting_a_live_process():
++    process_handle = subprocess.Popen(
++        [sys.executable, "-c", "import time; time.sleep(0.1)"],
++        stdout=subprocess.DEVNULL,
++        stderr=subprocess.DEVNULL,
++    )
++    assert process.bind_process_tree(process_handle)
++    process.release_process_tree(process_handle.pid)
++    assert process_handle.poll() is None
++    assert process_handle.pid in process._WINDOWS_JOBS
++    process_handle.wait(timeout=5)
++    process.release_process_tree(process_handle.pid)
++    assert process_handle.pid not in process._WINDOWS_JOBS
+diff --git a/tests/services/test_acp_backend.py b/tests/services/test_acp_backend.py
+index 6843a6bd..4c4bdd0f 100644
+--- a/tests/services/test_acp_backend.py
++++ b/tests/services/test_acp_backend.py
+@@ -41,6 +41,10 @@ from deeptutor.services.subagent.types import (
+ )
+ 
+ _FIXTURE = Path(__file__).resolve().parents[1] / "fixtures" / "acp_fake_host.py"
++# The uv venv launcher on Windows keeps a parent process alive with the same
++# inherited pipe handles. ACP EOF semantics must be tested against the actual
++# interpreter process, not that launcher wrapper.
++_FIXTURE_PYTHON = getattr(sys, "_base_executable", sys.executable)
+ _QUESTION = "Is four the answer?"
+ 
+ # Every test here is async (detect/consult are coroutines); run them all on the
+@@ -431,7 +435,7 @@ class _RealProcessAgent:
+ 
+ 
+ def _host_argv(scenario: str) -> list[str]:
+-    return [sys.executable, str(_FIXTURE), scenario]
++    return [_FIXTURE_PYTHON, str(_FIXTURE), scenario]
+ 
+ 
+ async def _consult_memory(scenario: str, monkeypatch, **kwargs):
+diff --git a/web/scripts/phase01-r1-font-responses.cjs b/web/scripts/phase01-r1-font-responses.cjs
+index e4ca9133..f3dc2958 100644
+--- a/web/scripts/phase01-r1-font-responses.cjs
++++ b/web/scripts/phase01-r1-font-responses.cjs
+@@ -35,7 +35,18 @@ function responses(build) {
+   return output;
+ }
+ 
+-module.exports = responses(".next-deeptutor") || responses(".next");
++const cachedBuilds = [".next-deeptutor", ".next"];
++const distRoot = path.join(web, "dist");
++if (existsSync(distRoot)) {
++  cachedBuilds.push(
++    ...readdirSync(distRoot, { withFileTypes: true })
++      .filter((entry) => entry.isDirectory())
++      .map((entry) => path.join("dist", entry.name))
++      .sort()
++      .reverse(),
++  );
++}
++module.exports = cachedBuilds.map(responses).find(Boolean);
+ if (!module.exports) {
+   throw new Error("Offline production build requires a local build cache with both Geist and Lora font assets");
+ }
+diff --git a/web/scripts/phase01-r2-ui.mjs b/web/scripts/phase01-r2-ui.mjs
+new file mode 100644
+index 00000000..ad53525f
+--- /dev/null
++++ b/web/scripts/phase01-r2-ui.mjs
+@@ -0,0 +1,294 @@
++#!/usr/bin/env node
++
++import { mkdirSync, writeFileSync } from "node:fs";
++import path from "node:path";
++import { chromium } from "@playwright/test";
++
++const baseUrl = process.env.R2_FRONTEND_URL;
++const sessionId = process.env.R2_SESSION_ID;
++const outputDir = process.env.R2_UI_OUTPUT_DIR;
++const screenshotDir = path.join(outputDir, "screenshots");
++const chromePath =
++  process.env.DEEPTUTOR_CHROME_PATH ||
++  "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe";
++if (!baseUrl || !sessionId || !outputDir) {
++  throw new Error("R2_FRONTEND_URL, R2_SESSION_ID and R2_UI_OUTPUT_DIR are required");
++}
++mkdirSync(screenshotDir, { recursive: true });
++
++const pagesToCapture = [
++  ["home", "/"],
++  ["chat", "/chat"],
++  ["chat-history", `/chat/${encodeURIComponent(sessionId)}`],
++  ["workspace", "/space"],
++  ["providers", "/settings/connections"],
++  ["language-models", "/settings/llm"],
++  ["task-models", "/settings/task-models"],
++  ["embedding-models", "/settings/embedding"],
++  ["knowledge-base", "/knowledge-bases"],
++  ["learning", "/learning"],
++  ["notes", "/co-writer"],
++  ["calendar", "/calendar"],
++  ["task-board", "/kanban"],
++];
++const viewports = [
++  { id: "desktop", width: 1440, height: 900 },
++  { id: "mobile", width: 390, height: 844 },
++];
++
++const consoleErrors = [];
++const pageErrors = [];
++const httpErrors = [];
++const failedRequests = [];
++const blockedExternalRequests = [];
++const unexpectedWebSockets = [];
++const pageResults = [];
++const browser = await chromium.launch({
++  executablePath: chromePath,
++  headless: true,
++  args: [
++    "--host-resolver-rules=MAP * 0.0.0.0, EXCLUDE 127.0.0.1, EXCLUDE localhost",
++    "--disable-breakpad",
++    "--disable-crash-reporter",
++    "--disable-features=Crashpad",
++  ],
++});
++const context = await browser.newContext({
++  locale: "zh-CN",
++  reducedMotion: "reduce",
++  serviceWorkers: "block",
++});
++const frontend = new URL(baseUrl);
++await context.route("**/*", async (route) => {
++  const url = new URL(route.request().url());
++  const local =
++    ["127.0.0.1", "localhost", "::1"].includes(url.hostname) &&
++    String(url.port || (url.protocol === "https:" ? "443" : "80")) ===
++      String(frontend.port || "80");
++  if (local) return route.continue();
++  blockedExternalRequests.push(url.toString());
++  return route.abort("blockedbyclient");
++});
++await context.routeWebSocket(/.*/, async (socket) => {
++  const url = new URL(socket.url());
++  if (["127.0.0.1", "localhost", "::1"].includes(url.hostname)) {
++    return socket.connectToServer();
++  }
++  unexpectedWebSockets.push(url.toString());
++  await socket.close();
++});
++
++let activeRoute = "";
++const page = await context.newPage();
++page.on("console", (message) => {
++  if (message.type() === "error") {
++    consoleErrors.push({
++      route: activeRoute,
++      message: message.text(),
++      location: message.location(),
++    });
++  }
++});
++page.on("pageerror", (error) => {
++  pageErrors.push({ route: activeRoute, message: error.message });
++});
++page.on("response", (response) => {
++  if (response.status() >= 400) {
++    httpErrors.push({ route: activeRoute, url: response.url(), status: response.status() });
++  }
++});
++page.on("requestfailed", (request) => {
++  const failure = request.failure()?.errorText || "unknown";
++  if (failure !== "net::ERR_ABORTED") {
++    failedRequests.push({ route: activeRoute, url: request.url(), failure });
++  }
++});
++
++for (const viewport of viewports) {
++  await page.setViewportSize({ width: viewport.width, height: viewport.height });
++  for (const colorScheme of ["light", "dark"]) {
++    await page.emulateMedia({ colorScheme });
++    for (const [name, route] of pagesToCapture) {
++      activeRoute = `${viewport.id}:${colorScheme}:${route}`;
++      const response = await page.goto(`${baseUrl}${route}`, {
++        waitUntil: "domcontentloaded",
++        timeout: 60_000,
++      });
++      await page.waitForTimeout(
++        route.includes("/chat/") ? 1_800 : 2_500,
++      );
++      const metrics = await page.evaluate(() => {
++        const root = document.documentElement;
++        const bodyText = (document.body?.innerText || "").replace(/\s+/g, " ").trim();
++        return {
++          title: document.title,
++          url: location.href,
++          bodyTextLength: bodyText.length,
++          bodyText: bodyText.slice(0, 12_000),
++          scrollWidth: root.scrollWidth,
++          clientWidth: root.clientWidth,
++          horizontalOverflow: root.scrollWidth > root.clientWidth + 1,
++          background: getComputedStyle(document.body).backgroundColor,
++          codeBlockTheme: root.dataset.codeBlockTheme || "",
++        };
++      });
++      await page.screenshot({
++        path: path.join(
++          screenshotDir,
++          `${viewport.id}-${name}${colorScheme === "dark" ? "-dark" : ""}.png`,
++        ),
++        fullPage: false,
++      });
++      pageResults.push({
++        viewport,
++        colorScheme,
++        name,
++        route,
++        status: response?.status() ?? null,
++        ...metrics,
++      });
++    }
++  }
++}
++
++await page.emulateMedia({ colorScheme: "light" });
++await page.setViewportSize({ width: 1440, height: 900 });
++activeRoute = "desktop:model-selector";
++await page.goto(`${baseUrl}/chat/${encodeURIComponent(sessionId)}`, {
++  waitUntil: "domcontentloaded",
++});
++await page.waitForTimeout(1_500);
++
++activeRoute = "desktop:modelgo-promo";
++const promo = page.locator('[role="region"]').filter({ hasText: /ModelGo/i }).first();
++const promoVisible = await promo.isVisible().catch(() => false);
++let promoDismissed = false;
++let promoPersisted = false;
++if (promoVisible) {
++  await promo.getByRole("button").last().click();
++  await page.waitForTimeout(300);
++  promoDismissed = !(await promo.isVisible().catch(() => false));
++  await page.reload({ waitUntil: "domcontentloaded" });
++  await page.waitForTimeout(700);
++  promoPersisted =
++    (await page.evaluate(() =>
++      localStorage.getItem("deeptutor.modelgo_sidebar_promo_dismissed_v1"),
++    )) === "1";
++}
++
++activeRoute = "desktop:model-selector";
++const selector = page.locator('button[aria-label="Select model"]').first();
++const selectorVisible = await selector.isVisible().catch(() => false);
++let modelSwitched = false;
++let selectedLabel = "";
++if (selectorVisible) {
++  await selector.click();
++  const alt = page.locator('[aria-label*="R2 Alt Model"]').first();
++  if (await alt.isVisible().catch(() => false)) {
++    await alt.click();
++    await page.waitForTimeout(700);
++    selectedLabel = (await selector.innerText()).replace(/\s+/g, " ").trim();
++    modelSwitched =
++      selectedLabel.includes("R2 Alt Model") ||
++      selectedLabel.includes("r2-alt-model");
++  }
++}
++await page.screenshot({
++  path: path.join(screenshotDir, "desktop-model-selector.png"),
++  fullPage: false,
++});
++
++activeRoute = "desktop:sidebar-history";
++const sidebarHistory = page
++  .locator("aside")
++  .first()
++  .getByText(/R2 fixture model response/i)
++  .first();
++const sidebarHistoryVisible = await sidebarHistory.isVisible().catch(() => false);
++
++activeRoute = "desktop:notebook-code-theme";
++await page.evaluate(() => {
++  localStorage.setItem("deeptutor.code-block-theme", "dracula");
++});
++await page.reload({ waitUntil: "domcontentloaded" });
++await page.waitForTimeout(700);
++const hydratedCodeTheme = await page.evaluate(
++  () => document.documentElement.dataset.codeBlockTheme || "",
++);
++await page.screenshot({
++  path: path.join(screenshotDir, "desktop-notebook-code-theme.png"),
++  fullPage: false,
++});
++
++const blockingConsoleErrors = consoleErrors.filter(
++  (item) => !String(item.location?.url || "").endsWith("/favicon.ico"),
++);
++const sessionBody = pageResults.find(
++  (item) =>
++    item.viewport.id === "desktop" &&
++    item.colorScheme === "light" &&
++    item.name === "chat-history",
++)?.bodyText || "";
++const result = {
++  generatedAt: new Date().toISOString(),
++  baseUrl,
++  sessionId,
++  screenshots: screenshotDir,
++  pageCount: pageResults.length,
++  pages: pageResults,
++  interactions: {
++    selectorVisible,
++    modelSwitched,
++    selectedLabel,
++    sidebarHistoryVisible,
++    hydratedCodeTheme,
++    promoVisible,
++    promoDismissed,
++    promoPersisted,
++    sessionContainsFakeAnswer: sessionBody.includes("R2 fixture model response"),
++  },
++  consoleErrors,
++  blockingConsoleErrors,
++  pageErrors,
++  httpErrors,
++  failedRequests,
++  blockedExternalRequests,
++  unexpectedWebSockets,
++  passed:
++    pageResults.every(
++      (item) =>
++        item.status === 200 &&
++        item.bodyTextLength > 50 &&
++        !item.horizontalOverflow,
++    ) &&
++    selectorVisible &&
++    modelSwitched &&
++    sidebarHistoryVisible &&
++    hydratedCodeTheme === "dracula" &&
++    promoVisible &&
++    promoDismissed &&
++    promoPersisted &&
++    sessionBody.includes("R2 fixture model response") &&
++    blockingConsoleErrors.length === 0 &&
++    pageErrors.length === 0 &&
++    httpErrors.length === 0 &&
++    failedRequests.length === 0 &&
++    unexpectedWebSockets.length === 0,
++};
++writeFileSync(
++  path.join(outputDir, "ui-regression.json"),
++  `${JSON.stringify(result, null, 2)}\n`,
++  "utf8",
++);
++console.log(JSON.stringify({
++  passed: result.passed,
++  pageCount: result.pageCount,
++  interactions: result.interactions,
++  blockingConsoleErrors: result.blockingConsoleErrors.length,
++  pageErrors: result.pageErrors.length,
++  httpErrors: result.httpErrors.length,
++  failedRequests: result.failedRequests.length,
++  blockedExternalRequests: result.blockedExternalRequests.length,
++}));
++await browser.close();
++if (!result.passed) process.exitCode = 1;

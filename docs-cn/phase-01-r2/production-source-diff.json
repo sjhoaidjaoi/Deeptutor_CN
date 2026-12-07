@@ -1,0 +1,46 @@
+{
+  "from": "48a8718517638170cfd54a5c685ad0c7c84786c6",
+  "to_r2_code_commit": "d842cd2483a76a14f42a9c84c12f0330bab7e3ad",
+  "r2_code_commit": "d842cd24",
+  "scope": [
+    "deeptutor",
+    "deeptutor_cli",
+    "web/components",
+    "web/lib",
+    "web/app",
+    "web/proxy.ts",
+    "web/next.config.js"
+  ],
+  "stat": {
+    "files_changed": 19,
+    "insertions": 558,
+    "deletions": 95
+  },
+  "files": [
+    "M deeptutor/agents/math_animator/renderer.py",
+    "M deeptutor/core/turn_request.py",
+    "M deeptutor/learning/migration.py",
+    "M deeptutor/modules/lifecycle.py",
+    "M deeptutor/plugins/runtime.py",
+    "M deeptutor/reading/store.py",
+    "M deeptutor/runtime/process.py",
+    "M deeptutor/services/llm/provider_core/codebuddy_provider.py",
+    "M deeptutor/services/memory/snapshot/adapters.py",
+    "M deeptutor/services/session/sqlite_store.py",
+    "M deeptutor/services/settings/interface_settings.py",
+    "M deeptutor/services/singleflight_cache.py",
+    "M deeptutor/services/workspace/data_migration.py",
+    "M deeptutor/services/workspace/execution.py",
+    "A deeptutor/utils/sqlite_paths.py",
+    "M deeptutor/video_learning/invidious_account_storage.py",
+    "M web/components/chat/home/ModelSelector.tsx",
+    "M web/components/sidebar/ModelGoPromoCard.tsx",
+    "M web/next.config.js"
+  ],
+  "r2_production_change_scope": [
+    "deeptutor/runtime/process.py",
+    "deeptutor/plugins/runtime.py",
+    "deeptutor/modules/lifecycle.py",
+    "deeptutor/agents/math_animator/renderer.py"
+  ]
+}

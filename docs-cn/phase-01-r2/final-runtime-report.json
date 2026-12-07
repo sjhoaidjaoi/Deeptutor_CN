@@ -1,0 +1,431 @@
+{
+  "phase": "01-R2",
+  "recorded_at": "2026-12-07T16:06:54.410370+08:00",
+  "runtime_home": "C:\\Users\\wangiii\\Desktop\\DeepTutor-CN\\.pytest_tmp\\r2-runtime-acyczrfy",
+  "ports": {
+    "backend": 58323,
+    "frontend": 51801,
+    "fake_model": 51802
+  },
+  "credentials": "fixture-r2-model only; no real provider environment",
+  "fake_model_requests": [
+    {
+      "path": "/v1/chat/completions",
+      "stream": true,
+      "fixture_auth": true
+    },
+    {
+      "path": "/v1/chat/completions",
+      "stream": true,
+      "fixture_auth": true
+    },
+    {
+      "path": "/v1/chat/completions",
+      "stream": false,
+      "fixture_auth": true
+    },
+    {
+      "path": "/v1/chat/completions",
+      "stream": false,
+      "fixture_auth": true
+    },
+    {
+      "path": "/v1/chat/completions",
+      "stream": false,
+      "fixture_auth": true
+    },
+    {
+      "path": "/v1/chat/completions",
+      "stream": false,
+      "fixture_auth": true
+    }
+  ],
+  "stages": [],
+  "production_build": {
+    "dist_name": ".next-r2-r2-runtime-5a6ocufi",
+    "exit_code": 0,
+    "stdout": "reused isolated R2 build\n",
+    "stderr": ""
+  },
+  "processes": {
+    "backend_pid": 29316,
+    "frontend_pid": 45684,
+    "backend_log": "C:\\Users\\wangiii\\Desktop\\DeepTutor-CN\\.pytest_tmp\\r2-runtime-acyczrfy\\backend.log",
+    "frontend_log": "C:\\Users\\wangiii\\Desktop\\DeepTutor-CN\\.pytest_tmp\\r2-runtime-acyczrfy\\frontend.log"
+  },
+  "first_ready": {
+    "backend_status": 200,
+    "health": {
+      "status": "ready"
+    },
+    "frontend_status": 200,
+    "seconds": 3.772
+  },
+  "api": {
+    "health_status": 200,
+    "openapi_status": 200,
+    "openapi_path_count": 621,
+    "sessions_status": 200,
+    "sessions_before": 0
+  },
+  "turn": {
+    "session_id": "unified_1796630819325_5fb425f6",
+    "turn_id": "turn_1796630819387_4ce60a9d5f",
+    "event_count": 8,
+    "types": [
+      "session",
+      "stage_start",
+      "progress",
+      "content",
+      "progress",
+      "stage_end",
+      "result",
+      "done"
+    ],
+    "events": [
+      {
+        "type": "session",
+        "source": "turn_runtime",
+        "stage": "",
+        "content": "",
+        "metadata": {
+          "session_id": "unified_1796630819325_5fb425f6",
+          "turn_id": "turn_1796630819387_4ce60a9d5f"
+        },
+        "session_id": "unified_1796630819325_5fb425f6",
+        "turn_id": "turn_1796630819387_4ce60a9d5f",
+        "seq": 1,
+        "timestamp": 1796630819.4015784,
+        "protocol_version": "2.0"
+      },
+      {
+        "type": "stage_start",
+        "source": "chat",
+        "stage": "responding",
+        "content": "",
+        "metadata": {},
+        "session_id": "unified_1796630819325_5fb425f6",
+        "turn_id": "turn_1796630819387_4ce60a9d5f",
+        "seq": 2,
+        "timestamp": 1796630820.3696005,
+        "protocol_version": "2.0"
+      },
+      {
+        "type": "progress",
+        "source": "chat",
+        "stage": "responding",
+        "content": "Exploring",
+        "metadata": {
+          "current": 0,
+          "total": 0,
+          "call_id": "chat-responding-7e0f36f05d",
+          "phase": "responding",
+          "label": "Exploring",
+          "call_kind": "agent_loop_round",
+          "trace_id": "chat-responding-7e0f36f05d",
+          "trace_role": "explore",
+          "trace_group": "stage",
+          "trace_kind": "call_status",
+          "call_state": "running"
+        },
+        "session_id": "unified_1796630819325_5fb425f6",
+        "turn_id": "turn_1796630819387_4ce60a9d5f",
+        "seq": 3,
+        "timestamp": 1796630820.4187171,
+        "protocol_version": "2.0"
+      },
+      {
+        "type": "content",
+        "source": "chat",
+        "stage": "responding",
+        "content": "R2 fixture model response",
+        "metadata": {
+          "call_id": "chat-responding-7e0f36f05d",
+          "phase": "responding",
+          "label": "Exploring",
+          "call_kind": "agent_loop_round",
+          "trace_id": "chat-responding-7e0f36f05d",
+          "trace_role": "explore",
+          "trace_group": "stage",
+          "request_cache": {
+            "first_change": "first_observed_request",
+            "shared_prefix_messages": 0
+          },
+          "trace_kind": "llm_chunk"
+        },
+        "session_id": "unified_1796630819325_5fb425f6",
+        "turn_id": "turn_1796630819387_4ce60a9d5f",
+        "seq": 4,
+        "timestamp": 1796630820.4969559,
+        "protocol_version": "2.0"
+      },
+      {
+        "type": "progress",
+        "source": "chat",
+        "stage": "responding",
+        "content": "",
+        "metadata": {
+          "current": 0,
+          "total": 0,
+          "call_id": "chat-responding-7e0f36f05d",
+          "phase": "responding",
+          "label": "Exploring",
+          "call_kind": "agent_loop_round",
+          "trace_id": "chat-responding-7e0f36f05d",
+          "trace_role": "explore",
+          "trace_group": "stage",
+          "request_cache": {
+            "first_change": "first_observed_request",
+            "shared_prefix_messages": 0
+          },
+          "trace_kind": "call_status",
+          "call_state": "complete",
+          "call_role": "finish",
+          "answer_visible": true,
+          "finish_reason": "stop",
+          "requested_max_tokens": 8000,
+          "usage_reported": true,
+          "output_chars": 25,
+          "reasoning_chars": 0,
+          "content_chars": 25,
+          "tool_call_chars": 0,
+          "tool_call_count": 0,
+          "prompt_tokens": 8,
+          "completion_tokens": 4,
+          "total_tokens": 12,
+          "reasoning_tokens": "unavailable"
+        },
+        "session_id": "unified_1796630819325_5fb425f6",
+        "turn_id": "turn_1796630819387_4ce60a9d5f",
+        "seq": 5,
+        "timestamp": 1796630820.5140736,
+        "protocol_version": "2.0"
+      },
+      {
+        "type": "stage_end",
+        "source": "chat",
+        "stage": "responding",
+        "content": "",
+        "metadata": {},
+        "session_id": "unified_1796630819325_5fb425f6",
+        "turn_id": "turn_1796630819387_4ce60a9d5f",
+        "seq": 6,
+        "timestamp": 1796630820.5271463,
+        "protocol_version": "2.0"
+      },
+      {
+        "type": "result",
+        "source": "chat",
+        "stage": "",
+        "content": "",
+        "metadata": {
+          "response": "R2 fixture model response",
+          "completed": true,
+          "engine": "agent_loop",
+          "scheduler": "python",
+          "rounds": 1,
+          "settlement_rounds": 0,
+          "tool_steps": 0,
+          "metadata": {
+            "context_budget": {
+              "window": 16384,
+              "window_estimated": true,
+              "used_tokens": 2850,
+              "free_tokens": 13534,
+              "model": "r2-fixture-model",
+              "counter": "heuristic",
+              "deferred_tool_count": 4,
+              "segments": [
+                {
+                  "key": "messages",
+                  "tokens": 1026
+                },
+                {
+                  "key": "system_prompt",
+                  "tokens": 949
+                },
+                {
+                  "key": "skills",
+                  "tokens": 411
+                },
+                {
+                  "key": "workspace",
+                  "tokens": 246
+                },
+                {
+                  "key": "capability",
+                  "tokens": 218
+                }
+              ]
+            },
+            "cost_summary": {
+              "total_cost_usd": 3.6e-06,
+              "total_tokens": 12,
+              "total_calls": 1,
+              "prompt_tokens": 8,
+              "completion_tokens": 4
+            },
+            "usage_summary": {
+              "prompt_tokens": 8,
+              "completion_tokens": 4,
+              "total_tokens": 12,
+              "cache_read_input_tokens": 0,
+              "cache_creation_input_tokens": 0,
+              "reasoning_tokens": 0,
+              "duration_seconds": 0.07086680000065826,
+              "total_calls": 1,
+              "cache_reported_calls": 0,
+              "cache_input_tokens": 0,
+              "cache_hit_rate": null,
+              "ttft_seconds": 0.06831000000238419,
+              "ttft_calls": 1,
+              "generation_seconds": 0,
+              "timed_completion_tokens": 0,
+              "tokens_per_second": null,
+              "estimated_calls": 0,
+              "call_details": [
+                {
+                  "call_id": "4313f95607a546a891e7059ddb089ce9",
+                  "prompt_tokens": 8,
+                  "completion_tokens": 4,
+                  "total_tokens": 12,
+                  "model": "r2-fixture-model",
+                  "provider": "openai",
+                  "status": "completed",
+                  "estimated": false,
+                  "duration_seconds": 0.07086680000065826,
+                  "ttft_seconds": 0.06831000000238419,
+                  "generation_seconds": null,
+                  "tokens_per_second": null,
+                  "cache_hit_rate": null
+                }
+              ]
+            }
+          }
+        },
+        "session_id": "unified_1796630819325_5fb425f6",
+        "turn_id": "turn_1796630819387_4ce60a9d5f",
+        "seq": 7,
+        "timestamp": 1796630820.5273829,
+        "protocol_version": "2.0"
+      },
+      {
+        "type": "done",
+        "source": "chat",
+        "stage": "",
+        "content": "",
+        "metadata": {
+          "status": "completed",
+          "usage_summary": {
+            "prompt_tokens": 8,
+            "completion_tokens": 4,
+            "total_tokens": 12,
+            "cache_read_input_tokens": 0,
+            "cache_creation_input_tokens": 0,
+            "reasoning_tokens": 0,
+            "duration_seconds": 0.07086680000065826,
+            "total_calls": 1,
+            "cache_reported_calls": 0,
+            "cache_input_tokens": 0,
+            "cache_hit_rate": null,
+            "ttft_seconds": 0.06831000000238419,
+            "ttft_calls": 1,
+            "generation_seconds": 0,
+            "timed_completion_tokens": 0,
+            "tokens_per_second": null,
+            "estimated_calls": 0,
+            "call_details": [
+              {
+                "call_id": "4313f95607a546a891e7059ddb089ce9",
+                "prompt_tokens": 8,
+                "completion_tokens": 4,
+                "total_tokens": 12,
+                "model": "r2-fixture-model",
+                "provider": "openai",
+                "status": "completed",
+                "estimated": false,
+                "duration_seconds": 0.07086680000065826,
+                "ttft_seconds": 0.06831000000238419,
+                "generation_seconds": null,
+                "tokens_per_second": null,
+                "cache_hit_rate": null
+              }
+            ]
+          },
+          "user_message_id": 1,
+          "assistant_message_id": 2
+        },
+        "session_id": "unified_1796630819325_5fb425f6",
+        "turn_id": "turn_1796630819387_4ce60a9d5f",
+        "seq": 8,
+        "timestamp": 1796630820.5274208,
+        "protocol_version": "2.0"
+      }
+    ]
+  },
+  "ui": {
+    "exit_code": 0,
+    "passed": true,
+    "page_count": 52,
+    "interactions": {
+      "selectorVisible": true,
+      "modelSwitched": true,
+      "selectedLabel": "r2-alt-model",
+      "sidebarHistoryVisible": true,
+      "hydratedCodeTheme": "dracula",
+      "promoVisible": true,
+      "promoDismissed": true,
+      "promoPersisted": true,
+      "sessionContainsFakeAnswer": true
+    },
+    "blocked_external_requests": 0
+  },
+  "stop": [
+    {
+      "name": "frontend",
+      "before_exit": null,
+      "after_exit": 1
+    },
+    {
+      "name": "backend",
+      "before_exit": null,
+      "after_exit": 1
+    }
+  ],
+  "restart_processes": {
+    "backend_pid": 59872,
+    "frontend_pid": 62240,
+    "backend_log": "C:\\Users\\wangiii\\Desktop\\DeepTutor-CN\\.pytest_tmp\\r2-runtime-acyczrfy\\backend.log",
+    "frontend_log": "C:\\Users\\wangiii\\Desktop\\DeepTutor-CN\\.pytest_tmp\\r2-runtime-acyczrfy\\frontend.log"
+  },
+  "second_ready": {
+    "backend_status": 200,
+    "health": {
+      "status": "ready"
+    },
+    "frontend_status": 200,
+    "seconds": 3.745
+  },
+  "persistence": {
+    "detail_status": 200,
+    "history_status": 200,
+    "session_found": true,
+    "sqlite_exists": true,
+    "sqlite_bytes": 241664,
+    "message_count": 2
+  },
+  "final_stop": [
+    {
+      "name": "frontend",
+      "before_exit": null,
+      "after_exit": 1
+    },
+    {
+      "name": "backend",
+      "before_exit": null,
+      "after_exit": 1
+    }
+  ],
+  "fake_model_rejected_auth": 0,
+  "passed": true
+}

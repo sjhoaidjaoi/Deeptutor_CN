@@ -1,0 +1,122 @@
+{
+  "phase": "01-R2",
+  "recorded_at": "2026-12-07T14:58:05.376101+08:00",
+  "mode": "R2_LOOPBACK_ONLY",
+  "source": "C:\\Users\\wangiii\\Desktop\\DeepTutor-CN",
+  "command_cwd": "C:\\Users\\wangiii\\Desktop\\DeepTutor-CN",
+  "node_count_requested": 15,
+  "groups": {
+    "WINDOWS_SYMLINK_PRIVILEGE": [
+      "tests/api/test_output_files.py::test_symlink_outside_user_root_is_rejected",
+      "tests/api/test_output_files.py::test_absolute_parent_and_symlink_escapes_are_rejected",
+      "tests/api/test_render_storage.py::test_symlinks_never_delete_the_target[media]",
+      "tests/api/test_render_storage.py::test_symlinks_never_delete_the_target[child]",
+      "tests/api/test_render_storage.py::test_symlinks_never_delete_the_target[artifact-parent]",
+      "tests/api/test_render_storage.py::test_chat_output_actions_reject_symlinked_paths",
+      "tests/plugins/test_frontend.py::test_frontend_asset_resolution_rejects_symlinks",
+      "tests/services/rag/test_exercise_scope.py::ExerciseScopeTests::test_scope_cannot_read_outside_raw",
+      "tests/services/rag/test_lightrag_ingress.py::test_bundle_payload_rejects_a_symlinked_parent",
+      "tests/services/rag/test_lightrag_ingress.py::test_source_and_assets_reject_links",
+      "tests/services/rag/test_source_visual_grounding.py::test_source_access_is_bounded_to_managed_kb",
+      "tests/services/sandbox/test_sandbox.py::test_bwrap_mounts_only_the_uv_python_runtime_roots",
+      "tests/services/sandbox/test_sandbox.py::test_runner_server_rejects_workdir_outside_allowed_roots",
+      "tests/services/skill/test_skill_hub.py::test_install_tree_skips_disallowed_files_and_rejects_symlinks",
+      "tests/services/workspace/test_data_migration.py::test_export_checksums_and_symlink_exclusion"
+    ]
+  },
+  "excluded_groups": {
+    "APPCONTAINER_PROCESS_START": [
+      "tests/api/test_lifespan_environment_lease.py::test_lifespan_releases_environment_after_migration_failure",
+      "tests/modules/test_isolated_features.py::test_feature_without_unrelated_modules[core]",
+      "tests/modules/test_isolated_features.py::test_feature_without_unrelated_modules[questions]",
+      "tests/modules/test_isolated_features.py::test_feature_without_unrelated_modules[research]",
+      "tests/runtime/coordination/test_journal_recovery.py::test_other_process_turn_survives_server_recovery_then_recovers_after_exit[queued]",
+      "tests/runtime/coordination/test_journal_recovery.py::test_other_process_turn_survives_server_recovery_then_recovers_after_exit[running]",
+      "tests/runtime/coordination/test_journal_recovery.py::test_other_process_turn_survives_server_recovery_then_recovers_after_exit[waiting_input]",
+      "tests/runtime/test_launcher_import_origin.py::test_backend_imports_launcher_installation_despite_stale_runtime_home[1]",
+      "tests/runtime/test_launcher_import_origin.py::test_backend_imports_launcher_installation_despite_stale_runtime_home[2]",
+      "tests/services/session/test_turn_repository.py::test_only_one_process_can_begin_an_active_turn_per_session"
+    ],
+    "OFFLINE_LOOPBACK_DENIED": [
+      "tests/runtime/test_launcher.py::test_loopback_health_checks_ignore_configured_proxy",
+      "tests/services/codex_auth/test_oauth.py::test_loopback_accepts_callback_without_echoing_secrets",
+      "tests/services/codex_auth/test_oauth.py::test_loopback_ignores_wrong_path_then_accepts_oauth_error",
+      "tests/services/codex_auth/test_oauth.py::test_loopback_rejects_invalid_state_then_accepts_correct_callback",
+      "tests/services/codex_auth/test_oauth.py::test_loopback_returns_conflict_when_callback_cannot_be_submitted",
+      "tests/services/llm/test_anthropic_redacted_thinking.py::test_real_sdk_tool_followup_keeps_encrypted_data[False]",
+      "tests/services/llm/test_anthropic_redacted_thinking.py::test_real_sdk_tool_followup_keeps_encrypted_data[True]",
+      "tests/services/llm/test_anthropic_tool_choice_none.py::test_default_sdk_sends_explicit_none_on_the_wire[None-False]",
+      "tests/services/llm/test_anthropic_tool_choice_none.py::test_default_sdk_sends_explicit_none_on_the_wire[None-True]",
+      "tests/services/llm/test_anthropic_tool_choice_none.py::test_default_sdk_sends_explicit_none_on_the_wire[high-False]",
+      "tests/services/llm/test_anthropic_tool_choice_none.py::test_default_sdk_sends_explicit_none_on_the_wire[high-True]",
+      "tests/services/mcp/test_tool_pagination.py::test_later_page_tools_are_registered_and_callable",
+      "tests/services/mcp/test_tool_pagination.py::test_probe_reports_tools_from_every_page",
+      "tests/services/mcp/test_tool_pagination.py::test_tool_filters_also_apply_to_later_pages",
+      "tests/services/mcp/test_tool_pagination.py::test_single_page_servers_need_no_extra_request[single]",
+      "tests/services/mcp/test_tool_pagination.py::test_single_page_servers_need_no_extra_request[empty_cursor]",
+      "tests/services/mcp/test_tool_pagination.py::test_incomplete_listing_does_not_publish_partial_tools[error-manager]",
+      "tests/services/mcp/test_tool_pagination.py::test_incomplete_listing_does_not_publish_partial_tools[error-probe]",
+      "tests/services/mcp/test_tool_pagination.py::test_incomplete_listing_does_not_publish_partial_tools[cycle-manager]",
+      "tests/services/mcp/test_tool_pagination.py::test_incomplete_listing_does_not_publish_partial_tools[cycle-probe]",
+      "tests/services/mcp/test_tool_pagination.py::test_slow_later_page_stays_within_the_discovery_timeout[manager]",
+      "tests/services/mcp/test_tool_pagination.py::test_slow_later_page_stays_within_the_discovery_timeout[probe]",
+      "tests/services/mcp/test_tool_pagination.py::test_cancelling_connect_closes_discovery_without_publishing_tools",
+      "tests/services/skill/test_skill_login.py::test_run_login_captures_token_and_rejects_bad_state",
+      "tests/services/test_video_poll_budget.py::test_real_tcp_cancellation_closes_inflight_poll_request[AsyncTaskVideogenAdapter]",
+      "tests/services/test_video_poll_budget.py::test_real_tcp_cancellation_closes_inflight_poll_request[DashScopeVideogenAdapter]",
+      "tests/services/test_video_poll_budget.py::test_real_tcp_cancellation_closes_inflight_poll_request[XaiVideogenAdapter]"
+    ],
+    "GIT_MSYS_NAMESPACE": [
+      "tests/scripts/test_update.py::test_update_fast_forwards_the_current_non_main_branch",
+      "tests/scripts/test_update.py::test_update_refuses_tracked_local_changes",
+      "tests/scripts/test_update.py::test_update_refuses_diverged_branches"
+    ],
+    "APPCONTAINER_PIPE_EOF": [
+      "tests/services/test_acp_backend.py::test_real_agent_with_closed_stdout_is_reaped"
+    ],
+    "LEARNING_LOCK_RACE_FIXED_AFTER_FULL": [
+      "deeptutor/learning/tests/test_v2_migration.py::test_process_concurrent_initialization_creates_one_archive"
+    ]
+  },
+  "exit_code": 1,
+  "timed_out": false,
+  "seconds": 7.624,
+  "log": "docs-cn\\phase-01-r2\\logs\\symlink-only\\residual-python.log",
+  "scratch": "C:\\Users\\wangiii\\Desktop\\DeepTutor-CN\\.pytest_tmp\\r2-targeted-75bxx0uh",
+  "import_path": "deeptutor\\__init__.py",
+  "collected": 15,
+  "executed": 15,
+  "status_counts": {
+    "failed": 15
+  },
+  "collection_skips": [],
+  "collection_errors": [],
+  "subtests": {},
+  "missing_node_ids": [],
+  "statuses": {
+    "tests/api/test_output_files.py::test_symlink_outside_user_root_is_rejected": "failed",
+    "tests/api/test_output_files.py::test_absolute_parent_and_symlink_escapes_are_rejected": "failed",
+    "tests/api/test_render_storage.py::test_symlinks_never_delete_the_target[media]": "failed",
+    "tests/api/test_render_storage.py::test_symlinks_never_delete_the_target[child]": "failed",
+    "tests/api/test_render_storage.py::test_symlinks_never_delete_the_target[artifact-parent]": "failed",
+    "tests/api/test_render_storage.py::test_chat_output_actions_reject_symlinked_paths": "failed",
+    "tests/plugins/test_frontend.py::test_frontend_asset_resolution_rejects_symlinks": "failed",
+    "tests/services/rag/test_exercise_scope.py::ExerciseScopeTests::test_scope_cannot_read_outside_raw": "failed",
+    "tests/services/rag/test_lightrag_ingress.py::test_bundle_payload_rejects_a_symlinked_parent": "failed",
+    "tests/services/rag/test_lightrag_ingress.py::test_source_and_assets_reject_links": "failed",
+    "tests/services/rag/test_source_visual_grounding.py::test_source_access_is_bounded_to_managed_kb": "failed",
+    "tests/services/sandbox/test_sandbox.py::test_bwrap_mounts_only_the_uv_python_runtime_roots": "failed",
+    "tests/services/sandbox/test_sandbox.py::test_runner_server_rejects_workdir_outside_allowed_roots": "failed",
+    "tests/services/skill/test_skill_hub.py::test_install_tree_skips_disallowed_files_and_rejects_symlinks": "failed",
+    "tests/services/workspace/test_data_migration.py::test_export_checksums_and_symlink_exclusion": "failed"
+  },
+  "summary_lines": [
+    "15 failed in 6.31s"
+  ],
+  "network_guard": {
+    "python": "non-loopback connect/connect_ex/sendto/getaddrinfo denied",
+    "credentials": "allow-list process environment; provider and proxy variables removed",
+    "native_processes": "not OS-enclosed in this fallback; selected node IDs use local Git/Python fixtures only",
+    "provider_contacted_by_runner": false
+  }
+}

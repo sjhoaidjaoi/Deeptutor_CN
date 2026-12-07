@@ -1,0 +1,73 @@
+{
+  "phase": "01-R2",
+  "recorded_at": "2026-12-07T16:11:30+08:00",
+  "status": "BLOCKED",
+  "selected_normal_user_process": {
+    "appcontainer": false,
+    "integrity_sid": "S-1-16-8192",
+    "symlink": {
+      "status": "BLOCKED",
+      "error": "WinError 1314: account lacks symbolic-link creation capability"
+    },
+    "python_loopback": {
+      "ipv4": "PASS",
+      "ipv6": "PASS"
+    },
+    "node_loopback": {
+      "ipv4": "PASS",
+      "ipv6": "PASS"
+    },
+    "http_loopback": "PASS",
+    "python_subprocess": "PASS",
+    "git_subprocess": "PASS",
+    "isolated_headless_chrome": "PASS",
+    "external_test_net_probe": {
+      "target": "192.0.2.1:9",
+      "provider_contacted": false,
+      "latest_observation": "TimeoutError",
+      "earlier_observation_in_same_session": "CONNECTED",
+      "reliable_os_level_egress_denial": false
+    }
+  },
+  "historical_appcontainer": {
+    "network_capabilities": [],
+    "ipv4_loopback": "BLOCKED",
+    "ipv6_loopback": "BLOCKED",
+    "symlink": "BLOCKED",
+    "browser": "BLOCKED"
+  },
+  "r2_fallback_boundary": {
+    "independent_process": true,
+    "independent_deeptutor_home": true,
+    "independent_sqlite": true,
+    "independent_model_catalog": true,
+    "fixture_credential_only": true,
+    "local_fake_model": true,
+    "python_non_loopback_guard": true,
+    "node_non_loopback_guard": true,
+    "browser_non_local_request_block": true,
+    "single_os_enclosed_boundary_for_every_native_child": false
+  },
+  "existing_isolation_products": {
+    "wsl": "UNAVAILABLE_OR_ACCESS_DENIED",
+    "docker": "NOT_INSTALLED",
+    "windows_sandbox_or_hyperv": "STATE_NOT_QUERYABLE_WITHOUT_ELEVATION",
+    "developer_mode": "OFF"
+  },
+  "blocking_conditions": [
+    "Developer Mode is off, so real symbolic-link fixtures still fail with WinError 1314.",
+    "No existing VM/container environment was available for a single process boundary that allows loopback while reliably denying all external egress.",
+    "The harmless external probe changed behavior between attempts, so it cannot be used as an OS-level guarantee."
+  ],
+  "minimal_user_actions_to_resume": [
+    "Enable Windows Developer Mode or provide an isolated Windows VM whose account can create symlinks.",
+    "Run the remaining symlink group in an approved ordinary-user test process with provider credentials stripped.",
+    "For a fully unified network boundary, provide an existing no-external-network VM or approve a scoped test environment; do not grant unrestricted network access."
+  ],
+  "evidence": [
+    "environment-preflight-unsandboxed.json",
+    "symlink-results.json",
+    "residual-test-results.json",
+    "final-runtime-report.json"
+  ]
+}

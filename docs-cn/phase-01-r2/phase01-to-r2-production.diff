@@ -1,0 +1,1120 @@
+diff --git a/deeptutor/agents/math_animator/renderer.py b/deeptutor/agents/math_animator/renderer.py
+index 6e53dd3a..e9165476 100644
+--- a/deeptutor/agents/math_animator/renderer.py
++++ b/deeptutor/agents/math_animator/renderer.py
+@@ -174,6 +174,9 @@ class ManimRenderService:
+             stderr=subprocess.PIPE,
+             start_new_session=os.name != "nt",
+         )
++        from deeptutor.runtime.process import bind_process_tree
++
++        bind_process_tree(process)
+ 
+         _SENTINEL = None
+         queue: asyncio.Queue[tuple[str, str] | None] = asyncio.Queue()
+@@ -213,6 +216,9 @@ class ManimRenderService:
+             await asyncio.to_thread(kill_process_tree, process.pid)
+             await asyncio.to_thread(process.wait)
+             raise
++        from deeptutor.runtime.process import release_process_tree
++
++        release_process_tree(process.pid)
+         await self._emit_progress(f"Manim process finished with exit code {return_code}.", raw=True)
+         if return_code != 0:
+             detail = trim_error_message(
+diff --git a/deeptutor/core/turn_request.py b/deeptutor/core/turn_request.py
+index b771711f..91ab59c9 100644
+--- a/deeptutor/core/turn_request.py
++++ b/deeptutor/core/turn_request.py
+@@ -280,7 +280,15 @@ class TurnRequest(BaseModel):
+ 
+         if (
+             self.content.strip()
+-            or self.attachments
++            or any(
++                attachment.type.strip()
++                and (
++                    (attachment.url or "").strip()
++                    or (attachment.base64 or "").strip()
++                    or ((attachment.id or "").strip() and (attachment.filename or "").strip())
++                )
++                for attachment in self.attachments
++            )
+             or self.note_generation is not None
+             or self.regenerate
+         ):
+diff --git a/deeptutor/learning/migration.py b/deeptutor/learning/migration.py
+index c9b552a1..7ad9e4fd 100644
+--- a/deeptutor/learning/migration.py
++++ b/deeptutor/learning/migration.py
+@@ -26,6 +26,7 @@ import time
+ import uuid
+ 
+ from deeptutor.services.file_io import atomic_write_text
++from deeptutor.utils.sqlite_paths import readonly_uri
+ 
+ logger = logging.getLogger(__name__)
+ 
+@@ -71,8 +72,7 @@ def _checkpoint_database(path: Path) -> None:
+ def _row_counts(path: Path) -> dict[str, int]:
+     if not path.exists():
+         return {}
+-    uri = f"file:{path.resolve().as_posix()}?mode=ro"
+-    conn = sqlite3.connect(uri, uri=True)
++    conn = sqlite3.connect(readonly_uri(path), uri=True)
+     try:
+         existing = {
+             str(row[0])
+@@ -119,15 +119,21 @@ def _process_lock(root: Path):
+ 
+     root.mkdir(parents=True, exist_ok=True)
+     lock_path = root / _LOCK_NAME
+-    with lock_path.open("a+b") as handle:
++    # Keep this unbuffered: a buffered flush on a byte-range-locked file is
++    # rejected by some restricted Windows tokens even though the write itself
++    # succeeded, which made concurrent first-run migration fail spuriously.
++    with lock_path.open("a+b", buffering=0) as handle:
+         if sys.platform == "win32":  # pragma: no cover - exercised by Windows builds
+             import msvcrt
+ 
+-            if handle.tell() == 0:
+-                handle.write(b"\0")
+-                handle.flush()
+             handle.seek(0)
++            # Lock before initializing the sentinel byte. Otherwise concurrent
++            # first starts all observe an empty file and race to extend it.
+             msvcrt.locking(handle.fileno(), msvcrt.LK_LOCK, 1)
++            if handle.seek(0, os.SEEK_END) == 0:
++                handle.seek(0)
++                handle.write(b"\0")
++            handle.seek(0)
+             try:
+                 yield
+             finally:
+diff --git a/deeptutor/modules/lifecycle.py b/deeptutor/modules/lifecycle.py
+index 260a567d..8ed6223d 100644
+--- a/deeptutor/modules/lifecycle.py
++++ b/deeptutor/modules/lifecycle.py
+@@ -268,6 +268,9 @@ def _pip(argv: list[str]) -> str:
+             text=True,
+             start_new_session=os.name != "nt",
+         )
++        from deeptutor.runtime.process import bind_process_tree
++
++        bind_process_tree(process)
+         try:
+             stdout, stderr = process.communicate(timeout=900)
+         except BaseException:
+@@ -276,6 +279,10 @@ def _pip(argv: list[str]) -> str:
+             kill_process_tree(process.pid)
+             process.communicate()
+             raise
++        else:
++            from deeptutor.runtime.process import release_process_tree
++
++            release_process_tree(process.pid)
+     except OSError as exc:
+         raise ModuleLifecycleError(str(exc)) from exc
+     if process.returncode:
+diff --git a/deeptutor/plugins/runtime.py b/deeptutor/plugins/runtime.py
+index 9f25c777..d42d15b6 100644
+--- a/deeptutor/plugins/runtime.py
++++ b/deeptutor/plugins/runtime.py
+@@ -145,6 +145,9 @@ class _WorkerClient:
+             start_new_session=os.name != "nt",
+             limit=1024 * 1024,
+         )
++        from deeptutor.runtime.process import bind_process_tree
++
++        bind_process_tree(process)
+         stderr = bytearray()
+ 
+         async def drain_errors():
+@@ -748,6 +751,9 @@ def _run_worker(argv, *, input, env, cwd):
+         cwd=cwd,
+         start_new_session=os.name != "nt",
+     )
++    from deeptutor.runtime.process import bind_process_tree
++
++    bind_process_tree(process)
+     buffers = {"stdout": bytearray(), "stderr": bytearray()}
+     overflow = threading.Event()
+ 
+@@ -805,6 +811,9 @@ def _run_worker(argv, *, input, env, cwd):
+             stop()
+     if overflow.is_set() or any(thread.is_alive() for thread in threads):
+         raise PluginRuntimeError("Plugin worker exceeded its output/process budget.")
++    from deeptutor.runtime.process import release_process_tree
++
++    release_process_tree(process.pid)
+     return SimpleNamespace(
+         returncode=process.returncode,
+         stdout=buffers["stdout"].decode("utf-8", "replace"),
+diff --git a/deeptutor/reading/store.py b/deeptutor/reading/store.py
+index 0ec92707..ef2b2668 100644
+--- a/deeptutor/reading/store.py
++++ b/deeptutor/reading/store.py
+@@ -96,6 +96,20 @@ _ID_LENGTH = 16
+ MAX_READ_CHARS = 60_000
+ 
+ 
++def _replace_entry(source: Path, target: Path) -> None:
++    """Replace a file or directory, tolerating transient Windows share locks."""
++    delay = 0.05
++    for attempt in range(6):
++        try:
++            os.replace(source, target)
++            return
++        except PermissionError:
++            if attempt == 5:
++                raise
++            time.sleep(delay)
++            delay = min(delay * 2, 0.8)
++
++
+ def _normalise_selector_text(value: str) -> str:
+     return re.sub(r"\s+", " ", value).strip()
+ 
+@@ -432,12 +446,12 @@ class ReadingStore:
+             # error; readers never observe a half-written unit set.
+             try:
+                 if material_dir.exists():
+-                    os.replace(material_dir, backup_dir)
++                    _replace_entry(material_dir, backup_dir)
+                 try:
+-                    os.replace(stage_dir, material_dir)
++                    _replace_entry(stage_dir, material_dir)
+                 except Exception:
+                     if backup_dir.exists() and not material_dir.exists():
+-                        os.replace(backup_dir, material_dir)
++                        _replace_entry(backup_dir, material_dir)
+                     raise
+             finally:
+                 shutil.rmtree(stage_dir, ignore_errors=True)
+@@ -597,12 +611,12 @@ class ReadingStore:
+ 
+             try:
+                 if material_dir.exists():
+-                    os.replace(material_dir, backup_dir)
++                    _replace_entry(material_dir, backup_dir)
+                 try:
+-                    os.replace(stage_dir, material_dir)
++                    _replace_entry(stage_dir, material_dir)
+                 except Exception:
+                     if backup_dir.exists() and not material_dir.exists():
+-                        os.replace(backup_dir, material_dir)
++                        _replace_entry(backup_dir, material_dir)
+                     raise
+             finally:
+                 shutil.rmtree(stage_dir, ignore_errors=True)
+@@ -760,12 +774,12 @@ class ReadingStore:
+                 self._reanchor_annotations(stage_dir, manifest.revision)
+             try:
+                 if material_dir.exists():
+-                    os.replace(material_dir, backup_dir)
++                    _replace_entry(material_dir, backup_dir)
+                 try:
+-                    os.replace(stage_dir, material_dir)
++                    _replace_entry(stage_dir, material_dir)
+                 except Exception:
+                     if backup_dir.exists() and not material_dir.exists():
+-                        os.replace(backup_dir, material_dir)
++                        _replace_entry(backup_dir, material_dir)
+                     raise
+             finally:
+                 shutil.rmtree(stage_dir, ignore_errors=True)
+@@ -1173,11 +1187,11 @@ class ReadingStore:
+             return
+         staged_dir = self.root / f".{material_id}.{uuid.uuid4().hex[:8]}.deleting"
+         with self._locked(material_id):
+-            os.replace(material_dir, staged_dir)
++            _replace_entry(material_dir, staged_dir)
+             try:
+                 yield True
+             except BaseException:
+-                os.replace(staged_dir, material_dir)
++                _replace_entry(staged_dir, material_dir)
+                 raise
+             else:
+                 shutil.rmtree(staged_dir, ignore_errors=True)
+@@ -1592,6 +1606,8 @@ def _safe_filename(name: str, *, fallback: str) -> str:
+ def _guess_mime(filename: str) -> str:
+     import mimetypes
+ 
++    if Path(filename).suffix.lower() == ".epub":
++        return "application/epub+zip"
+     mime, _ = mimetypes.guess_type(filename)
+     return mime or "application/octet-stream"
+ 
+diff --git a/deeptutor/runtime/process.py b/deeptutor/runtime/process.py
+index 99fd8519..f265bd83 100644
+--- a/deeptutor/runtime/process.py
++++ b/deeptutor/runtime/process.py
+@@ -10,6 +10,143 @@ import time
+ from typing import Literal
+ 
+ 
++_WINDOWS_JOBS: dict[int, int] = {}
++
++
++def bind_process_tree(process: object) -> bool:
++    """Bind a just-started Windows process to an owned kill-on-close Job.
++
++    A PID-only snapshot cannot identify grandchildren after Windows reparents
++    them on parent exit. The Job retains that ownership in the kernel. Callers
++    should invoke this immediately after ``Popen`` returns and before waiting.
++    """
++    if sys.platform != "win32":
++        return False
++    pid = getattr(process, "pid", None)
++    if type(pid) is not int or pid <= 0:
++        return False
++    existing = _WINDOWS_JOBS.pop(pid, None)
++    if existing:
++        _close_windows_handle(existing)
++    try:
++        import ctypes
++        from ctypes import wintypes
++
++        win_dll = getattr(ctypes, "WinDLL", None)
++        if win_dll is None:
++            return False
++        kernel32 = win_dll("kernel32", use_last_error=True)
++        kernel32.CreateJobObjectW.argtypes = (ctypes.c_void_p, wintypes.LPCWSTR)
++        kernel32.CreateJobObjectW.restype = ctypes.c_void_p
++        kernel32.SetInformationJobObject.argtypes = (
++            ctypes.c_void_p,
++            ctypes.c_int,
++            ctypes.c_void_p,
++            wintypes.DWORD,
++        )
++        kernel32.SetInformationJobObject.restype = wintypes.BOOL
++        kernel32.OpenProcess.argtypes = (
++            wintypes.DWORD,
++            wintypes.BOOL,
++            wintypes.DWORD,
++        )
++        kernel32.OpenProcess.restype = ctypes.c_void_p
++        kernel32.AssignProcessToJobObject.argtypes = (ctypes.c_void_p, ctypes.c_void_p)
++        kernel32.AssignProcessToJobObject.restype = wintypes.BOOL
++        kernel32.CloseHandle.argtypes = (ctypes.c_void_p,)
++        kernel32.CloseHandle.restype = wintypes.BOOL
++
++        class IoCounters(ctypes.Structure):
++            _fields_ = [
++                ("ReadOperationCount", ctypes.c_ulonglong),
++                ("WriteOperationCount", ctypes.c_ulonglong),
++                ("OtherOperationCount", ctypes.c_ulonglong),
++                ("ReadTransferCount", ctypes.c_ulonglong),
++                ("WriteTransferCount", ctypes.c_ulonglong),
++                ("OtherTransferCount", ctypes.c_ulonglong),
++            ]
++
++        class BasicLimitInformation(ctypes.Structure):
++            _fields_ = [
++                ("PerProcessUserTimeLimit", ctypes.c_longlong),
++                ("PerJobUserTimeLimit", ctypes.c_longlong),
++                ("LimitFlags", wintypes.DWORD),
++                ("MinimumWorkingSetSize", ctypes.c_size_t),
++                ("MaximumWorkingSetSize", ctypes.c_size_t),
++                ("ActiveProcessLimit", wintypes.DWORD),
++                ("Affinity", ctypes.c_size_t),
++                ("PriorityClass", wintypes.DWORD),
++                ("SchedulingClass", wintypes.DWORD),
++            ]
++
++        class ExtendedLimitInformation(ctypes.Structure):
++            _fields_ = [
++                ("BasicLimitInformation", BasicLimitInformation),
++                ("IoInfo", IoCounters),
++                ("ProcessMemoryLimit", ctypes.c_size_t),
++                ("JobMemoryLimit", ctypes.c_size_t),
++                ("PeakProcessMemoryUsed", ctypes.c_size_t),
++                ("PeakJobMemoryUsed", ctypes.c_size_t),
++            ]
++
++        job = kernel32.CreateJobObjectW(None, None)
++        if not job:
++            return False
++        try:
++            limits = ExtendedLimitInformation()
++            limits.BasicLimitInformation.LimitFlags = 0x00002000  # KILL_ON_JOB_CLOSE
++            if not kernel32.SetInformationJobObject(
++                job, 9, ctypes.byref(limits), ctypes.sizeof(limits)
++            ):
++                return False
++            process_set_quota = 0x0100
++            process_terminate = 0x0001
++            process_handle = kernel32.OpenProcess(
++                process_set_quota | process_terminate, False, pid
++            )
++            if not process_handle:
++                return False
++            try:
++                if not kernel32.AssignProcessToJobObject(job, process_handle):
++                    return False
++            finally:
++                kernel32.CloseHandle(process_handle)
++            _WINDOWS_JOBS[pid] = int(job)
++            return True
++        finally:
++            if pid not in _WINDOWS_JOBS:
++                kernel32.CloseHandle(job)
++    except (AttributeError, ImportError, OSError, ValueError):
++        return False
++
++
++def _close_windows_handle(handle: int) -> None:
++    try:
++        import ctypes
++        from ctypes import wintypes
++
++        win_dll = getattr(ctypes, "WinDLL", None)
++        if win_dll is None:
++            return
++        kernel32 = win_dll("kernel32", use_last_error=True)
++        kernel32.CloseHandle.argtypes = (ctypes.c_void_p,)
++        kernel32.CloseHandle.restype = wintypes.BOOL
++        kernel32.CloseHandle(handle)
++    except (AttributeError, ImportError, OSError):
++        return
++
++
++def release_process_tree(pid: int) -> None:
++    """Release a completed process's Job handle without touching live processes."""
++    if sys.platform != "win32" or type(pid) is not int:
++        return
++    job = _WINDOWS_JOBS.get(pid)
++    if not job or _windows_probe_liveness(pid) != "dead":
++        return
++    _WINDOWS_JOBS.pop(pid, None)
++    _close_windows_handle(job)
++
++
+ def kill_process_tree(pid: int) -> None:
+     """Kill an owned child (started in a new POSIX session) and its helpers.
+ 
+@@ -31,17 +168,195 @@ def kill_process_tree(pid: int) -> None:
+                     raise
+                 time.sleep(0.01)
+         return
++    if type(pid) is not int or pid <= 0 or pid > 0xFFFFFFFF:
++        return
++    descendants = _windows_tree_depths(pid)
++    job = _WINDOWS_JOBS.pop(pid, None)
++    if job:
++        try:
++            import ctypes
++            from ctypes import wintypes
++
++            win_dll = getattr(ctypes, "WinDLL", None)
++            if win_dll is not None:
++                kernel32 = win_dll("kernel32", use_last_error=True)
++                kernel32.TerminateJobObject.argtypes = (ctypes.c_void_p, wintypes.UINT)
++                kernel32.TerminateJobObject.restype = wintypes.BOOL
++                kernel32.TerminateJobObject(job, 1)
++        finally:
++            # KILL_ON_JOB_CLOSE also covers a failed terminate call.
++            _close_windows_handle(job)
+     # Fixed Windows utility and argument list; no shell or caller-supplied executable.
+-    result = subprocess.run(  # nosec B607
+-        ["taskkill", "/PID", str(pid), "/T", "/F"],
+-        stdout=subprocess.DEVNULL,
+-        stderr=subprocess.DEVNULL,
+-        timeout=10,
+-        check=False,
+-        creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
++    taskkill_result: int | str
++    try:
++        result = subprocess.run(  # nosec B607
++            ["taskkill", "/PID", str(pid), "/T", "/F"],
++            stdout=subprocess.DEVNULL,
++            stderr=subprocess.DEVNULL,
++            timeout=10,
++            check=False,
++            creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
++        )
++        taskkill_result = result.returncode
++    except (OSError, subprocess.TimeoutExpired) as exc:
++        taskkill_result = type(exc).__name__
++
++    # taskkill can return success without terminating every descendant when the
++    # caller runs under a restricted token. It also reports "not found" when the
++    # direct parent has exited while its children still hold inherited handles.
++    # Keep the pre-kill tree, take one post-kill snapshot, and verify every PID.
++    for target, depth in _windows_tree_depths(pid).items():
++        descendants[target] = max(depth, descendants.get(target, depth))
++    targets = set(descendants)
++    survivors = [
++        target
++        for target in targets
++        if _windows_probe_liveness(target) == "alive"
++    ]
++    if _windows_probe_liveness(pid) == "alive":
++        survivors.append(pid)
++    if not survivors:
++        return
++
++    # Terminate leaves first so they cannot create replacements while their
++    # parents are still running. The root is always last.
++    for target in sorted(survivors, key=lambda item: descendants.get(item, 0), reverse=True):
++        _terminate_windows_pid(target)
++    deadline = time.monotonic() + 3
++    while time.monotonic() < deadline:
++        remaining = [
++            target
++            for target in set(survivors) | {pid}
++            if _windows_probe_liveness(target) != "dead"
++        ]
++        if not remaining:
++            return
++        time.sleep(0.02)
++    raise RuntimeError(
++        f"Could not terminate process tree {pid}: taskkill={taskkill_result}, "
++        f"remaining={remaining}"
+     )
+-    if result.returncode not in (0, 128):
+-        raise RuntimeError(f"Could not terminate process tree {pid}: {result.returncode}")
++
++
++def _windows_process_table() -> dict[int, int]:
++    """Return ``pid -> parent pid`` without requiring psutil."""
++    try:
++        import ctypes
++        from ctypes import wintypes
++
++        win_dll = getattr(ctypes, "WinDLL", None)
++        if win_dll is None:
++            return {}
++        kernel32 = win_dll("kernel32", use_last_error=True)
++        kernel32.CreateToolhelp32Snapshot.argtypes = (wintypes.DWORD, wintypes.DWORD)
++        kernel32.CreateToolhelp32Snapshot.restype = ctypes.c_void_p
++        kernel32.Process32FirstW.argtypes = (
++            ctypes.c_void_p,
++            ctypes.c_void_p,
++        )
++        kernel32.Process32FirstW.restype = wintypes.BOOL
++        kernel32.Process32NextW.argtypes = (
++            ctypes.c_void_p,
++            ctypes.c_void_p,
++        )
++        kernel32.Process32NextW.restype = wintypes.BOOL
++        kernel32.CloseHandle.argtypes = (ctypes.c_void_p,)
++        kernel32.CloseHandle.restype = wintypes.BOOL
++
++        class ProcessEntry32W(ctypes.Structure):
++            _fields_ = [
++                ("dwSize", wintypes.DWORD),
++                ("cntUsage", wintypes.DWORD),
++                ("th32ProcessID", wintypes.DWORD),
++                ("th32DefaultHeapID", ctypes.c_size_t),
++                ("th32ModuleID", wintypes.DWORD),
++                ("cntThreads", wintypes.DWORD),
++                ("th32ParentProcessID", wintypes.DWORD),
++                ("pcPriClassBase", wintypes.LONG),
++                ("dwFlags", wintypes.DWORD),
++                ("szExeFile", wintypes.WCHAR * 260),
++            ]
++
++        snapshot = kernel32.CreateToolhelp32Snapshot(0x00000002, 0)
++        invalid_handle = ctypes.c_void_p(-1).value
++        if not snapshot or snapshot == invalid_handle:
++            return {}
++        table: dict[int, int] = {}
++        try:
++            entry = ProcessEntry32W()
++            entry.dwSize = ctypes.sizeof(entry)
++            found = kernel32.Process32FirstW(snapshot, ctypes.byref(entry))
++            while found:
++                table[int(entry.th32ProcessID)] = int(entry.th32ParentProcessID)
++                found = kernel32.Process32NextW(snapshot, ctypes.byref(entry))
++        finally:
++            kernel32.CloseHandle(snapshot)
++        return table
++    except (AttributeError, ImportError, OSError):
++        return {}
++
++
++def _windows_descendant_pids(pid: int) -> set[int]:
++    """Find descendants even after their direct parent has exited."""
++    return set(_windows_tree_depths(pid))
++
++
++def _windows_tree_depths(pid: int) -> dict[int, int]:
++    """Map descendants to their depth below ``pid`` using a process snapshot."""
++    table = _windows_process_table()
++    if not table:
++        return {}
++    children: dict[int, list[int]] = {}
++    for child, parent in table.items():
++        children.setdefault(parent, []).append(child)
++    descendants: dict[int, int] = {}
++    pending = [(child, 1) for child in children.get(pid, ())]
++    while pending:
++        child, depth = pending.pop()
++        if child in descendants or child == pid:
++            continue
++        descendants[child] = depth
++        pending.extend((grandchild, depth + 1) for grandchild in children.get(child, ()))
++    return descendants
++
++
++def _terminate_windows_pid(pid: int) -> None:
++    try:
++        import ctypes
++        from ctypes import wintypes
++
++        win_dll = getattr(ctypes, "WinDLL", None)
++        if win_dll is None:
++            return
++        kernel32 = win_dll("kernel32", use_last_error=True)
++        kernel32.OpenProcess.argtypes = (
++            wintypes.DWORD,
++            wintypes.BOOL,
++            wintypes.DWORD,
++        )
++        kernel32.OpenProcess.restype = ctypes.c_void_p
++        kernel32.TerminateProcess.argtypes = (ctypes.c_void_p, wintypes.UINT)
++        kernel32.TerminateProcess.restype = wintypes.BOOL
++        kernel32.CloseHandle.argtypes = (ctypes.c_void_p,)
++        kernel32.CloseHandle.restype = wintypes.BOOL
++
++        process_terminate = 0x0001
++        handle = kernel32.OpenProcess(process_terminate, False, pid)
++        if not handle:
++            error = ctypes.get_last_error()
++            if _windows_probe_liveness(pid) == "dead":
++                return
++            raise RuntimeError(f"Could not open process tree member {pid}: {error}")
++        try:
++            if not kernel32.TerminateProcess(handle, 1):
++                error = ctypes.get_last_error()
++                if _windows_probe_liveness(pid) == "dead":
++                    return
++                raise RuntimeError(f"Could not terminate process tree member {pid}: {error}")
++        finally:
++            kernel32.CloseHandle(handle)
++    except (AttributeError, ImportError, OSError) as exc:
++        raise RuntimeError(f"Windows process termination failed for {pid}") from exc
+ 
+ 
+ def _is_windows_process_alive(pid: int) -> bool:
+@@ -156,4 +471,10 @@ def probe_process_liveness(pid: int) -> Literal["alive", "dead", "unknown"]:
+     return "alive"
+ 
+ 
+-__all__ = ["is_process_alive", "kill_process_tree", "probe_process_liveness"]
++__all__ = [
++    "bind_process_tree",
++    "is_process_alive",
++    "kill_process_tree",
++    "probe_process_liveness",
++    "release_process_tree",
++]
+diff --git a/deeptutor/services/llm/provider_core/codebuddy_provider.py b/deeptutor/services/llm/provider_core/codebuddy_provider.py
+index 74116d5d..c50795de 100644
+--- a/deeptutor/services/llm/provider_core/codebuddy_provider.py
++++ b/deeptutor/services/llm/provider_core/codebuddy_provider.py
+@@ -613,19 +613,32 @@ async def fetch_codebuddy_models(api_key: str | None = None) -> list[str]:
+         )
+     else:
+         process_kwargs["start_new_session"] = True
+-    command = cli_args
+-
+     env = os.environ.copy()
+     if api_key:
+         env[_CODEBUDDY_API_KEY_ENV] = api_key
+-    process = await asyncio.create_subprocess_exec(
+-        *command,
+-        stdin=asyncio.subprocess.DEVNULL,
+-        stdout=asyncio.subprocess.PIPE,
+-        stderr=asyncio.subprocess.PIPE,
+-        env=env,
++    subprocess_options = {
++        "stdin": asyncio.subprocess.DEVNULL,
++        "stdout": asyncio.subprocess.PIPE,
++        "stderr": asyncio.subprocess.PIPE,
++        "env": env,
+         **process_kwargs,
+-    )
++    }
++    if os.name == "nt" and cli_path.lower().endswith((".cmd", ".bat")):
++        # CreateProcess cannot execute a batch shim directly. Popen's Windows
++        # shell path invokes COMSPEC once and preserves the quoted shim path,
++        # including spaces and cmd metacharacters inside that path.
++        if cli_path.startswith("\\\\?\\"):
++            cli_path = cli_path[4:]
++            cli_args[0] = cli_path
++        process = await asyncio.create_subprocess_shell(
++            subprocess.list2cmdline(cli_args),
++            **subprocess_options,
++        )
++    else:
++        process = await asyncio.create_subprocess_exec(
++            *cli_args,
++            **subprocess_options,
++        )
+     stdout, stderr = await process.communicate()
+     output = (stdout + b"\n" + stderr).decode("utf-8", errors="replace")
+     marker = "supported models for your account:"
+diff --git a/deeptutor/services/memory/snapshot/adapters.py b/deeptutor/services/memory/snapshot/adapters.py
+index 1606ce97..254fb35f 100644
+--- a/deeptutor/services/memory/snapshot/adapters.py
++++ b/deeptutor/services/memory/snapshot/adapters.py
+@@ -26,6 +26,7 @@ from deeptutor.multi_user.paths import get_account_path_service
+ from deeptutor.services.memory.paths import Surface
+ from deeptutor.services.memory.snapshot.entity import Entity, EntityStamp
+ from deeptutor.services.path_service import get_path_service
++from deeptutor.utils.sqlite_paths import readonly_uri
+ from deeptutor.services.workspace.context import WorkspacePathService, WorkspaceScope
+ from deeptutor.services.workspace.models import WorkspaceError
+ 
+@@ -512,7 +513,7 @@ def read_chat_entities() -> list[Entity]:
+         if not db_path.exists():
+             continue
+         try:
+-            with closing(sqlite3.connect(f"file:{db_path}?mode=ro", uri=True)) as conn:
++            with closing(sqlite3.connect(readonly_uri(db_path), uri=True)) as conn:
+                 conn.row_factory = sqlite3.Row
+                 sessions = conn.execute(
+                     "SELECT id, title, created_at, updated_at FROM sessions ORDER BY updated_at DESC"
+@@ -564,7 +565,7 @@ def read_quiz_entities() -> list[Entity]:
+         if not db_path.exists():
+             continue
+         try:
+-            with closing(sqlite3.connect(f"file:{db_path}?mode=ro", uri=True)) as conn:
++            with closing(sqlite3.connect(readonly_uri(db_path), uri=True)) as conn:
+                 conn.row_factory = sqlite3.Row
+                 rows = conn.execute(
+                     "SELECT id, session_id, turn_id, question_id, question, "
+@@ -644,7 +645,7 @@ def probe_chat_entities() -> list[EntityStamp]:
+         if not db_path.exists():
+             continue
+         try:
+-            with closing(sqlite3.connect(f"file:{db_path}?mode=ro", uri=True)) as conn:
++            with closing(sqlite3.connect(readonly_uri(db_path), uri=True)) as conn:
+                 conn.row_factory = sqlite3.Row
+                 last_msg_id: dict[str, int] = {
+                     row["session_id"]: row["id"]
+diff --git a/deeptutor/services/session/sqlite_store.py b/deeptutor/services/session/sqlite_store.py
+index 649de6aa..06866c37 100644
+--- a/deeptutor/services/session/sqlite_store.py
++++ b/deeptutor/services/session/sqlite_store.py
+@@ -253,9 +253,9 @@ class SQLiteSessionStore:
+         path_service = get_path_service()
+         self.db_path = db_path or path_service.get_chat_history_db()
+         ensure_private_directory(self.db_path.parent)
+-        self._migrate_legacy_db(path_service)
+         self._lock = asyncio.Lock()
+         with _migration_lock(self.db_path):
++            self._migrate_legacy_db(path_service)
+             self._initialize()
+         ensure_private_file(self.db_path)
+ 
+@@ -268,12 +268,16 @@ class SQLiteSessionStore:
+         legacy_path = path_service.project_root / "data" / "chat_history.db"
+         if self.db_path.exists() or not legacy_path.exists() or legacy_path == self.db_path:
+             return
++        # Moving the main file alone can strand committed WAL data or hot
++        # rollback state. Wait for the legacy database to close cleanly.
++        for suffix in ("-wal", "-journal"):
++            if legacy_path.with_name(legacy_path.name + suffix).exists():
++                raise OSError(f"Cannot migrate legacy chat history while {suffix} exists: {legacy_path}")
+         try:
+             os.replace(legacy_path, self.db_path)
+-        except OSError:
+-            # Fall back to leaving the legacy DB in place if an OS-level move
+-            # is not possible; the new DB path will be initialized empty.
+-            pass
++        except OSError as exc:
++            # An empty destination would suppress all future migration retries.
++            raise OSError(exc.errno, "Cannot move legacy chat history", legacy_path) from exc
+ 
+     def _initialize(self) -> None:
+         with self._connect() as conn:
+diff --git a/deeptutor/services/settings/interface_settings.py b/deeptutor/services/settings/interface_settings.py
+index a0da458a..876ffdd4 100644
+--- a/deeptutor/services/settings/interface_settings.py
++++ b/deeptutor/services/settings/interface_settings.py
+@@ -11,13 +11,13 @@ from collections.abc import Callable, Mapping
+ import json
+ import os
+ from pathlib import Path
+-import tempfile
+ import threading
+ from typing import Any
+ 
+ from deeptutor.core.interface_languages import UiLanguage as UiLanguage
+ from deeptutor.core.interface_languages import normalize_ui_language
+ from deeptutor.response_languages import SUPPORTED_RESPONSE_LANGUAGES
++from deeptutor.services.file_io import atomic_write_json
+ from deeptutor.services.path_service import get_path_service
+ from deeptutor.tools.builtin import USER_TOGGLEABLE_TOOL_NAMES
+ 
+@@ -264,20 +264,10 @@ def atomic_update(
+                 # keep the user stuck with settings that do not apply.
+                 stored = {}
+         payload = dict(mutate(stored))
+-        settings_file.parent.mkdir(parents=True, exist_ok=True)
+-        fd, temp_name = tempfile.mkstemp(
+-            prefix=f".{settings_file.name}.", suffix=".tmp", dir=settings_file.parent
+-        )
+-        temp_path = Path(temp_name)
+-        try:
+-            with os.fdopen(fd, "w", encoding="utf-8", newline="\n") as f:
+-                json.dump(payload, f, ensure_ascii=False, indent=2)
+-                f.write("\n")
+-                f.flush()
+-                os.fsync(f.fileno())
+-            os.replace(temp_path, settings_file)
+-        finally:
+-            temp_path.unlink(missing_ok=True)
++        # Reuse the bounded Windows replace retry used by other durable JSON
++        # writes. Readers can briefly hold the old file open, especially under
++        # concurrent preference updates.
++        atomic_write_json(settings_file, payload)
+         return payload
+ 
+ 
+diff --git a/deeptutor/services/singleflight_cache.py b/deeptutor/services/singleflight_cache.py
+index 5927ab53..0c1a8b7b 100644
+--- a/deeptutor/services/singleflight_cache.py
++++ b/deeptutor/services/singleflight_cache.py
+@@ -82,7 +82,40 @@ class AsyncSingleFlightTTLCache(Generic[K, V]):
+                     completed.exception()
+ 
+             pending.add_done_callback(producer_done)
+-        return await asyncio.shield(pending)
++        return await _wait_for_producer(pending)
++
++
++async def _wait_for_producer(pending: asyncio.Task[V]) -> V:
++    """Wait for a shared producer without letting caller cancellation reach it.
++
++    ``asyncio.shield`` creates another Future behind the scenes. On Python
++    3.14, cancelling the caller after a shielded producer later fails can leave
++    that internal Future with an exception nobody retrieves. A callback-owned
++    Future gives the same cancellation isolation while remaining silent when
++    every waiter has gone away.
++    """
++    loop = asyncio.get_running_loop()
++    waiter: asyncio.Future[V] = loop.create_future()
++
++    def relay(completed: asyncio.Future[V]) -> None:
++        if waiter.done():
++            return
++        if completed.cancelled():
++            waiter.cancel()
++            return
++        error = completed.exception()
++        if error is not None:
++            waiter.set_exception(error)
++        else:
++            waiter.set_result(completed.result())
++
++    pending.add_done_callback(relay)
++    try:
++        return await waiter
++    finally:
++        if not waiter.done():
++            waiter.cancel()
++        pending.remove_done_callback(relay)
+ 
+ 
+ __all__ = ["AsyncSingleFlightTTLCache"]
+diff --git a/deeptutor/services/workspace/data_migration.py b/deeptutor/services/workspace/data_migration.py
+index 488b4ed0..7c25bc58 100644
+--- a/deeptutor/services/workspace/data_migration.py
++++ b/deeptutor/services/workspace/data_migration.py
+@@ -26,6 +26,7 @@ from deeptutor.services.path_service import get_path_service
+ from deeptutor.services.workspace.activity import data_activity
+ from deeptutor.services.workspace.context import workspace_context
+ from deeptutor.services.workspace.models import WorkspaceError
++from deeptutor.utils.sqlite_paths import readonly_uri
+ 
+ logger = logging.getLogger(__name__)
+ 
+@@ -136,7 +137,7 @@ def _empty_scaffold(root: Path) -> bool:
+             database = handle.read(16) == b"SQLite format 3\x00"
+         if not database:
+             return False
+-        with closing(sqlite3.connect(f"file:{path}?mode=ro", uri=True)) as conn, conn:
++        with closing(sqlite3.connect(readonly_uri(path), uri=True)) as conn, conn:
+             for (name,) in conn.execute(
+                 "SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%'"
+             ).fetchall():
+@@ -163,7 +164,7 @@ def _snapshot(source: Path, target: Path, *, included: set[str] | None = None) -
+             database = handle.read(16) == b"SQLite format 3\x00"
+         if database:
+             with (
+-                closing(sqlite3.connect(f"file:{path}?mode=ro", uri=True)) as original,
++                closing(sqlite3.connect(readonly_uri(path), uri=True)) as original,
+                 closing(sqlite3.connect(destination)) as copy,
+                 copy,
+             ):
+@@ -185,7 +186,7 @@ def _sqlite_sessions(paths) -> list[dict]:
+     db = paths.get_chat_history_db()
+     if not db.exists():
+         return []
+-    with closing(sqlite3.connect(f"file:{db}?mode=ro", uri=True)) as conn, conn:
++    with closing(sqlite3.connect(readonly_uri(db), uri=True)) as conn, conn:
+         conn.row_factory = sqlite3.Row
+         return [dict(row) for row in conn.execute("SELECT id,title,preferences_json FROM sessions")]
+ 
+diff --git a/deeptutor/services/workspace/execution.py b/deeptutor/services/workspace/execution.py
+index 0445c326..c795d78c 100644
+--- a/deeptutor/services/workspace/execution.py
++++ b/deeptutor/services/workspace/execution.py
+@@ -4,6 +4,7 @@ from __future__ import annotations
+ 
+ import os
+ from pathlib import Path, PurePosixPath
++import re
+ 
+ 
+ def logicalize_workspace_text(value: str, workspace_root: str | Path | None) -> str:
+@@ -18,6 +19,14 @@ def logicalize_workspace_text(value: str, workspace_root: str | Path | None) ->
+     prefixes.update({prefix.replace("\\", "/") for prefix in tuple(prefixes)})
+     prefixes.update({prefix.replace("/", "\\") for prefix in tuple(prefixes)})
+     for prefix in sorted(prefixes, key=len, reverse=True):
++        if os.name == "nt":
++            # Preserve spaces in a quoted filename and stop at its closing
++            # quote. Leave escapes in unrelated output untouched.
++            text = re.sub(
++                rf"(?P<quote>['\"]){re.escape(prefix)}[/\\](?P<path>[^\r\n]*?)(?P=quote)",
++                lambda match: match["quote"] + match["path"].replace("\\", "/") + match["quote"],
++                text,
++            )
+         text = text.replace(prefix + "/", "")
+         text = text.replace(prefix + "\\", "")
+         text = text.replace(prefix, ".")
+diff --git a/deeptutor/utils/sqlite_paths.py b/deeptutor/utils/sqlite_paths.py
+new file mode 100644
+index 00000000..dde7d21b
+--- /dev/null
++++ b/deeptutor/utils/sqlite_paths.py
+@@ -0,0 +1,10 @@
++"""Build SQLite read-only URIs without interpreting characters in the path."""
++
++from pathlib import Path
++from urllib.parse import quote
++
++
++def readonly_uri(path: Path) -> str:
++    # Encode the path separately from the query, including the question mark
++    # in a Windows extended-length path and percent signs in ordinary names.
++    return f"file:{quote(str(path.resolve()), safe='')}?mode=ro"
+diff --git a/deeptutor/video_learning/invidious_account_storage.py b/deeptutor/video_learning/invidious_account_storage.py
+index a77f40d0..b97460df 100644
+--- a/deeptutor/video_learning/invidious_account_storage.py
++++ b/deeptutor/video_learning/invidious_account_storage.py
+@@ -22,6 +22,18 @@ from deeptutor.multi_user.paths import owner_secrets_dir
+ _SECRETS_SUBDIR = ("private", "video-learning-invidious")
+ 
+ 
++def _os_path(path: Path) -> str:
++    """Use Win32 extended paths for secret names that exceed the legacy limit."""
++    if os.name != "nt":
++        return str(path)
++    absolute = os.path.abspath(path)
++    if absolute.startswith("\\\\?\\"):
++        return absolute
++    if absolute.startswith("\\\\"):
++        return "\\\\?\\UNC\\" + absolute.lstrip("\\")
++    return "\\\\?\\" + absolute
++
++
+ @dataclass(frozen=True, slots=True)
+ class PendingFlow:
+     owner_id: str
+@@ -60,7 +72,8 @@ def flow_path(owner_id: str, state: str) -> Path:
+ 
+ def read_json(path: Path) -> dict[str, Any]:
+     try:
+-        payload = json.loads(path.read_text(encoding="utf-8"))
++        with open(_os_path(path), encoding="utf-8") as handle:
++            payload = json.load(handle)
+     except (OSError, UnicodeError, json.JSONDecodeError):
+         return {}
+     return payload if isinstance(payload, dict) else {}
+@@ -70,7 +83,7 @@ def write_private_json(path: Path, payload: dict[str, Any]) -> None:
+     temporary = path.with_name(f".{path.name}.{secrets.token_hex(8)}.tmp")
+     try:
+         descriptor = os.open(
+-            temporary,
++            _os_path(temporary),
+             os.O_WRONLY | os.O_CREAT | os.O_EXCL,
+             stat.S_IRUSR | stat.S_IWUSR,
+         )
+@@ -78,9 +91,12 @@ def write_private_json(path: Path, payload: dict[str, Any]) -> None:
+             handle.write(json.dumps(payload, ensure_ascii=False, indent=2))
+             handle.flush()
+             os.fsync(handle.fileno())
+-        os.replace(temporary, path)
++        os.replace(_os_path(temporary), _os_path(path))
+     finally:
+-        temporary.unlink(missing_ok=True)
++        try:
++            os.unlink(_os_path(temporary))
++        except FileNotFoundError:
++            pass
+ 
+ 
+ def pending_flow(path: Path) -> PendingFlow | None:
+@@ -112,7 +128,10 @@ def purge_expired(owner_id: str, now: float | None = None) -> None:
+     for path in pending_dir(owner_id).glob("*.json"):
+         flow = pending_flow(path)
+         if flow is None or flow.owner_id != owner_id or flow.expires_at <= current:
+-            path.unlink(missing_ok=True)
++            try:
++                os.unlink(_os_path(path))
++            except FileNotFoundError:
++                pass
+ 
+ 
+ def replace_pending_flow(*, state: str, flow: PendingFlow) -> None:
+@@ -124,7 +143,10 @@ def replace_pending_flow(*, state: str, flow: PendingFlow) -> None:
+             or existing.owner_id != flow.owner_id
+             or existing.api_base_url == flow.api_base_url
+         ):
+-            path.unlink(missing_ok=True)
++            try:
++                os.unlink(_os_path(path))
++            except FileNotFoundError:
++                pass
+     write_private_json(
+         flow_path(flow.owner_id, state),
+         {"version": 1, **asdict(flow)},
+@@ -139,13 +161,16 @@ def consume_pending_flow(owner_id: str, state: str) -> PendingFlow | None:
+     try:
+         # Same-filesystem rename is the one-time claim. It works across Uvicorn
+         # workers and across restarts, unlike a process-local dictionary.
+-        source.rename(claim)
++        os.rename(_os_path(source), _os_path(claim))
+     except FileNotFoundError:
+         return None
+     try:
+         flow = pending_flow(claim)
+     finally:
+-        claim.unlink(missing_ok=True)
++        try:
++            os.unlink(_os_path(claim))
++        except FileNotFoundError:
++            pass
+     if flow is None or flow.owner_id != owner_id or flow.expires_at <= time.time():
+         return None
+     return flow
+@@ -160,7 +185,10 @@ def write_account(owner_id: str, payload: dict[str, Any]) -> None:
+ 
+ 
+ def forget_account(owner_id: str) -> None:
+-    account_path(owner_id).unlink(missing_ok=True)
++    try:
++        os.unlink(_os_path(account_path(owner_id)))
++    except FileNotFoundError:
++        pass
+ 
+ 
+ __all__ = [
+diff --git a/web/components/chat/home/ModelSelector.tsx b/web/components/chat/home/ModelSelector.tsx
+index 584e7c3a..59d0ce2e 100644
+--- a/web/components/chat/home/ModelSelector.tsx
++++ b/web/components/chat/home/ModelSelector.tsx
+@@ -398,12 +398,6 @@ export default function ModelSelector({
+   }, [clearFlyoutTimer, linger]);
+ 
+   useEffect(() => clearFlyoutTimer, [clearFlyoutTimer]);
+-  useEffect(() => {
+-    if (!open) {
+-      clearFlyoutTimer();
+-      setHoveredFlyout(null);
+-    }
+-  }, [open, clearFlyoutTimer]);
+ 
+   useOutsideClick(rootRef, open, closeMenu);
+ 
+@@ -489,11 +483,12 @@ export default function ModelSelector({
+           disabled={disabled}
+           onClick={() => {
+             if (canRefresh) {
+-              setOpen(false);
++              if (open) closeMenu();
+               onRefresh?.();
+               return;
+             }
+-            setOpen((current) => !current);
++            if (open) closeMenu();
++            else setOpen(true);
+           }}
+           aria-label={canRefresh ? t("Refresh models") : t("Select model")}
+           aria-expanded={open}
+diff --git a/web/components/sidebar/ModelGoPromoCard.tsx b/web/components/sidebar/ModelGoPromoCard.tsx
+index fcaa681c..8f463719 100644
+--- a/web/components/sidebar/ModelGoPromoCard.tsx
++++ b/web/components/sidebar/ModelGoPromoCard.tsx
+@@ -1,7 +1,7 @@
+ "use client";
+ 
+ import Link from "next/link";
+-import { useEffect, useState } from "react";
++import { useState, useSyncExternalStore } from "react";
+ import { ArrowUpRight, X } from "lucide-react";
+ import { useTranslation } from "react-i18next";
+ import ProviderIcon from "@/components/common/ProviderIcon";
+@@ -17,25 +17,24 @@ function isDismissedInStorage(): boolean {
+   return browserStorage.readRaw("local", MODELGO_SIDEBAR_DISMISS_KEY) === "1";
+ }
+ 
+-function persistDismissedInStorage(): void {
+-  browserStorage.writeRaw("local", MODELGO_SIDEBAR_DISMISS_KEY, "1");
++function subscribeToDismissal(notify: () => void): () => void {
++  const onStorage = (event: StorageEvent) => {
++    if (event.key === MODELGO_SIDEBAR_DISMISS_KEY || event.key === null) notify();
++  };
++  window.addEventListener("storage", onStorage);
++  return () => window.removeEventListener("storage", onStorage);
+ }
+ 
+ export function ModelGoPromoCard() {
+   const { t } = useTranslation();
+-  const [visible, setVisible] = useState(false);
+-
+-  useEffect(() => {
+-    if (!isDismissedInStorage()) {
+-      setVisible(true);
+-    }
+-  }, []);
++  const [dismissed, setDismissed] = useState(false);
++  const storedDismissal = useSyncExternalStore(subscribeToDismissal, isDismissedInStorage, () => true);
+ 
+-  if (!visible) return null;
++  if (dismissed || storedDismissal) return null;
+ 
+   const handleDismiss = () => {
+-    persistDismissedInStorage();
+-    setVisible(false);
++    browserStorage.writeRaw("local", MODELGO_SIDEBAR_DISMISS_KEY, "1");
++    setDismissed(true);
+   };
+ 
+   return (
+diff --git a/web/next.config.js b/web/next.config.js
+index 5ecede18..057e9be2 100644
+--- a/web/next.config.js
++++ b/web/next.config.js
+@@ -44,7 +44,14 @@ function localNetworkHosts() {
+   return hosts;
+ }
+ 
+-const SETTINGS_DIR = path.resolve(__dirname, "..", "data", "user", "settings");
++const OFFLINE_REGRESSION = process.env.DEEPTUTOR_REGRESSION_MODE === "OFFLINE";
++if (OFFLINE_REGRESSION && !process.env.DEEPTUTOR_HOME) {
++  throw new Error("Offline regression requires an isolated DEEPTUTOR_HOME");
++}
++const SETTINGS_DIR = path.resolve(
++  OFFLINE_REGRESSION ? process.env.DEEPTUTOR_HOME : path.join(__dirname, ".."),
++  "data", "user", "settings",
++);
+ const SYSTEM_SETTINGS = readJsonFile(path.join(SETTINGS_DIR, "system.json"));
+ const AUTH_SETTINGS = readJsonFile(path.join(SETTINGS_DIR, "auth.json"));
+ const BACKEND_PORT = firstNonEmpty(

@@ -1,0 +1,55 @@
+{
+  "source_run": ".pytest_tmp/r1-full-a_j_2gd0",
+  "historical_summary": {
+    "collected": 15555,
+    "selected_and_executed_unique_node_ids": 15554,
+    "passed": 15255,
+    "failed": 57,
+    "skipped": 244,
+    "deselected": 1,
+    "errors": 0,
+    "warnings": 56,
+    "subtests_passed": 31
+  },
+  "phase_counts": {
+    "setup": {
+      "passed": 15376,
+      "skipped": 178
+    },
+    "call": {
+      "passed": 15255,
+      "failed": 57,
+      "skipped": 64
+    },
+    "teardown": {
+      "passed": 15554
+    }
+  },
+  "unique_node_final_status": {
+    "passed": 15255,
+    "failed": 57,
+    "skipped": 242,
+    "total": 15554
+  },
+  "collection_skip_reports_without_node_ids": [
+    {
+      "path": "tests/cli/test_chat_terminal.py",
+      "reason": "could not import 'pty': No module named 'termios'"
+    },
+    {
+      "path": "tests/services/rag/test_lightrag_native_smoke.py",
+      "reason": "could not import 'lightrag.utils': No module named 'lightrag'"
+    }
+  ],
+  "reconciliation": "15,255 + 57 + 242 = 15,554 unique selected node outcomes. Adding the two file-level collection skips produces pytest's 244 skipped summary count. Those two skip reports have no executed node IDs, which explains why adding 15,255 + 57 + 244 yields 15,556.",
+  "collection_vs_execution": {
+    "collected_any_order": 15555,
+    "explicitly_deselected_live_node": "tests/integration/test_prompt_cache.py::test_real_provider_cache_survives_tool_turn_and_database_resume",
+    "selected_before_phase_skips": 15554
+  },
+  "statistics_fix": {
+    "implemented": "Collection skips are now recorded with path/reason; summaries also include unique_final counts.",
+    "probe": "collection-skip-probe.json",
+    "historical_logs_modified": false
+  }
+}

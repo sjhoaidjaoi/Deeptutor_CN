@@ -1,0 +1,77 @@
+{
+  "phase": "01-R2",
+  "recorded_at": "2026-12-07T16:11:30+0800",
+  "host": {
+    "os": "Windows-11-10.0.26300-SP0",
+    "python": "3.14.2",
+    "project_node": "C:\\Users\\wangiii\\AppData\\Local\\DeepTutor\\tools\\node-v22.23.5-win-x64\\node.exe",
+    "git": "C:\\Program Files\\Git\\cmd\\git.EXE"
+  },
+  "token": {
+    "platform": "windows",
+    "appcontainer": false,
+    "integrity_sid": "S-1-16-8192"
+  },
+  "credential_environment": {},
+  "symlink": {
+    "status": "BLOCKED",
+    "error": "OSError: [WinError 1314] 客户端没有所需的特权。: 'C:\\\\Users\\\\wangiii\\\\Desktop\\\\DeepTutor-CN\\\\.pytest_tmp\\\\r2-preflight-1_hv86gl\\\\symlink\\\\target.txt' -> 'C:\\\\Users\\\\wangiii\\\\Desktop\\\\DeepTutor-CN\\\\.pytest_tmp\\\\r2-preflight-1_hv86gl\\\\symlink\\\\file-link.txt'"
+  },
+  "python_loopback": {
+    "127.0.0.1": {
+      "status": "PASS",
+      "port": 64983
+    },
+    "::1": {
+      "status": "PASS",
+      "port": 64985
+    }
+  },
+  "node_loopback": {
+    "status": "PASS",
+    "results": {
+      "ipv4": {
+        "status": "PASS",
+        "port": 64987
+      },
+      "ipv6": {
+        "status": "PASS",
+        "port": 64988
+      }
+    }
+  },
+  "http_loopback": {
+    "status": "PASS",
+    "exit_code": 0,
+    "stdout": "phase01-r2-loopback-fixture",
+    "stderr": ""
+  },
+  "subprocess": {
+    "python": {
+      "status": "PASS",
+      "exit_code": 0,
+      "stdout": "python-child-ok",
+      "stderr": ""
+    },
+    "git": {
+      "status": "PASS"
+    }
+  },
+  "browser": {
+    "status": "PASS",
+    "exit_code": 0,
+    "stdout": "{\"status\":200,\"body\":\"phase01-r2-loopback-fixture\"}",
+    "stderr": "",
+    "executable": "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe"
+  },
+  "external_route": {
+    "status": "BLOCKED_OR_UNREACHABLE",
+    "target": "192.0.2.1:9",
+    "provider_contacted": false,
+    "exit_code": 3,
+    "observation": "TimeoutError None timed out"
+  },
+  "seconds": 5.626,
+  "scratch": "C:\\Users\\wangiii\\Desktop\\DeepTutor-CN\\.pytest_tmp\\r2-preflight-1_hv86gl",
+  "status": "BLOCKED"
+}

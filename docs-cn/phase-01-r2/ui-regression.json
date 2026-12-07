@@ -1,0 +1,1068 @@
+{
+  "generatedAt": "2026-12-07T08:09:18.702Z",
+  "baseUrl": "http://127.0.0.1:51801",
+  "sessionId": "unified_1796630819325_5fb425f6",
+  "screenshots": "C:\\Users\\wangiii\\Desktop\\DeepTutor-CN\\docs-cn\\phase-01-r2\\screenshots",
+  "pageCount": 52,
+  "pages": [
+    {
+      "viewport": {
+        "id": "desktop",
+        "width": 1440,
+        "height": 900
+      },
+      "colorScheme": "light",
+      "name": "home",
+      "route": "/",
+      "status": 200,
+      "title": "DeepTutor",
+      "url": "http://127.0.0.1:51801/chat?dt_workspace=",
+      "bodyTextLength": 930,
+      "bodyText": "Search Collapse sidebar Home Learning Resources Partners. Shared by every workspace Personalization. Shared by every workspace Calendar Task Board Notebook Sort by Search conversations New conversation Settings General workspace Home Chat Workspace Calendar Task Board Notebook Conversations 1 Today R2 fixture model response 3 seconds ago New conversation Chat / New chat Afternoon — what's on your mind? Resources r2-fixture-model Mode Skills Auto Connectors Auto Create Partners Preferences Default Explain Solve Practice Plan Research Finding what to explore next... ModelGo is ready! Sponsor One API key, every model. Configure in Settings Not now Get ModelGo Key Conversation: R2 fixture model response Customize page Write Markdown in chat Session activity, attachments & previews Start a conversation first r2-fixture-model Record voice Send Collapse Mode Skills. Auto Connectors. Auto Create Partners Preferences. Default",
+      "scrollWidth": 1440,
+      "clientWidth": 1440,
+      "horizontalOverflow": false,
+      "background": "rgb(255, 255, 255)",
+      "codeBlockTheme": "oneDark"
+    },
+    {
+      "viewport": {
+        "id": "desktop",
+        "width": 1440,
+        "height": 900
+      },
+      "colorScheme": "light",
+      "name": "chat",
+      "route": "/chat",
+      "status": 200,
+      "title": "DeepTutor",
+      "url": "http://127.0.0.1:51801/chat?dt_workspace=",
+      "bodyTextLength": 910,
+      "bodyText": "Search Collapse sidebar Home Learning Resources Partners. Shared by every workspace Personalization. Shared by every workspace Calendar Task Board Notebook Sort by Search conversations New conversation Settings General workspace Home Chat Workspace Calendar Task Board Notebook Conversations 1 Today R2 fixture model response 5 seconds ago New conversation Chat / New chat Good afternoon. Resources r2-fixture-model Mode Skills Auto Connectors Auto Create Partners Preferences Default Explain Solve Practice Plan Research Suggest what to explore next ModelGo is ready! Sponsor One API key, every model. Configure in Settings Not now Get ModelGo Key Conversation: R2 fixture model response Customize page Write Markdown in chat Session activity, attachments & previews Start a conversation first r2-fixture-model Record voice Send Collapse Mode Skills. Auto Connectors. Auto Create Partners Preferences. Default",
+      "scrollWidth": 1440,
+      "clientWidth": 1440,
+      "horizontalOverflow": false,
+      "background": "rgb(255, 255, 255)",
+      "codeBlockTheme": "oneDark"
+    },
+    {
+      "viewport": {
+        "id": "desktop",
+        "width": 1440,
+        "height": 900
+      },
+      "colorScheme": "light",
+      "name": "chat-history",
+      "route": "/chat/unified_1796630819325_5fb425f6",
+      "status": 200,
+      "title": "DeepTutor",
+      "url": "http://127.0.0.1:51801/chat/unified_1796630819325_5fb425f6?dt_workspace=",
+      "bodyTextLength": 1067,
+      "bodyText": "Search Collapse sidebar Home Learning Resources Partners. Shared by every workspace Personalization. Shared by every workspace Calendar Task Board Notebook Sort by Search conversations New conversation Settings General workspace Home Chat Workspace Calendar Task Board Notebook Conversations 1 Today R2 fixture model response 8 seconds ago New conversation Chat / R2 fixture model response Chat 请用 R2 本地假模型回答，并用于历史持久化验证。 Done · 1s Loading the full trace… R2 fixture model response 0.75× 1× 1.25× 1.5× 2× 12 tokens Cache hit rate — R2 fixture model response → Tab to complete Resources r2-fixture-model 17% Mode Skills Auto Connectors Auto Create Partners Preferences Default ModelGo is ready! Sponsor One API key, every model. Configure in Settings Not now Get ModelGo Key Conversation: R2 fixture model response Customize page Write Markdown in chat Session activity, attachments & previews Conversation actions r2-fixture-model Record voice Send Collapse Mode Skills. Auto Connectors. Auto Create Partners Preferences. Default Copy Edit Copy Play aloud Retry Delete",
+      "scrollWidth": 1440,
+      "clientWidth": 1440,
+      "horizontalOverflow": false,
+      "background": "rgb(255, 255, 255)",
+      "codeBlockTheme": "oneDark"
+    },
+    {
+      "viewport": {
+        "id": "desktop",
+        "width": 1440,
+        "height": 900
+      },
+      "colorScheme": "light",
+      "name": "workspace",
+      "route": "/space",
+      "status": 200,
+      "title": "DeepTutor",
+      "url": "http://127.0.0.1:51801/space?dt_workspace=",
+      "bodyTextLength": 1013,
+      "bodyText": "Search Collapse sidebar Home Learning Resources Partners. Shared by every workspace Personalization. Shared by every workspace Chat History Favorites Learning journal Question Bank Knowledge Center New conversation Settings General workspace Resources All resources Conversations & Materials Chat History Favorites Learning journal Question Bank Knowledge Center New conversation All resources Resources Your conversations, agents, notebooks, and questions in one place — enter from here. Conversations & Materials Chat History 1 conversations Review and reopen previous conversations. Favorites 0 collections Keep original conversations and sources, ready to use in your notes. Learning journal Inspect your mission, session handoff and confirmed records. Question Bank 0 questions Review and organize quiz questions across sessions. Knowledge Center 0 knowledge bases Manage knowledge bases and retrieval engines. ModelGo is ready! Sponsor One API key, every model. Configure in Settings Not now Get ModelGo Key",
+      "scrollWidth": 1440,
+      "clientWidth": 1440,
+      "horizontalOverflow": false,
+      "background": "rgb(255, 255, 255)",
+      "codeBlockTheme": "oneDark"
+    },
+    {
+      "viewport": {
+        "id": "desktop",
+        "width": 1440,
+        "height": 900
+      },
+      "colorScheme": "light",
+      "name": "providers",
+      "route": "/settings/connections",
+      "status": 200,
+      "title": "DeepTutor",
+      "url": "http://127.0.0.1:51801/settings/connections?dt_workspace=",
+      "bodyTextLength": 2272,
+      "bodyText": "Interface language, layout, response language, and setup help System, general and custom workspaces, root folder and storage migration Discover, migrate and export learning data Theme, learning text, and code blocks Model usage and conversation activity Pick a provider, paste your API key, and start chatting in seconds. Manage provider names, addresses, credentials, and connectivity. Model names, context windows, capabilities, and connection tests. The model behind the calls DeepTutor makes on its own. Embedding models, dimensions, and connection tests. Web search providers. Speech synthesis and transcription models with saved providers. Image and video generation models with saved providers. How much history shapes the three lines under the composer. Reading progress and recent learning actions Chunking, budget, dedup, and reference policies Built-in tools the chat agent can invoke. Per-capability LLM parameters and runtime knobs. Document parsing engine Ports, browser API base, and CORS Service readiness, diagnostics, and memory usage Version, updates, and project resources Search, unarchive, or permanently delete archived conversations Settings Personal General Workspace Data migration Appearance Usage statistics Models & services Quick setup Providers Language models Task models Embedding models Search Voice Multimodal generation Learning & conversation Conversation Attachments Video Learning Learning progress Memory Features & integrations Tools Capabilities Partners & agents Knowledge & documents System Network Runtime status About Archived Archived chats Providers Manage provider names, URLs, and credentials. Configure models on their own pages. Shared credentials Store API keys and provider URLs once so all model services below can share them. New here? Use Quick setup to add a provider and chat model in one step. Quick setup Add provider R2 Local Fixture 2 configured models Language models Embedding models Text-to-Speech Speech-to-Text Image Generation Nothing selected Select a provider to edit its connection. Models are managed on their own pages. Upload caps and extraction budgets for chat attachments. Native YouTube and local Invidious playback providers. Model, reasoning effort, and run params for the local Claude Code.",
+      "scrollWidth": 1440,
+      "clientWidth": 1440,
+      "horizontalOverflow": false,
+      "background": "rgb(255, 255, 255)",
+      "codeBlockTheme": "oneDark"
+    },
+    {
+      "viewport": {
+        "id": "desktop",
+        "width": 1440,
+        "height": 900
+      },
+      "colorScheme": "light",
+      "name": "language-models",
+      "route": "/settings/llm",
+      "status": 200,
+      "title": "DeepTutor",
+      "url": "http://127.0.0.1:51801/settings/llm?dt_workspace=",
+      "bodyTextLength": 2632,
+      "bodyText": "Interface language, layout, response language, and setup help System, general and custom workspaces, root folder and storage migration Discover, migrate and export learning data Theme, learning text, and code blocks Model usage and conversation activity Pick a provider, paste your API key, and start chatting in seconds. Manage provider names, addresses, credentials, and connectivity. Model names, context windows, capabilities, and connection tests. The model behind the calls DeepTutor makes on its own. Embedding models, dimensions, and connection tests. Web search providers. Speech synthesis and transcription models with saved providers. Image and video generation models with saved providers. How much history shapes the three lines under the composer. Reading progress and recent learning actions Chunking, budget, dedup, and reference policies Built-in tools the chat agent can invoke. Per-capability LLM parameters and runtime knobs. Document parsing engine Ports, browser API base, and CORS Service readiness, diagnostics, and memory usage Version, updates, and project resources Search, unarchive, or permanently delete archived conversations Settings Personal General Workspace Data migration Appearance Usage statistics Models & services Quick setup Providers Language models Task models Embedding models Search Voice Multimodal generation Learning & conversation Conversation Attachments Video Learning Learning progress Memory Features & integrations Tools Capabilities Partners & agents Knowledge & documents System Network Runtime status About Archived Archived chats Language models Manage language models and their context, capabilities, and connection tests. Required Core brain for chatting, explanations, problem solving, practice, and deep research. At least one language model is required before you can start chatting. Quick setup Fallback chain (0 configured) When the active model fails before any output, DeepTutor tries these in order and returns to the primary once its cooldown ends. Applies to chat and to background task models. Image, video, speech, search and embedding models are not affected. Add fallback No fallback configured. The turn fails when the active model fails. Save fallback chain Order matters · up to 4 Add model R2 Fixture Model Default model R2 Local Fixture · r2-fixture-model R2 Alt Model R2 Local Fixture · r2-alt-model Nothing selected Select a model to view its settings and connection test. Upload caps and extraction budgets for chat attachments. Native YouTube and local Invidious playback providers. Model, reasoning effort, and run params for the local Claude Code.",
+      "scrollWidth": 1440,
+      "clientWidth": 1440,
+      "horizontalOverflow": false,
+      "background": "rgb(255, 255, 255)",
+      "codeBlockTheme": "oneDark"
+    },
+    {
+      "viewport": {
+        "id": "desktop",
+        "width": 1440,
+        "height": 900
+      },
+      "colorScheme": "light",
+      "name": "task-models",
+      "route": "/settings/task-models",
+      "status": 200,
+      "title": "DeepTutor",
+      "url": "http://127.0.0.1:51801/settings/task-models?dt_workspace=",
+      "bodyTextLength": 4183,
+      "bodyText": "Interface language, layout, response language, and setup help System, general and custom workspaces, root folder and storage migration Discover, migrate and export learning data Theme, learning text, and code blocks Model usage and conversation activity Pick a provider, paste your API key, and start chatting in seconds. Manage provider names, addresses, credentials, and connectivity. Model names, context windows, capabilities, and connection tests. The model behind the calls DeepTutor makes on its own. Embedding models, dimensions, and connection tests. Web search providers. Speech synthesis and transcription models with saved providers. Image and video generation models with saved providers. How much history shapes the three lines under the composer. Reading progress and recent learning actions Chunking, budget, dedup, and reference policies Built-in tools the chat agent can invoke. Per-capability LLM parameters and runtime knobs. Document parsing engine Ports, browser API base, and CORS Service readiness, diagnostics, and memory usage Version, updates, and project resources Search, unarchive, or permanently delete archived conversations Settings Personal General Workspace Data migration Appearance Usage statistics Models & services Quick setup Providers Language models Task models Embedding models Search Voice Multimodal generation Learning & conversation Conversation Attachments Video Learning Learning progress Memory Features & integrations Tools Capabilities Partners & agents Knowledge & documents System Network Runtime status About Archived Archived chats Task models The model behind the calls DeepTutor makes on its own — titles, suggestions, lookups. Set one for all of them, or give a task its own. Auto by default Handles lightweight background jobs like chat titles, starter suggestions, and hints. No setup needed; follows your active chat model by default. Pick a smaller model here to save cost. Quick setup Global task model Every call DeepTutor makes on its own runs here unless the task below names its own model. Background task model A smaller, cheaper model is usually the right choice: these calls are short, frequent, and never the answer a learner is reading. Follow the chat model R2 Fixture Model · R2 Local Fixture R2 Alt Model · R2 Local Fixture Conversation Conversation titles Names a conversation from its opening exchange. Follow the global task model R2 Fixture Model · R2 Local Fixture R2 Alt Model · R2 Local Fixture Starter suggestions Writes the openings offered under an empty composer. Follow the global task model R2 Fixture Model · R2 Local Fixture R2 Alt Model · R2 Local Fixture Composer hint Predicts the line you are likely to type next. Follow the global task model R2 Fixture Model · R2 Local Fixture R2 Alt Model · R2 Local Fixture Mastery path Mastery goal names Turns what you asked to learn into a short name. Follow the global task model R2 Fixture Model · R2 Local Fixture R2 Alt Model · R2 Local Fixture Study composer hint Offers a question to ask about the current waypoint. Follow the global task model R2 Fixture Model · R2 Local Fixture R2 Alt Model · R2 Local Fixture Immersive reading Reading composer hint Offers a question grounded in the page you are on. Follow the global task model R2 Fixture Model · R2 Local Fixture R2 Alt Model · R2 Local Fixture Vocabulary help Explains a word or phrase you selected while reading. Follow the global task model R2 Fixture Model · R2 Local Fixture R2 Alt Model · R2 Local Fixture Translation Translates a passage you selected while reading. Follow the global task model R2 Fixture Model · R2 Local Fixture R2 Alt Model · R2 Local Fixture Study guidance Suggests how to work through the section you are reading. Follow the global task model R2 Fixture Model · R2 Local Fixture R2 Alt Model · R2 Local Fixture Reading questions Writes practice questions from what you are reading. Follow the global task model R2 Fixture Model · R2 Local Fixture R2 Alt Model · R2 Local Fixture Upload caps and extraction budgets for chat attachments. Native YouTube and local Invidious playback providers. Model, reasoning effort, and run params for the local Claude Code.",
+      "scrollWidth": 1440,
+      "clientWidth": 1440,
+      "horizontalOverflow": false,
+      "background": "rgb(255, 255, 255)",
+      "codeBlockTheme": "oneDark"
+    },
+    {
+      "viewport": {
+        "id": "desktop",
+        "width": 1440,
+        "height": 900
+      },
+      "colorScheme": "light",
+      "name": "embedding-models",
+      "route": "/settings/embedding",
+      "status": 200,
+      "title": "DeepTutor",
+      "url": "http://127.0.0.1:51801/settings/embedding?dt_workspace=",
+      "bodyTextLength": 2144,
+      "bodyText": "Interface language, layout, response language, and setup help System, general and custom workspaces, root folder and storage migration Discover, migrate and export learning data Theme, learning text, and code blocks Model usage and conversation activity Pick a provider, paste your API key, and start chatting in seconds. Manage provider names, addresses, credentials, and connectivity. Model names, context windows, capabilities, and connection tests. The model behind the calls DeepTutor makes on its own. Embedding models, dimensions, and connection tests. Web search providers. Speech synthesis and transcription models with saved providers. Image and video generation models with saved providers. How much history shapes the three lines under the composer. Reading progress and recent learning actions Chunking, budget, dedup, and reference policies Built-in tools the chat agent can invoke. Per-capability LLM parameters and runtime knobs. Document parsing engine Ports, browser API base, and CORS Service readiness, diagnostics, and memory usage Version, updates, and project resources Search, unarchive, or permanently delete archived conversations Settings Personal General Workspace Data migration Appearance Usage statistics Models & services Quick setup Providers Language models Task models Embedding models Search Voice Multimodal generation Learning & conversation Conversation Attachments Video Learning Learning progress Memory Features & integrations Tools Capabilities Partners & agents Knowledge & documents System Network Runtime status About Archived Archived chats Embedding models Manage embedding models for retrieval and knowledge bases. Recommended Indexes uploaded PDFs, slides, and notes for accurate knowledge-base retrieval. Optional if you only chat; required when creating or querying document knowledge bases. Quick setup Add model No models configured yet. Nothing selected Select a model to view its settings and connection test. Upload caps and extraction budgets for chat attachments. Native YouTube and local Invidious playback providers. Model, reasoning effort, and run params for the local Claude Code.",
+      "scrollWidth": 1440,
+      "clientWidth": 1440,
+      "horizontalOverflow": false,
+      "background": "rgb(255, 255, 255)",
+      "codeBlockTheme": "oneDark"
+    },
+    {
+      "viewport": {
+        "id": "desktop",
+        "width": 1440,
+        "height": 900
+      },
+      "colorScheme": "light",
+      "name": "knowledge-base",
+      "route": "/knowledge-bases",
+      "status": 200,
+      "title": "DeepTutor",
+      "url": "http://127.0.0.1:51801/knowledge-bases?dt_workspace=",
+      "bodyTextLength": 750,
+      "bodyText": "Search Collapse sidebar Home Learning Resources Partners. Shared by every workspace Personalization. Shared by every workspace New conversation Settings General workspace Resources All resources Conversations & Materials Chat History Favorites Learning journal Question Bank Knowledge Center New conversation Knowledge Center New knowledge base Knowledge Center Manage your knowledge bases and retrieval engines. Knowledge bases 0 Knowledge engines 11 KNOWLEDGE BASES 0 No knowledge bases yet Create one to upload documents and retrieve grounded context in chat. New knowledge base ModelGo is ready! Sponsor One API key, every model. Configure in Settings Not now Get ModelGo Key Chat History Favorites Learning journal Question Bank Knowledge Center",
+      "scrollWidth": 1440,
+      "clientWidth": 1440,
+      "horizontalOverflow": false,
+      "background": "rgb(255, 255, 255)",
+      "codeBlockTheme": "oneDark"
+    },
+    {
+      "viewport": {
+        "id": "desktop",
+        "width": 1440,
+        "height": 900
+      },
+      "colorScheme": "light",
+      "name": "learning",
+      "route": "/learning",
+      "status": 200,
+      "title": "DeepTutor",
+      "url": "http://127.0.0.1:51801/learning?dt_workspace=",
+      "bodyTextLength": 998,
+      "bodyText": "Search Collapse sidebar Home Learning Resources Partners. Shared by every workspace Personalization. Shared by every workspace New conversation Settings General workspace Learning New learning activity All learning Your learning 0 Filter by type All Mastery Path Practice Books Immersive Reading Create a learning activity to begin. New conversation All learning New learning activity Learning Your books, paths, practice and reading, all in one place. All learning Books Mastery Path Practice Immersive Reading Ways to learn Books Generate, browse and study your AI-authored books. Mastery Path Learn through a living mastery map Practice Your question bank, mistakes and daily reviews. Immersive Reading Read your materials with a tutor by your side. Your next learning journey starts here Choose a book, a topic, a collection or a video to begin. ModelGo is ready! Sponsor One API key, every model. Configure in Settings Not now Get ModelGo Key Sort by Search your learning New learning activity",
+      "scrollWidth": 1440,
+      "clientWidth": 1440,
+      "horizontalOverflow": false,
+      "background": "rgb(255, 255, 255)",
+      "codeBlockTheme": "oneDark"
+    },
+    {
+      "viewport": {
+        "id": "desktop",
+        "width": 1440,
+        "height": 900
+      },
+      "colorScheme": "light",
+      "name": "notes",
+      "route": "/co-writer",
+      "status": 200,
+      "title": "DeepTutor",
+      "url": "http://127.0.0.1:51801/co-writer?dt_workspace=",
+      "bodyTextLength": 753,
+      "bodyText": "Search Collapse sidebar Home Learning Resources Partners. Shared by every workspace Personalization. Shared by every workspace Calendar Task Board Notebook Sort by Search conversations New conversation Settings General workspace Home Chat Workspace Calendar Task Board Notebook Conversations 1 Today R2 fixture model response 28 seconds ago New conversation Notebook Import Word New page Notebook Pages for what you are learning — write, link, and study them with Dito. 📓 Your notebook is empty Start a page for a topic, a lecture or a paper. Dito can help you write and turn it into practice. New page Import Word ModelGo is ready! Sponsor One API key, every model. Configure in Settings Not now Get ModelGo Key Conversation: R2 fixture model response",
+      "scrollWidth": 1440,
+      "clientWidth": 1440,
+      "horizontalOverflow": false,
+      "background": "rgb(255, 255, 255)",
+      "codeBlockTheme": "oneDark"
+    },
+    {
+      "viewport": {
+        "id": "desktop",
+        "width": 1440,
+        "height": 900
+      },
+      "colorScheme": "light",
+      "name": "calendar",
+      "route": "/calendar",
+      "status": 200,
+      "title": "DeepTutor",
+      "url": "http://127.0.0.1:51801/calendar?dt_workspace=",
+      "bodyTextLength": 1203,
+      "bodyText": "Search Collapse sidebar Home Learning Resources Partners. Shared by every workspace Personalization. Shared by every workspace Calendar Task Board Notebook Sort by Search conversations New conversation Settings General workspace Home Chat Workspace Calendar Task Board Notebook Conversations 1 Today R2 fixture model response 30 seconds ago New conversation Calendar Today December 2026 Day Week Month Agenda New event Calendar December 2026 S M T W T F S 29 30 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 1 2 Unscheduled tasks Task Board Every open task has a date. Calendars Export all calendars My calendar New calendar From this workspace Task due dates Reviews coming due Automations Learning footprints Turn on reminders Sun Mon Tue Wed Thu Fri Sat 29 30 Dec 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 Jan 1 2 ModelGo is ready! Sponsor One API key, every model. Configure in Settings Not now Get ModelGo Key Conversation: R2 fixture model response Calendar sidebar Previous Next Search calendar / Previous month Next month Reminders work while DeepTutor is open. Calendar options Learning footprints. 1 conversations",
+      "scrollWidth": 1440,
+      "clientWidth": 1440,
+      "horizontalOverflow": false,
+      "background": "rgb(255, 255, 255)",
+      "codeBlockTheme": "oneDark"
+    },
+    {
+      "viewport": {
+        "id": "desktop",
+        "width": 1440,
+        "height": 900
+      },
+      "colorScheme": "light",
+      "name": "task-board",
+      "route": "/kanban",
+      "status": 200,
+      "title": "DeepTutor",
+      "url": "http://127.0.0.1:51801/kanban?dt_workspace=",
+      "bodyTextLength": 875,
+      "bodyText": "Search Collapse sidebar Home Learning Resources Partners. Shared by every workspace Personalization. Shared by every workspace Calendar Task Board Notebook Sort by Search conversations New conversation Settings General workspace Home Chat Workspace Calendar Task Board Notebook Conversations 1 Today R2 fixture model response 33 seconds ago New conversation Task Board 0 in progress Status colors Show archived Task Board Keep work moving from idea to done. All dates Today This week Open calendar Add To do Next steps and ideas 0 Drop a card here In progress What I am working on 0 Drop a card here Done Finished work 0 Drop a card here Tasks are saved to your independent board. Assign them to workspaces or link them to conversations. ModelGo is ready! Sponsor One API key, every model. Configure in Settings Not now Get ModelGo Key Conversation: R2 fixture model response",
+      "scrollWidth": 1440,
+      "clientWidth": 1440,
+      "horizontalOverflow": false,
+      "background": "rgb(255, 255, 255)",
+      "codeBlockTheme": "oneDark"
+    },
+    {
+      "viewport": {
+        "id": "desktop",
+        "width": 1440,
+        "height": 900
+      },
+      "colorScheme": "dark",
+      "name": "home",
+      "route": "/",
+      "status": 200,
+      "title": "DeepTutor",
+      "url": "http://127.0.0.1:51801/chat?dt_workspace=",
+      "bodyTextLength": 925,
+      "bodyText": "Search Collapse sidebar Home Learning Resources Partners. Shared by every workspace Personalization. Shared by every workspace Calendar Task Board Notebook Sort by Search conversations New conversation Settings General workspace Home Chat Workspace Calendar Task Board Notebook Conversations 1 Today R2 fixture model response 36 seconds ago New conversation Chat / New chat What would you like to learn? Resources r2-fixture-model Mode Skills Auto Connectors Auto Create Partners Preferences Default Explain Solve Practice Plan Research Suggest what to explore next ModelGo is ready! Sponsor One API key, every model. Configure in Settings Not now Get ModelGo Key Conversation: R2 fixture model response Customize page Write Markdown in chat Session activity, attachments & previews Start a conversation first r2-fixture-model Record voice Send Collapse Mode Skills. Auto Connectors. Auto Create Partners Preferences. Default",
+      "scrollWidth": 1440,
+      "clientWidth": 1440,
+      "horizontalOverflow": false,
+      "background": "rgb(26, 25, 24)",
+      "codeBlockTheme": "oneDark"
+    },
+    {
+      "viewport": {
+        "id": "desktop",
+        "width": 1440,
+        "height": 900
+      },
+      "colorScheme": "dark",
+      "name": "chat",
+      "route": "/chat",
+      "status": 200,
+      "title": "DeepTutor",
+      "url": "http://127.0.0.1:51801/chat?dt_workspace=",
+      "bodyTextLength": 911,
+      "bodyText": "Search Collapse sidebar Home Learning Resources Partners. Shared by every workspace Personalization. Shared by every workspace Calendar Task Board Notebook Sort by Search conversations New conversation Settings General workspace Home Chat Workspace Calendar Task Board Notebook Conversations 1 Today R2 fixture model response 38 seconds ago New conversation Chat / New chat Good afternoon. Resources r2-fixture-model Mode Skills Auto Connectors Auto Create Partners Preferences Default Explain Solve Practice Plan Research Suggest what to explore next ModelGo is ready! Sponsor One API key, every model. Configure in Settings Not now Get ModelGo Key Conversation: R2 fixture model response Customize page Write Markdown in chat Session activity, attachments & previews Start a conversation first r2-fixture-model Record voice Send Collapse Mode Skills. Auto Connectors. Auto Create Partners Preferences. Default",
+      "scrollWidth": 1440,
+      "clientWidth": 1440,
+      "horizontalOverflow": false,
+      "background": "rgb(26, 25, 24)",
+      "codeBlockTheme": "oneDark"
+    },
+    {
+      "viewport": {
+        "id": "desktop",
+        "width": 1440,
+        "height": 900
+      },
+      "colorScheme": "dark",
+      "name": "chat-history",
+      "route": "/chat/unified_1796630819325_5fb425f6",
+      "status": 200,
+      "title": "DeepTutor",
+      "url": "http://127.0.0.1:51801/chat/unified_1796630819325_5fb425f6?dt_workspace=",
+      "bodyTextLength": 1068,
+      "bodyText": "Search Collapse sidebar Home Learning Resources Partners. Shared by every workspace Personalization. Shared by every workspace Calendar Task Board Notebook Sort by Search conversations New conversation Settings General workspace Home Chat Workspace Calendar Task Board Notebook Conversations 1 Today R2 fixture model response 41 seconds ago New conversation Chat / R2 fixture model response Chat 请用 R2 本地假模型回答，并用于历史持久化验证。 Done · 1s Loading the full trace… R2 fixture model response 0.75× 1× 1.25× 1.5× 2× 12 tokens Cache hit rate — R2 fixture model response → Tab to complete Resources r2-fixture-model 17% Mode Skills Auto Connectors Auto Create Partners Preferences Default ModelGo is ready! Sponsor One API key, every model. Configure in Settings Not now Get ModelGo Key Conversation: R2 fixture model response Customize page Write Markdown in chat Session activity, attachments & previews Conversation actions r2-fixture-model Record voice Send Collapse Mode Skills. Auto Connectors. Auto Create Partners Preferences. Default Copy Edit Copy Play aloud Retry Delete",
+      "scrollWidth": 1440,
+      "clientWidth": 1440,
+      "horizontalOverflow": false,
+      "background": "rgb(26, 25, 24)",
+      "codeBlockTheme": "oneDark"
+    },
+    {
+      "viewport": {
+        "id": "desktop",
+        "width": 1440,
+        "height": 900
+      },
+      "colorScheme": "dark",
+      "name": "workspace",
+      "route": "/space",
+      "status": 200,
+      "title": "DeepTutor",
+      "url": "http://127.0.0.1:51801/space?dt_workspace=",
+      "bodyTextLength": 1013,
+      "bodyText": "Search Collapse sidebar Home Learning Resources Partners. Shared by every workspace Personalization. Shared by every workspace New conversation Settings General workspace Resources All resources Conversations & Materials Chat History Favorites Learning journal Question Bank Knowledge Center New conversation All resources Resources Your conversations, agents, notebooks, and questions in one place — enter from here. Conversations & Materials Chat History 1 conversations Review and reopen previous conversations. Favorites 0 collections Keep original conversations and sources, ready to use in your notes. Learning journal Inspect your mission, session handoff and confirmed records. Question Bank 0 questions Review and organize quiz questions across sessions. Knowledge Center 0 knowledge bases Manage knowledge bases and retrieval engines. ModelGo is ready! Sponsor One API key, every model. Configure in Settings Not now Get ModelGo Key Chat History Favorites Learning journal Question Bank Knowledge Center",
+      "scrollWidth": 1440,
+      "clientWidth": 1440,
+      "horizontalOverflow": false,
+      "background": "rgb(26, 25, 24)",
+      "codeBlockTheme": "oneDark"
+    },
+    {
+      "viewport": {
+        "id": "desktop",
+        "width": 1440,
+        "height": 900
+      },
+      "colorScheme": "dark",
+      "name": "providers",
+      "route": "/settings/connections",
+      "status": 200,
+      "title": "DeepTutor",
+      "url": "http://127.0.0.1:51801/settings/connections?dt_workspace=",
+      "bodyTextLength": 2272,
+      "bodyText": "Interface language, layout, response language, and setup help System, general and custom workspaces, root folder and storage migration Discover, migrate and export learning data Theme, learning text, and code blocks Model usage and conversation activity Pick a provider, paste your API key, and start chatting in seconds. Manage provider names, addresses, credentials, and connectivity. Model names, context windows, capabilities, and connection tests. The model behind the calls DeepTutor makes on its own. Embedding models, dimensions, and connection tests. Web search providers. Speech synthesis and transcription models with saved providers. Image and video generation models with saved providers. How much history shapes the three lines under the composer. Reading progress and recent learning actions Chunking, budget, dedup, and reference policies Built-in tools the chat agent can invoke. Per-capability LLM parameters and runtime knobs. Document parsing engine Ports, browser API base, and CORS Service readiness, diagnostics, and memory usage Version, updates, and project resources Search, unarchive, or permanently delete archived conversations Settings Personal General Workspace Data migration Appearance Usage statistics Models & services Quick setup Providers Language models Task models Embedding models Search Voice Multimodal generation Learning & conversation Conversation Attachments Video Learning Learning progress Memory Features & integrations Tools Capabilities Partners & agents Knowledge & documents System Network Runtime status About Archived Archived chats Providers Manage provider names, URLs, and credentials. Configure models on their own pages. Shared credentials Store API keys and provider URLs once so all model services below can share them. New here? Use Quick setup to add a provider and chat model in one step. Quick setup Add provider R2 Local Fixture 2 configured models Language models Embedding models Text-to-Speech Speech-to-Text Image Generation Nothing selected Select a provider to edit its connection. Models are managed on their own pages. Upload caps and extraction budgets for chat attachments. Native YouTube and local Invidious playback providers. Model, reasoning effort, and run params for the local Claude Code.",
+      "scrollWidth": 1440,
+      "clientWidth": 1440,
+      "horizontalOverflow": false,
+      "background": "rgb(26, 25, 24)",
+      "codeBlockTheme": "oneDark"
+    },
+    {
+      "viewport": {
+        "id": "desktop",
+        "width": 1440,
+        "height": 900
+      },
+      "colorScheme": "dark",
+      "name": "language-models",
+      "route": "/settings/llm",
+      "status": 200,
+      "title": "DeepTutor",
+      "url": "http://127.0.0.1:51801/settings/llm?dt_workspace=",
+      "bodyTextLength": 2632,
+      "bodyText": "Interface language, layout, response language, and setup help System, general and custom workspaces, root folder and storage migration Discover, migrate and export learning data Theme, learning text, and code blocks Model usage and conversation activity Pick a provider, paste your API key, and start chatting in seconds. Manage provider names, addresses, credentials, and connectivity. Model names, context windows, capabilities, and connection tests. The model behind the calls DeepTutor makes on its own. Embedding models, dimensions, and connection tests. Web search providers. Speech synthesis and transcription models with saved providers. Image and video generation models with saved providers. How much history shapes the three lines under the composer. Reading progress and recent learning actions Chunking, budget, dedup, and reference policies Built-in tools the chat agent can invoke. Per-capability LLM parameters and runtime knobs. Document parsing engine Ports, browser API base, and CORS Service readiness, diagnostics, and memory usage Version, updates, and project resources Search, unarchive, or permanently delete archived conversations Settings Personal General Workspace Data migration Appearance Usage statistics Models & services Quick setup Providers Language models Task models Embedding models Search Voice Multimodal generation Learning & conversation Conversation Attachments Video Learning Learning progress Memory Features & integrations Tools Capabilities Partners & agents Knowledge & documents System Network Runtime status About Archived Archived chats Language models Manage language models and their context, capabilities, and connection tests. Required Core brain for chatting, explanations, problem solving, practice, and deep research. At least one language model is required before you can start chatting. Quick setup Fallback chain (0 configured) When the active model fails before any output, DeepTutor tries these in order and returns to the primary once its cooldown ends. Applies to chat and to background task models. Image, video, speech, search and embedding models are not affected. Add fallback No fallback configured. The turn fails when the active model fails. Save fallback chain Order matters · up to 4 Add model R2 Fixture Model Default model R2 Local Fixture · r2-fixture-model R2 Alt Model R2 Local Fixture · r2-alt-model Nothing selected Select a model to view its settings and connection test. Upload caps and extraction budgets for chat attachments. Native YouTube and local Invidious playback providers. Model, reasoning effort, and run params for the local Claude Code.",
+      "scrollWidth": 1440,
+      "clientWidth": 1440,
+      "horizontalOverflow": false,
+      "background": "rgb(26, 25, 24)",
+      "codeBlockTheme": "oneDark"
+    },
+    {
+      "viewport": {
+        "id": "desktop",
+        "width": 1440,
+        "height": 900
+      },
+      "colorScheme": "dark",
+      "name": "task-models",
+      "route": "/settings/task-models",
+      "status": 200,
+      "title": "DeepTutor",
+      "url": "http://127.0.0.1:51801/settings/task-models?dt_workspace=",
+      "bodyTextLength": 4183,
+      "bodyText": "Interface language, layout, response language, and setup help System, general and custom workspaces, root folder and storage migration Discover, migrate and export learning data Theme, learning text, and code blocks Model usage and conversation activity Pick a provider, paste your API key, and start chatting in seconds. Manage provider names, addresses, credentials, and connectivity. Model names, context windows, capabilities, and connection tests. The model behind the calls DeepTutor makes on its own. Embedding models, dimensions, and connection tests. Web search providers. Speech synthesis and transcription models with saved providers. Image and video generation models with saved providers. How much history shapes the three lines under the composer. Reading progress and recent learning actions Chunking, budget, dedup, and reference policies Built-in tools the chat agent can invoke. Per-capability LLM parameters and runtime knobs. Document parsing engine Ports, browser API base, and CORS Service readiness, diagnostics, and memory usage Version, updates, and project resources Search, unarchive, or permanently delete archived conversations Settings Personal General Workspace Data migration Appearance Usage statistics Models & services Quick setup Providers Language models Task models Embedding models Search Voice Multimodal generation Learning & conversation Conversation Attachments Video Learning Learning progress Memory Features & integrations Tools Capabilities Partners & agents Knowledge & documents System Network Runtime status About Archived Archived chats Task models The model behind the calls DeepTutor makes on its own — titles, suggestions, lookups. Set one for all of them, or give a task its own. Auto by default Handles lightweight background jobs like chat titles, starter suggestions, and hints. No setup needed; follows your active chat model by default. Pick a smaller model here to save cost. Quick setup Global task model Every call DeepTutor makes on its own runs here unless the task below names its own model. Background task model A smaller, cheaper model is usually the right choice: these calls are short, frequent, and never the answer a learner is reading. Follow the chat model R2 Fixture Model · R2 Local Fixture R2 Alt Model · R2 Local Fixture Conversation Conversation titles Names a conversation from its opening exchange. Follow the global task model R2 Fixture Model · R2 Local Fixture R2 Alt Model · R2 Local Fixture Starter suggestions Writes the openings offered under an empty composer. Follow the global task model R2 Fixture Model · R2 Local Fixture R2 Alt Model · R2 Local Fixture Composer hint Predicts the line you are likely to type next. Follow the global task model R2 Fixture Model · R2 Local Fixture R2 Alt Model · R2 Local Fixture Mastery path Mastery goal names Turns what you asked to learn into a short name. Follow the global task model R2 Fixture Model · R2 Local Fixture R2 Alt Model · R2 Local Fixture Study composer hint Offers a question to ask about the current waypoint. Follow the global task model R2 Fixture Model · R2 Local Fixture R2 Alt Model · R2 Local Fixture Immersive reading Reading composer hint Offers a question grounded in the page you are on. Follow the global task model R2 Fixture Model · R2 Local Fixture R2 Alt Model · R2 Local Fixture Vocabulary help Explains a word or phrase you selected while reading. Follow the global task model R2 Fixture Model · R2 Local Fixture R2 Alt Model · R2 Local Fixture Translation Translates a passage you selected while reading. Follow the global task model R2 Fixture Model · R2 Local Fixture R2 Alt Model · R2 Local Fixture Study guidance Suggests how to work through the section you are reading. Follow the global task model R2 Fixture Model · R2 Local Fixture R2 Alt Model · R2 Local Fixture Reading questions Writes practice questions from what you are reading. Follow the global task model R2 Fixture Model · R2 Local Fixture R2 Alt Model · R2 Local Fixture Upload caps and extraction budgets for chat attachments. Native YouTube and local Invidious playback providers. Model, reasoning effort, and run params for the local Claude Code.",
+      "scrollWidth": 1440,
+      "clientWidth": 1440,
+      "horizontalOverflow": false,
+      "background": "rgb(26, 25, 24)",
+      "codeBlockTheme": "oneDark"
+    },
+    {
+      "viewport": {
+        "id": "desktop",
+        "width": 1440,
+        "height": 900
+      },
+      "colorScheme": "dark",
+      "name": "embedding-models",
+      "route": "/settings/embedding",
+      "status": 200,
+      "title": "DeepTutor",
+      "url": "http://127.0.0.1:51801/settings/embedding?dt_workspace=",
+      "bodyTextLength": 2144,
+      "bodyText": "Interface language, layout, response language, and setup help System, general and custom workspaces, root folder and storage migration Discover, migrate and export learning data Theme, learning text, and code blocks Model usage and conversation activity Pick a provider, paste your API key, and start chatting in seconds. Manage provider names, addresses, credentials, and connectivity. Model names, context windows, capabilities, and connection tests. The model behind the calls DeepTutor makes on its own. Embedding models, dimensions, and connection tests. Web search providers. Speech synthesis and transcription models with saved providers. Image and video generation models with saved providers. How much history shapes the three lines under the composer. Reading progress and recent learning actions Chunking, budget, dedup, and reference policies Built-in tools the chat agent can invoke. Per-capability LLM parameters and runtime knobs. Document parsing engine Ports, browser API base, and CORS Service readiness, diagnostics, and memory usage Version, updates, and project resources Search, unarchive, or permanently delete archived conversations Settings Personal General Workspace Data migration Appearance Usage statistics Models & services Quick setup Providers Language models Task models Embedding models Search Voice Multimodal generation Learning & conversation Conversation Attachments Video Learning Learning progress Memory Features & integrations Tools Capabilities Partners & agents Knowledge & documents System Network Runtime status About Archived Archived chats Embedding models Manage embedding models for retrieval and knowledge bases. Recommended Indexes uploaded PDFs, slides, and notes for accurate knowledge-base retrieval. Optional if you only chat; required when creating or querying document knowledge bases. Quick setup Add model No models configured yet. Nothing selected Select a model to view its settings and connection test. Upload caps and extraction budgets for chat attachments. Native YouTube and local Invidious playback providers. Model, reasoning effort, and run params for the local Claude Code.",
+      "scrollWidth": 1440,
+      "clientWidth": 1440,
+      "horizontalOverflow": false,
+      "background": "rgb(26, 25, 24)",
+      "codeBlockTheme": "oneDark"
+    },
+    {
+      "viewport": {
+        "id": "desktop",
+        "width": 1440,
+        "height": 900
+      },
+      "colorScheme": "dark",
+      "name": "knowledge-base",
+      "route": "/knowledge-bases",
+      "status": 200,
+      "title": "DeepTutor",
+      "url": "http://127.0.0.1:51801/knowledge-bases?dt_workspace=",
+      "bodyTextLength": 750,
+      "bodyText": "Search Collapse sidebar Home Learning Resources Partners. Shared by every workspace Personalization. Shared by every workspace New conversation Settings General workspace Resources All resources Conversations & Materials Chat History Favorites Learning journal Question Bank Knowledge Center New conversation Knowledge Center New knowledge base Knowledge Center Manage your knowledge bases and retrieval engines. Knowledge bases 0 Knowledge engines 11 KNOWLEDGE BASES 0 No knowledge bases yet Create one to upload documents and retrieve grounded context in chat. New knowledge base ModelGo is ready! Sponsor One API key, every model. Configure in Settings Not now Get ModelGo Key Chat History Favorites Learning journal Question Bank Knowledge Center",
+      "scrollWidth": 1440,
+      "clientWidth": 1440,
+      "horizontalOverflow": false,
+      "background": "rgb(26, 25, 24)",
+      "codeBlockTheme": "oneDark"
+    },
+    {
+      "viewport": {
+        "id": "desktop",
+        "width": 1440,
+        "height": 900
+      },
+      "colorScheme": "dark",
+      "name": "learning",
+      "route": "/learning",
+      "status": 200,
+      "title": "DeepTutor",
+      "url": "http://127.0.0.1:51801/learning?dt_workspace=",
+      "bodyTextLength": 998,
+      "bodyText": "Search Collapse sidebar Home Learning Resources Partners. Shared by every workspace Personalization. Shared by every workspace New conversation Settings General workspace Learning New learning activity All learning Your learning 0 Filter by type All Mastery Path Practice Books Immersive Reading Create a learning activity to begin. New conversation All learning New learning activity Learning Your books, paths, practice and reading, all in one place. All learning Books Mastery Path Practice Immersive Reading Ways to learn Books Generate, browse and study your AI-authored books. Mastery Path Learn through a living mastery map Practice Your question bank, mistakes and daily reviews. Immersive Reading Read your materials with a tutor by your side. Your next learning journey starts here Choose a book, a topic, a collection or a video to begin. ModelGo is ready! Sponsor One API key, every model. Configure in Settings Not now Get ModelGo Key Sort by Search your learning New learning activity",
+      "scrollWidth": 1440,
+      "clientWidth": 1440,
+      "horizontalOverflow": false,
+      "background": "rgb(26, 25, 24)",
+      "codeBlockTheme": "oneDark"
+    },
+    {
+      "viewport": {
+        "id": "desktop",
+        "width": 1440,
+        "height": 900
+      },
+      "colorScheme": "dark",
+      "name": "notes",
+      "route": "/co-writer",
+      "status": 200,
+      "title": "DeepTutor",
+      "url": "http://127.0.0.1:51801/co-writer?dt_workspace=",
+      "bodyTextLength": 751,
+      "bodyText": "Search Collapse sidebar Home Learning Resources Partners. Shared by every workspace Personalization. Shared by every workspace Calendar Task Board Notebook Sort by Search conversations New conversation Settings General workspace Home Chat Workspace Calendar Task Board Notebook Conversations 1 Today R2 fixture model response 1 minute ago New conversation Notebook Import Word New page Notebook Pages for what you are learning — write, link, and study them with Dito. 📓 Your notebook is empty Start a page for a topic, a lecture or a paper. Dito can help you write and turn it into practice. New page Import Word ModelGo is ready! Sponsor One API key, every model. Configure in Settings Not now Get ModelGo Key Conversation: R2 fixture model response",
+      "scrollWidth": 1440,
+      "clientWidth": 1440,
+      "horizontalOverflow": false,
+      "background": "rgb(26, 25, 24)",
+      "codeBlockTheme": "oneDark"
+    },
+    {
+      "viewport": {
+        "id": "desktop",
+        "width": 1440,
+        "height": 900
+      },
+      "colorScheme": "dark",
+      "name": "calendar",
+      "route": "/calendar",
+      "status": 200,
+      "title": "DeepTutor",
+      "url": "http://127.0.0.1:51801/calendar?dt_workspace=",
+      "bodyTextLength": 1201,
+      "bodyText": "Search Collapse sidebar Home Learning Resources Partners. Shared by every workspace Personalization. Shared by every workspace Calendar Task Board Notebook Sort by Search conversations New conversation Settings General workspace Home Chat Workspace Calendar Task Board Notebook Conversations 1 Today R2 fixture model response 1 minute ago New conversation Calendar Today December 2026 Day Week Month Agenda New event Calendar December 2026 S M T W T F S 29 30 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 1 2 Unscheduled tasks Task Board Every open task has a date. Calendars Export all calendars My calendar New calendar From this workspace Task due dates Reviews coming due Automations Learning footprints Turn on reminders Sun Mon Tue Wed Thu Fri Sat 29 30 Dec 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 Jan 1 2 ModelGo is ready! Sponsor One API key, every model. Configure in Settings Not now Get ModelGo Key Conversation: R2 fixture model response Calendar sidebar Previous Next Search calendar / Previous month Next month Reminders work while DeepTutor is open. Calendar options Learning footprints. 1 conversations",
+      "scrollWidth": 1440,
+      "clientWidth": 1440,
+      "horizontalOverflow": false,
+      "background": "rgb(26, 25, 24)",
+      "codeBlockTheme": "oneDark"
+    },
+    {
+      "viewport": {
+        "id": "desktop",
+        "width": 1440,
+        "height": 900
+      },
+      "colorScheme": "dark",
+      "name": "task-board",
+      "route": "/kanban",
+      "status": 200,
+      "title": "DeepTutor",
+      "url": "http://127.0.0.1:51801/kanban?dt_workspace=",
+      "bodyTextLength": 873,
+      "bodyText": "Search Collapse sidebar Home Learning Resources Partners. Shared by every workspace Personalization. Shared by every workspace Calendar Task Board Notebook Sort by Search conversations New conversation Settings General workspace Home Chat Workspace Calendar Task Board Notebook Conversations 1 Today R2 fixture model response 1 minute ago New conversation Task Board 0 in progress Status colors Show archived Task Board Keep work moving from idea to done. All dates Today This week Open calendar Add To do Next steps and ideas 0 Drop a card here In progress What I am working on 0 Drop a card here Done Finished work 0 Drop a card here Tasks are saved to your independent board. Assign them to workspaces or link them to conversations. ModelGo is ready! Sponsor One API key, every model. Configure in Settings Not now Get ModelGo Key Conversation: R2 fixture model response",
+      "scrollWidth": 1440,
+      "clientWidth": 1440,
+      "horizontalOverflow": false,
+      "background": "rgb(26, 25, 24)",
+      "codeBlockTheme": "oneDark"
+    },
+    {
+      "viewport": {
+        "id": "mobile",
+        "width": 390,
+        "height": 844
+      },
+      "colorScheme": "light",
+      "name": "home",
+      "route": "/",
+      "status": 200,
+      "title": "DeepTutor",
+      "url": "http://127.0.0.1:51801/chat?dt_workspace=",
+      "bodyTextLength": 793,
+      "bodyText": "Search Collapse sidebar Home Learning Resources Partners. Shared by every workspace Personalization. Shared by every workspace Calendar Task Board Notebook Sort by Search conversations New conversation Settings General workspace Home Chat Workspace Calendar Task Board Notebook Conversations 1 Today R2 fixture model response 1 minute ago New conversation New chat Good afternoon. Mode Skills Connectors Create Partners Preferences Explain Solve Practice Plan Research Finding what to explore next... Conversation: R2 fixture model response Start a conversation to rename Customize page Write Markdown in chat Session activity, attachments & previews Start a conversation first r2-fixture-model Record voice Send Collapse Mode Skills. Auto Connectors. Auto Create Partners Preferences. Default",
+      "scrollWidth": 390,
+      "clientWidth": 390,
+      "horizontalOverflow": false,
+      "background": "rgb(255, 255, 255)",
+      "codeBlockTheme": "oneDark"
+    },
+    {
+      "viewport": {
+        "id": "mobile",
+        "width": 390,
+        "height": 844
+      },
+      "colorScheme": "light",
+      "name": "chat",
+      "route": "/chat",
+      "status": 200,
+      "title": "DeepTutor",
+      "url": "http://127.0.0.1:51801/chat?dt_workspace=",
+      "bodyTextLength": 807,
+      "bodyText": "Search Collapse sidebar Home Learning Resources Partners. Shared by every workspace Personalization. Shared by every workspace Calendar Task Board Notebook Sort by Search conversations New conversation Settings General workspace Home Chat Workspace Calendar Task Board Notebook Conversations 1 Today R2 fixture model response 1 minute ago New conversation New chat Afternoon — what's on your mind? Mode Skills Connectors Create Partners Preferences Explain Solve Practice Plan Research Suggest what to explore next Conversation: R2 fixture model response Start a conversation to rename Customize page Write Markdown in chat Session activity, attachments & previews Start a conversation first r2-fixture-model Record voice Send Collapse Mode Skills. Auto Connectors. Auto Create Partners Preferences. Default",
+      "scrollWidth": 390,
+      "clientWidth": 390,
+      "horizontalOverflow": false,
+      "background": "rgb(255, 255, 255)",
+      "codeBlockTheme": "oneDark"
+    },
+    {
+      "viewport": {
+        "id": "mobile",
+        "width": 390,
+        "height": 844
+      },
+      "colorScheme": "light",
+      "name": "chat-history",
+      "route": "/chat/unified_1796630819325_5fb425f6",
+      "status": 200,
+      "title": "DeepTutor",
+      "url": "http://127.0.0.1:51801/chat/unified_1796630819325_5fb425f6?dt_workspace=",
+      "bodyTextLength": 918,
+      "bodyText": "Search Collapse sidebar Home Learning Resources Partners. Shared by every workspace Personalization. Shared by every workspace Calendar Task Board Notebook Sort by Search conversations New conversation Settings General workspace Home Chat Workspace Calendar Task Board Notebook Conversations 1 Today R2 fixture model response 1 minute ago New conversation R2 fixture model response Chat 请用 R2 本地假模型回答，并用于历史持久化验证。 Done · 1s Loading the full trace… R2 fixture model response 0.75× 1× 1.25× 1.5× 2× 12 — R2 fixture model response → Tab to complete 17% Mode Skills Connectors Create Partners Preferences Conversation: R2 fixture model response Click to rename session Customize page Write Markdown in chat Session activity, attachments & previews Conversation actions r2-fixture-model Record voice Send Collapse Mode Skills. Auto Connectors. Auto Create Partners Preferences. Default Copy Edit Copy Play aloud Retry Delete",
+      "scrollWidth": 390,
+      "clientWidth": 390,
+      "horizontalOverflow": false,
+      "background": "rgb(255, 255, 255)",
+      "codeBlockTheme": "oneDark"
+    },
+    {
+      "viewport": {
+        "id": "mobile",
+        "width": 390,
+        "height": 844
+      },
+      "colorScheme": "light",
+      "name": "workspace",
+      "route": "/space",
+      "status": 200,
+      "title": "DeepTutor",
+      "url": "http://127.0.0.1:51801/space?dt_workspace=",
+      "bodyTextLength": 901,
+      "bodyText": "Search Collapse sidebar Home Learning Resources Partners. Shared by every workspace Personalization. Shared by every workspace New conversation Settings General workspace Resources All resources Conversations & Materials Chat History Favorites Learning journal Question Bank Knowledge Center New conversation Resources Your conversations, agents, notebooks, and questions in one place — enter from here. Conversations & Materials Chat History 1 conversations Review and reopen previous conversations. Favorites 0 collections Keep original conversations and sources, ready to use in your notes. Learning journal Inspect your mission, session handoff and confirmed records. Question Bank 0 questions Review and organize quiz questions across sessions. Knowledge Center 0 knowledge bases Manage knowledge bases and retrieval engines. Chat History Favorites Learning journal Question Bank Knowledge Center",
+      "scrollWidth": 390,
+      "clientWidth": 390,
+      "horizontalOverflow": false,
+      "background": "rgb(255, 255, 255)",
+      "codeBlockTheme": "oneDark"
+    },
+    {
+      "viewport": {
+        "id": "mobile",
+        "width": 390,
+        "height": 844
+      },
+      "colorScheme": "light",
+      "name": "providers",
+      "route": "/settings/connections",
+      "status": 200,
+      "title": "DeepTutor",
+      "url": "http://127.0.0.1:51801/settings/connections?dt_workspace=",
+      "bodyTextLength": 1862,
+      "bodyText": "Interface language, layout, response language, and setup help System, general and custom workspaces, root folder and storage migration Discover, migrate and export learning data Theme, learning text, and code blocks Model usage and conversation activity Pick a provider, paste your API key, and start chatting in seconds. Manage provider names, addresses, credentials, and connectivity. Model names, context windows, capabilities, and connection tests. The model behind the calls DeepTutor makes on its own. Embedding models, dimensions, and connection tests. Web search providers. Speech synthesis and transcription models with saved providers. Image and video generation models with saved providers. How much history shapes the three lines under the composer. Reading progress and recent learning actions Chunking, budget, dedup, and reference policies Built-in tools the chat agent can invoke. Per-capability LLM parameters and runtime knobs. Document parsing engine Ports, browser API base, and CORS Service readiness, diagnostics, and memory usage Version, updates, and project resources Search, unarchive, or permanently delete archived conversations Back to app Settings Providers Manage provider names, URLs, and credentials. Configure models on their own pages. Shared credentials Store API keys and provider URLs once so all model services below can share them. New here? Use Quick setup to add a provider and chat model in one step. Quick setup Add provider R2 Local Fixture 2 configured models Language models Embedding models Text-to-Speech Speech-to-Text Image Generation Nothing selected Select a provider to edit its connection. Models are managed on their own pages. Upload caps and extraction budgets for chat attachments. Native YouTube and local Invidious playback providers. Model, reasoning effort, and run params for the local Claude Code.",
+      "scrollWidth": 390,
+      "clientWidth": 390,
+      "horizontalOverflow": false,
+      "background": "rgb(255, 255, 255)",
+      "codeBlockTheme": "oneDark"
+    },
+    {
+      "viewport": {
+        "id": "mobile",
+        "width": 390,
+        "height": 844
+      },
+      "colorScheme": "light",
+      "name": "language-models",
+      "route": "/settings/llm",
+      "status": 200,
+      "title": "DeepTutor",
+      "url": "http://127.0.0.1:51801/settings/llm?dt_workspace=",
+      "bodyTextLength": 2222,
+      "bodyText": "Interface language, layout, response language, and setup help System, general and custom workspaces, root folder and storage migration Discover, migrate and export learning data Theme, learning text, and code blocks Model usage and conversation activity Pick a provider, paste your API key, and start chatting in seconds. Manage provider names, addresses, credentials, and connectivity. Model names, context windows, capabilities, and connection tests. The model behind the calls DeepTutor makes on its own. Embedding models, dimensions, and connection tests. Web search providers. Speech synthesis and transcription models with saved providers. Image and video generation models with saved providers. How much history shapes the three lines under the composer. Reading progress and recent learning actions Chunking, budget, dedup, and reference policies Built-in tools the chat agent can invoke. Per-capability LLM parameters and runtime knobs. Document parsing engine Ports, browser API base, and CORS Service readiness, diagnostics, and memory usage Version, updates, and project resources Search, unarchive, or permanently delete archived conversations Back to app Settings Language models Manage language models and their context, capabilities, and connection tests. Required Core brain for chatting, explanations, problem solving, practice, and deep research. At least one language model is required before you can start chatting. Quick setup Fallback chain (0 configured) When the active model fails before any output, DeepTutor tries these in order and returns to the primary once its cooldown ends. Applies to chat and to background task models. Image, video, speech, search and embedding models are not affected. Add fallback No fallback configured. The turn fails when the active model fails. Save fallback chain Order matters · up to 4 Add model R2 Fixture Model Default model R2 Local Fixture · r2-fixture-model R2 Alt Model R2 Local Fixture · r2-alt-model Nothing selected Select a model to view its settings and connection test. Upload caps and extraction budgets for chat attachments. Native YouTube and local Invidious playback providers. Model, reasoning effort, and run params for the local Claude Code.",
+      "scrollWidth": 390,
+      "clientWidth": 390,
+      "horizontalOverflow": false,
+      "background": "rgb(255, 255, 255)",
+      "codeBlockTheme": "oneDark"
+    },
+    {
+      "viewport": {
+        "id": "mobile",
+        "width": 390,
+        "height": 844
+      },
+      "colorScheme": "light",
+      "name": "task-models",
+      "route": "/settings/task-models",
+      "status": 200,
+      "title": "DeepTutor",
+      "url": "http://127.0.0.1:51801/settings/task-models?dt_workspace=",
+      "bodyTextLength": 3773,
+      "bodyText": "Interface language, layout, response language, and setup help System, general and custom workspaces, root folder and storage migration Discover, migrate and export learning data Theme, learning text, and code blocks Model usage and conversation activity Pick a provider, paste your API key, and start chatting in seconds. Manage provider names, addresses, credentials, and connectivity. Model names, context windows, capabilities, and connection tests. The model behind the calls DeepTutor makes on its own. Embedding models, dimensions, and connection tests. Web search providers. Speech synthesis and transcription models with saved providers. Image and video generation models with saved providers. How much history shapes the three lines under the composer. Reading progress and recent learning actions Chunking, budget, dedup, and reference policies Built-in tools the chat agent can invoke. Per-capability LLM parameters and runtime knobs. Document parsing engine Ports, browser API base, and CORS Service readiness, diagnostics, and memory usage Version, updates, and project resources Search, unarchive, or permanently delete archived conversations Back to app Settings Task models The model behind the calls DeepTutor makes on its own — titles, suggestions, lookups. Set one for all of them, or give a task its own. Auto by default Handles lightweight background jobs like chat titles, starter suggestions, and hints. No setup needed; follows your active chat model by default. Pick a smaller model here to save cost. Quick setup Global task model Every call DeepTutor makes on its own runs here unless the task below names its own model. Background task model A smaller, cheaper model is usually the right choice: these calls are short, frequent, and never the answer a learner is reading. Follow the chat model R2 Fixture Model · R2 Local Fixture R2 Alt Model · R2 Local Fixture Conversation Conversation titles Names a conversation from its opening exchange. Follow the global task model R2 Fixture Model · R2 Local Fixture R2 Alt Model · R2 Local Fixture Starter suggestions Writes the openings offered under an empty composer. Follow the global task model R2 Fixture Model · R2 Local Fixture R2 Alt Model · R2 Local Fixture Composer hint Predicts the line you are likely to type next. Follow the global task model R2 Fixture Model · R2 Local Fixture R2 Alt Model · R2 Local Fixture Mastery path Mastery goal names Turns what you asked to learn into a short name. Follow the global task model R2 Fixture Model · R2 Local Fixture R2 Alt Model · R2 Local Fixture Study composer hint Offers a question to ask about the current waypoint. Follow the global task model R2 Fixture Model · R2 Local Fixture R2 Alt Model · R2 Local Fixture Immersive reading Reading composer hint Offers a question grounded in the page you are on. Follow the global task model R2 Fixture Model · R2 Local Fixture R2 Alt Model · R2 Local Fixture Vocabulary help Explains a word or phrase you selected while reading. Follow the global task model R2 Fixture Model · R2 Local Fixture R2 Alt Model · R2 Local Fixture Translation Translates a passage you selected while reading. Follow the global task model R2 Fixture Model · R2 Local Fixture R2 Alt Model · R2 Local Fixture Study guidance Suggests how to work through the section you are reading. Follow the global task model R2 Fixture Model · R2 Local Fixture R2 Alt Model · R2 Local Fixture Reading questions Writes practice questions from what you are reading. Follow the global task model R2 Fixture Model · R2 Local Fixture R2 Alt Model · R2 Local Fixture Upload caps and extraction budgets for chat attachments. Native YouTube and local Invidious playback providers. Model, reasoning effort, and run params for the local Claude Code.",
+      "scrollWidth": 390,
+      "clientWidth": 390,
+      "horizontalOverflow": false,
+      "background": "rgb(255, 255, 255)",
+      "codeBlockTheme": "oneDark"
+    },
+    {
+      "viewport": {
+        "id": "mobile",
+        "width": 390,
+        "height": 844
+      },
+      "colorScheme": "light",
+      "name": "embedding-models",
+      "route": "/settings/embedding",
+      "status": 200,
+      "title": "DeepTutor",
+      "url": "http://127.0.0.1:51801/settings/embedding?dt_workspace=",
+      "bodyTextLength": 1734,
+      "bodyText": "Interface language, layout, response language, and setup help System, general and custom workspaces, root folder and storage migration Discover, migrate and export learning data Theme, learning text, and code blocks Model usage and conversation activity Pick a provider, paste your API key, and start chatting in seconds. Manage provider names, addresses, credentials, and connectivity. Model names, context windows, capabilities, and connection tests. The model behind the calls DeepTutor makes on its own. Embedding models, dimensions, and connection tests. Web search providers. Speech synthesis and transcription models with saved providers. Image and video generation models with saved providers. How much history shapes the three lines under the composer. Reading progress and recent learning actions Chunking, budget, dedup, and reference policies Built-in tools the chat agent can invoke. Per-capability LLM parameters and runtime knobs. Document parsing engine Ports, browser API base, and CORS Service readiness, diagnostics, and memory usage Version, updates, and project resources Search, unarchive, or permanently delete archived conversations Back to app Settings Embedding models Manage embedding models for retrieval and knowledge bases. Recommended Indexes uploaded PDFs, slides, and notes for accurate knowledge-base retrieval. Optional if you only chat; required when creating or querying document knowledge bases. Quick setup Add model No models configured yet. Nothing selected Select a model to view its settings and connection test. Upload caps and extraction budgets for chat attachments. Native YouTube and local Invidious playback providers. Model, reasoning effort, and run params for the local Claude Code.",
+      "scrollWidth": 390,
+      "clientWidth": 390,
+      "horizontalOverflow": false,
+      "background": "rgb(255, 255, 255)",
+      "codeBlockTheme": "oneDark"
+    },
+    {
+      "viewport": {
+        "id": "mobile",
+        "width": 390,
+        "height": 844
+      },
+      "colorScheme": "light",
+      "name": "knowledge-base",
+      "route": "/knowledge-bases",
+      "status": 200,
+      "title": "DeepTutor",
+      "url": "http://127.0.0.1:51801/knowledge-bases?dt_workspace=",
+      "bodyTextLength": 630,
+      "bodyText": "Search Collapse sidebar Home Learning Resources Partners. Shared by every workspace Personalization. Shared by every workspace New conversation Settings General workspace Resources All resources Conversations & Materials Chat History Favorites Learning journal Question Bank Knowledge Center New conversation Knowledge Center Manage your knowledge bases and retrieval engines. New knowledge base Knowledge bases Knowledge engines KNOWLEDGE BASES 0 No knowledge bases yet Create one to upload documents and retrieve grounded context in chat. New knowledge base Chat History Favorites Learning journal Question Bank Knowledge Center",
+      "scrollWidth": 390,
+      "clientWidth": 390,
+      "horizontalOverflow": false,
+      "background": "rgb(255, 255, 255)",
+      "codeBlockTheme": "oneDark"
+    },
+    {
+      "viewport": {
+        "id": "mobile",
+        "width": 390,
+        "height": 844
+      },
+      "colorScheme": "light",
+      "name": "learning",
+      "route": "/learning",
+      "status": 200,
+      "title": "DeepTutor",
+      "url": "http://127.0.0.1:51801/learning?dt_workspace=",
+      "bodyTextLength": 887,
+      "bodyText": "Search Collapse sidebar Home Learning Resources Partners. Shared by every workspace Personalization. Shared by every workspace New conversation Settings General workspace Learning New learning activity All learning Your learning 0 Filter by type All Mastery Path Practice Books Immersive Reading Create a learning activity to begin. New conversation Learning Your books, paths, practice and reading, all in one place. New learning activity All learning Books Mastery Path Practice Immersive Reading Ways to learn Books Generate, browse and study your AI-authored books. Mastery Path Learn through a living mastery map Practice Your question bank, mistakes and daily reviews. Immersive Reading Read your materials with a tutor by your side. Your next learning journey starts here Choose a book, a topic, a collection or a video to begin. Sort by Search your learning New learning activity",
+      "scrollWidth": 390,
+      "clientWidth": 390,
+      "horizontalOverflow": false,
+      "background": "rgb(255, 255, 255)",
+      "codeBlockTheme": "oneDark"
+    },
+    {
+      "viewport": {
+        "id": "mobile",
+        "width": 390,
+        "height": 844
+      },
+      "colorScheme": "light",
+      "name": "notes",
+      "route": "/co-writer",
+      "status": 200,
+      "title": "DeepTutor",
+      "url": "http://127.0.0.1:51801/co-writer?dt_workspace=",
+      "bodyTextLength": 645,
+      "bodyText": "Search Collapse sidebar Home Learning Resources Partners. Shared by every workspace Personalization. Shared by every workspace Calendar Task Board Notebook Sort by Search conversations New conversation Settings General workspace Home Chat Workspace Calendar Task Board Notebook Conversations 1 Today R2 fixture model response 2 minutes ago New conversation Notebook Pages for what you are learning — write, link, and study them with Dito. Import Word New page 📓 Your notebook is empty Start a page for a topic, a lecture or a paper. Dito can help you write and turn it into practice. New page Import Word Conversation: R2 fixture model response",
+      "scrollWidth": 390,
+      "clientWidth": 390,
+      "horizontalOverflow": false,
+      "background": "rgb(255, 255, 255)",
+      "codeBlockTheme": "oneDark"
+    },
+    {
+      "viewport": {
+        "id": "mobile",
+        "width": 390,
+        "height": 844
+      },
+      "colorScheme": "light",
+      "name": "calendar",
+      "route": "/calendar",
+      "status": 200,
+      "title": "DeepTutor",
+      "url": "http://127.0.0.1:51801/calendar?dt_workspace=",
+      "bodyTextLength": 663,
+      "bodyText": "Search Collapse sidebar Home Learning Resources Partners. Shared by every workspace Personalization. Shared by every workspace Calendar Task Board Notebook Sort by Search conversations New conversation Settings General workspace Home Chat Workspace Calendar Task Board Notebook Conversations 1 Today R2 fixture model response 2 minutes ago New conversation Calendar Today December 2026 Day Week Month Agenda Sun Mon Tue Wed Thu Fri Sat 29 30 Dec 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 Jan 1 2 Conversation: R2 fixture model response Calendar sidebar Previous Next Search calendar / Learning footprints. 1 conversations",
+      "scrollWidth": 390,
+      "clientWidth": 390,
+      "horizontalOverflow": false,
+      "background": "rgb(255, 255, 255)",
+      "codeBlockTheme": "oneDark"
+    },
+    {
+      "viewport": {
+        "id": "mobile",
+        "width": 390,
+        "height": 844
+      },
+      "colorScheme": "light",
+      "name": "task-board",
+      "route": "/kanban",
+      "status": 200,
+      "title": "DeepTutor",
+      "url": "http://127.0.0.1:51801/kanban?dt_workspace=",
+      "bodyTextLength": 765,
+      "bodyText": "Search Collapse sidebar Home Learning Resources Partners. Shared by every workspace Personalization. Shared by every workspace Calendar Task Board Notebook Sort by Search conversations New conversation Settings General workspace Home Chat Workspace Calendar Task Board Notebook Conversations 1 Today R2 fixture model response 2 minutes ago New conversation Task Board 0 in progress Keep work moving from idea to done. Status colors Show archived All dates Today This week Open calendar Add To do Next steps and ideas 0 Drop a card here In progress What I am working on 0 Drop a card here Done Finished work 0 Drop a card here Tasks are saved to your independent board. Assign them to workspaces or link them to conversations. Conversation: R2 fixture model response",
+      "scrollWidth": 390,
+      "clientWidth": 390,
+      "horizontalOverflow": false,
+      "background": "rgb(255, 255, 255)",
+      "codeBlockTheme": "oneDark"
+    },
+    {
+      "viewport": {
+        "id": "mobile",
+        "width": 390,
+        "height": 844
+      },
+      "colorScheme": "dark",
+      "name": "home",
+      "route": "/",
+      "status": 200,
+      "title": "DeepTutor",
+      "url": "http://127.0.0.1:51801/chat?dt_workspace=",
+      "bodyTextLength": 791,
+      "bodyText": "Search Collapse sidebar Home Learning Resources Partners. Shared by every workspace Personalization. Shared by every workspace Calendar Task Board Notebook Sort by Search conversations New conversation Settings General workspace Home Chat Workspace Calendar Task Board Notebook Conversations 1 Today R2 fixture model response 2 minutes ago New conversation New chat Good afternoon. Mode Skills Connectors Create Partners Preferences Explain Solve Practice Plan Research Suggest what to explore next Conversation: R2 fixture model response Start a conversation to rename Customize page Write Markdown in chat Session activity, attachments & previews Start a conversation first r2-fixture-model Record voice Send Collapse Mode Skills. Auto Connectors. Auto Create Partners Preferences. Default",
+      "scrollWidth": 390,
+      "clientWidth": 390,
+      "horizontalOverflow": false,
+      "background": "rgb(26, 25, 24)",
+      "codeBlockTheme": "oneDark"
+    },
+    {
+      "viewport": {
+        "id": "mobile",
+        "width": 390,
+        "height": 844
+      },
+      "colorScheme": "dark",
+      "name": "chat",
+      "route": "/chat",
+      "status": 200,
+      "title": "DeepTutor",
+      "url": "http://127.0.0.1:51801/chat?dt_workspace=",
+      "bodyTextLength": 808,
+      "bodyText": "Search Collapse sidebar Home Learning Resources Partners. Shared by every workspace Personalization. Shared by every workspace Calendar Task Board Notebook Sort by Search conversations New conversation Settings General workspace Home Chat Workspace Calendar Task Board Notebook Conversations 1 Today R2 fixture model response 2 minutes ago New conversation New chat Afternoon — what's on your mind? Mode Skills Connectors Create Partners Preferences Explain Solve Practice Plan Research Suggest what to explore next Conversation: R2 fixture model response Start a conversation to rename Customize page Write Markdown in chat Session activity, attachments & previews Start a conversation first r2-fixture-model Record voice Send Collapse Mode Skills. Auto Connectors. Auto Create Partners Preferences. Default",
+      "scrollWidth": 390,
+      "clientWidth": 390,
+      "horizontalOverflow": false,
+      "background": "rgb(26, 25, 24)",
+      "codeBlockTheme": "oneDark"
+    },
+    {
+      "viewport": {
+        "id": "mobile",
+        "width": 390,
+        "height": 844
+      },
+      "colorScheme": "dark",
+      "name": "chat-history",
+      "route": "/chat/unified_1796630819325_5fb425f6",
+      "status": 200,
+      "title": "DeepTutor",
+      "url": "http://127.0.0.1:51801/chat/unified_1796630819325_5fb425f6?dt_workspace=",
+      "bodyTextLength": 919,
+      "bodyText": "Search Collapse sidebar Home Learning Resources Partners. Shared by every workspace Personalization. Shared by every workspace Calendar Task Board Notebook Sort by Search conversations New conversation Settings General workspace Home Chat Workspace Calendar Task Board Notebook Conversations 1 Today R2 fixture model response 2 minutes ago New conversation R2 fixture model response Chat 请用 R2 本地假模型回答，并用于历史持久化验证。 Done · 1s Loading the full trace… R2 fixture model response 0.75× 1× 1.25× 1.5× 2× 12 — R2 fixture model response → Tab to complete 17% Mode Skills Connectors Create Partners Preferences Conversation: R2 fixture model response Click to rename session Customize page Write Markdown in chat Session activity, attachments & previews Conversation actions r2-fixture-model Record voice Send Collapse Mode Skills. Auto Connectors. Auto Create Partners Preferences. Default Copy Edit Copy Play aloud Retry Delete",
+      "scrollWidth": 390,
+      "clientWidth": 390,
+      "horizontalOverflow": false,
+      "background": "rgb(26, 25, 24)",
+      "codeBlockTheme": "oneDark"
+    },
+    {
+      "viewport": {
+        "id": "mobile",
+        "width": 390,
+        "height": 844
+      },
+      "colorScheme": "dark",
+      "name": "workspace",
+      "route": "/space",
+      "status": 200,
+      "title": "DeepTutor",
+      "url": "http://127.0.0.1:51801/space?dt_workspace=",
+      "bodyTextLength": 901,
+      "bodyText": "Search Collapse sidebar Home Learning Resources Partners. Shared by every workspace Personalization. Shared by every workspace New conversation Settings General workspace Resources All resources Conversations & Materials Chat History Favorites Learning journal Question Bank Knowledge Center New conversation Resources Your conversations, agents, notebooks, and questions in one place — enter from here. Conversations & Materials Chat History 1 conversations Review and reopen previous conversations. Favorites 0 collections Keep original conversations and sources, ready to use in your notes. Learning journal Inspect your mission, session handoff and confirmed records. Question Bank 0 questions Review and organize quiz questions across sessions. Knowledge Center 0 knowledge bases Manage knowledge bases and retrieval engines. Chat History Favorites Learning journal Question Bank Knowledge Center",
+      "scrollWidth": 390,
+      "clientWidth": 390,
+      "horizontalOverflow": false,
+      "background": "rgb(26, 25, 24)",
+      "codeBlockTheme": "oneDark"
+    },
+    {
+      "viewport": {
+        "id": "mobile",
+        "width": 390,
+        "height": 844
+      },
+      "colorScheme": "dark",
+      "name": "providers",
+      "route": "/settings/connections",
+      "status": 200,
+      "title": "DeepTutor",
+      "url": "http://127.0.0.1:51801/settings/connections?dt_workspace=",
+      "bodyTextLength": 1862,
+      "bodyText": "Interface language, layout, response language, and setup help System, general and custom workspaces, root folder and storage migration Discover, migrate and export learning data Theme, learning text, and code blocks Model usage and conversation activity Pick a provider, paste your API key, and start chatting in seconds. Manage provider names, addresses, credentials, and connectivity. Model names, context windows, capabilities, and connection tests. The model behind the calls DeepTutor makes on its own. Embedding models, dimensions, and connection tests. Web search providers. Speech synthesis and transcription models with saved providers. Image and video generation models with saved providers. How much history shapes the three lines under the composer. Reading progress and recent learning actions Chunking, budget, dedup, and reference policies Built-in tools the chat agent can invoke. Per-capability LLM parameters and runtime knobs. Document parsing engine Ports, browser API base, and CORS Service readiness, diagnostics, and memory usage Version, updates, and project resources Search, unarchive, or permanently delete archived conversations Back to app Settings Providers Manage provider names, URLs, and credentials. Configure models on their own pages. Shared credentials Store API keys and provider URLs once so all model services below can share them. New here? Use Quick setup to add a provider and chat model in one step. Quick setup Add provider R2 Local Fixture 2 configured models Language models Embedding models Text-to-Speech Speech-to-Text Image Generation Nothing selected Select a provider to edit its connection. Models are managed on their own pages. Upload caps and extraction budgets for chat attachments. Native YouTube and local Invidious playback providers. Model, reasoning effort, and run params for the local Claude Code.",
+      "scrollWidth": 390,
+      "clientWidth": 390,
+      "horizontalOverflow": false,
+      "background": "rgb(26, 25, 24)",
+      "codeBlockTheme": "oneDark"
+    },
+    {
+      "viewport": {
+        "id": "mobile",
+        "width": 390,
+        "height": 844
+      },
+      "colorScheme": "dark",
+      "name": "language-models",
+      "route": "/settings/llm",
+      "status": 200,
+      "title": "DeepTutor",
+      "url": "http://127.0.0.1:51801/settings/llm?dt_workspace=",
+      "bodyTextLength": 2222,
+      "bodyText": "Interface language, layout, response language, and setup help System, general and custom workspaces, root folder and storage migration Discover, migrate and export learning data Theme, learning text, and code blocks Model usage and conversation activity Pick a provider, paste your API key, and start chatting in seconds. Manage provider names, addresses, credentials, and connectivity. Model names, context windows, capabilities, and connection tests. The model behind the calls DeepTutor makes on its own. Embedding models, dimensions, and connection tests. Web search providers. Speech synthesis and transcription models with saved providers. Image and video generation models with saved providers. How much history shapes the three lines under the composer. Reading progress and recent learning actions Chunking, budget, dedup, and reference policies Built-in tools the chat agent can invoke. Per-capability LLM parameters and runtime knobs. Document parsing engine Ports, browser API base, and CORS Service readiness, diagnostics, and memory usage Version, updates, and project resources Search, unarchive, or permanently delete archived conversations Back to app Settings Language models Manage language models and their context, capabilities, and connection tests. Required Core brain for chatting, explanations, problem solving, practice, and deep research. At least one language model is required before you can start chatting. Quick setup Fallback chain (0 configured) When the active model fails before any output, DeepTutor tries these in order and returns to the primary once its cooldown ends. Applies to chat and to background task models. Image, video, speech, search and embedding models are not affected. Add fallback No fallback configured. The turn fails when the active model fails. Save fallback chain Order matters · up to 4 Add model R2 Fixture Model Default model R2 Local Fixture · r2-fixture-model R2 Alt Model R2 Local Fixture · r2-alt-model Nothing selected Select a model to view its settings and connection test. Upload caps and extraction budgets for chat attachments. Native YouTube and local Invidious playback providers. Model, reasoning effort, and run params for the local Claude Code.",
+      "scrollWidth": 390,
+      "clientWidth": 390,
+      "horizontalOverflow": false,
+      "background": "rgb(26, 25, 24)",
+      "codeBlockTheme": "oneDark"
+    },
+    {
+      "viewport": {
+        "id": "mobile",
+        "width": 390,
+        "height": 844
+      },
+      "colorScheme": "dark",
+      "name": "task-models",
+      "route": "/settings/task-models",
+      "status": 200,
+      "title": "DeepTutor",
+      "url": "http://127.0.0.1:51801/settings/task-models?dt_workspace=",
+      "bodyTextLength": 3773,
+      "bodyText": "Interface language, layout, response language, and setup help System, general and custom workspaces, root folder and storage migration Discover, migrate and export learning data Theme, learning text, and code blocks Model usage and conversation activity Pick a provider, paste your API key, and start chatting in seconds. Manage provider names, addresses, credentials, and connectivity. Model names, context windows, capabilities, and connection tests. The model behind the calls DeepTutor makes on its own. Embedding models, dimensions, and connection tests. Web search providers. Speech synthesis and transcription models with saved providers. Image and video generation models with saved providers. How much history shapes the three lines under the composer. Reading progress and recent learning actions Chunking, budget, dedup, and reference policies Built-in tools the chat agent can invoke. Per-capability LLM parameters and runtime knobs. Document parsing engine Ports, browser API base, and CORS Service readiness, diagnostics, and memory usage Version, updates, and project resources Search, unarchive, or permanently delete archived conversations Back to app Settings Task models The model behind the calls DeepTutor makes on its own — titles, suggestions, lookups. Set one for all of them, or give a task its own. Auto by default Handles lightweight background jobs like chat titles, starter suggestions, and hints. No setup needed; follows your active chat model by default. Pick a smaller model here to save cost. Quick setup Global task model Every call DeepTutor makes on its own runs here unless the task below names its own model. Background task model A smaller, cheaper model is usually the right choice: these calls are short, frequent, and never the answer a learner is reading. Follow the chat model R2 Fixture Model · R2 Local Fixture R2 Alt Model · R2 Local Fixture Conversation Conversation titles Names a conversation from its opening exchange. Follow the global task model R2 Fixture Model · R2 Local Fixture R2 Alt Model · R2 Local Fixture Starter suggestions Writes the openings offered under an empty composer. Follow the global task model R2 Fixture Model · R2 Local Fixture R2 Alt Model · R2 Local Fixture Composer hint Predicts the line you are likely to type next. Follow the global task model R2 Fixture Model · R2 Local Fixture R2 Alt Model · R2 Local Fixture Mastery path Mastery goal names Turns what you asked to learn into a short name. Follow the global task model R2 Fixture Model · R2 Local Fixture R2 Alt Model · R2 Local Fixture Study composer hint Offers a question to ask about the current waypoint. Follow the global task model R2 Fixture Model · R2 Local Fixture R2 Alt Model · R2 Local Fixture Immersive reading Reading composer hint Offers a question grounded in the page you are on. Follow the global task model R2 Fixture Model · R2 Local Fixture R2 Alt Model · R2 Local Fixture Vocabulary help Explains a word or phrase you selected while reading. Follow the global task model R2 Fixture Model · R2 Local Fixture R2 Alt Model · R2 Local Fixture Translation Translates a passage you selected while reading. Follow the global task model R2 Fixture Model · R2 Local Fixture R2 Alt Model · R2 Local Fixture Study guidance Suggests how to work through the section you are reading. Follow the global task model R2 Fixture Model · R2 Local Fixture R2 Alt Model · R2 Local Fixture Reading questions Writes practice questions from what you are reading. Follow the global task model R2 Fixture Model · R2 Local Fixture R2 Alt Model · R2 Local Fixture Upload caps and extraction budgets for chat attachments. Native YouTube and local Invidious playback providers. Model, reasoning effort, and run params for the local Claude Code.",
+      "scrollWidth": 390,
+      "clientWidth": 390,
+      "horizontalOverflow": false,
+      "background": "rgb(26, 25, 24)",
+      "codeBlockTheme": "oneDark"
+    },
+    {
+      "viewport": {
+        "id": "mobile",
+        "width": 390,
+        "height": 844
+      },
+      "colorScheme": "dark",
+      "name": "embedding-models",
+      "route": "/settings/embedding",
+      "status": 200,
+      "title": "DeepTutor",
+      "url": "http://127.0.0.1:51801/settings/embedding?dt_workspace=",
+      "bodyTextLength": 1734,
+      "bodyText": "Interface language, layout, response language, and setup help System, general and custom workspaces, root folder and storage migration Discover, migrate and export learning data Theme, learning text, and code blocks Model usage and conversation activity Pick a provider, paste your API key, and start chatting in seconds. Manage provider names, addresses, credentials, and connectivity. Model names, context windows, capabilities, and connection tests. The model behind the calls DeepTutor makes on its own. Embedding models, dimensions, and connection tests. Web search providers. Speech synthesis and transcription models with saved providers. Image and video generation models with saved providers. How much history shapes the three lines under the composer. Reading progress and recent learning actions Chunking, budget, dedup, and reference policies Built-in tools the chat agent can invoke. Per-capability LLM parameters and runtime knobs. Document parsing engine Ports, browser API base, and CORS Service readiness, diagnostics, and memory usage Version, updates, and project resources Search, unarchive, or permanently delete archived conversations Back to app Settings Embedding models Manage embedding models for retrieval and knowledge bases. Recommended Indexes uploaded PDFs, slides, and notes for accurate knowledge-base retrieval. Optional if you only chat; required when creating or querying document knowledge bases. Quick setup Add model No models configured yet. Nothing selected Select a model to view its settings and connection test. Upload caps and extraction budgets for chat attachments. Native YouTube and local Invidious playback providers. Model, reasoning effort, and run params for the local Claude Code.",
+      "scrollWidth": 390,
+      "clientWidth": 390,
+      "horizontalOverflow": false,
+      "background": "rgb(26, 25, 24)",
+      "codeBlockTheme": "oneDark"
+    },
+    {
+      "viewport": {
+        "id": "mobile",
+        "width": 390,
+        "height": 844
+      },
+      "colorScheme": "dark",
+      "name": "knowledge-base",
+      "route": "/knowledge-bases",
+      "status": 200,
+      "title": "DeepTutor",
+      "url": "http://127.0.0.1:51801/knowledge-bases?dt_workspace=",
+      "bodyTextLength": 630,
+      "bodyText": "Search Collapse sidebar Home Learning Resources Partners. Shared by every workspace Personalization. Shared by every workspace New conversation Settings General workspace Resources All resources Conversations & Materials Chat History Favorites Learning journal Question Bank Knowledge Center New conversation Knowledge Center Manage your knowledge bases and retrieval engines. New knowledge base Knowledge bases Knowledge engines KNOWLEDGE BASES 0 No knowledge bases yet Create one to upload documents and retrieve grounded context in chat. New knowledge base Chat History Favorites Learning journal Question Bank Knowledge Center",
+      "scrollWidth": 390,
+      "clientWidth": 390,
+      "horizontalOverflow": false,
+      "background": "rgb(26, 25, 24)",
+      "codeBlockTheme": "oneDark"
+    },
+    {
+      "viewport": {
+        "id": "mobile",
+        "width": 390,
+        "height": 844
+      },
+      "colorScheme": "dark",
+      "name": "learning",
+      "route": "/learning",
+      "status": 200,
+      "title": "DeepTutor",
+      "url": "http://127.0.0.1:51801/learning?dt_workspace=",
+      "bodyTextLength": 887,
+      "bodyText": "Search Collapse sidebar Home Learning Resources Partners. Shared by every workspace Personalization. Shared by every workspace New conversation Settings General workspace Learning New learning activity All learning Your learning 0 Filter by type All Mastery Path Practice Books Immersive Reading Create a learning activity to begin. New conversation Learning Your books, paths, practice and reading, all in one place. New learning activity All learning Books Mastery Path Practice Immersive Reading Ways to learn Books Generate, browse and study your AI-authored books. Mastery Path Learn through a living mastery map Practice Your question bank, mistakes and daily reviews. Immersive Reading Read your materials with a tutor by your side. Your next learning journey starts here Choose a book, a topic, a collection or a video to begin. Sort by Search your learning New learning activity",
+      "scrollWidth": 390,
+      "clientWidth": 390,
+      "horizontalOverflow": false,
+      "background": "rgb(26, 25, 24)",
+      "codeBlockTheme": "oneDark"
+    },
+    {
+      "viewport": {
+        "id": "mobile",
+        "width": 390,
+        "height": 844
+      },
+      "colorScheme": "dark",
+      "name": "notes",
+      "route": "/co-writer",
+      "status": 200,
+      "title": "DeepTutor",
+      "url": "http://127.0.0.1:51801/co-writer?dt_workspace=",
+      "bodyTextLength": 645,
+      "bodyText": "Search Collapse sidebar Home Learning Resources Partners. Shared by every workspace Personalization. Shared by every workspace Calendar Task Board Notebook Sort by Search conversations New conversation Settings General workspace Home Chat Workspace Calendar Task Board Notebook Conversations 1 Today R2 fixture model response 2 minutes ago New conversation Notebook Pages for what you are learning — write, link, and study them with Dito. Import Word New page 📓 Your notebook is empty Start a page for a topic, a lecture or a paper. Dito can help you write and turn it into practice. New page Import Word Conversation: R2 fixture model response",
+      "scrollWidth": 390,
+      "clientWidth": 390,
+      "horizontalOverflow": false,
+      "background": "rgb(26, 25, 24)",
+      "codeBlockTheme": "oneDark"
+    },
+    {
+      "viewport": {
+        "id": "mobile",
+        "width": 390,
+        "height": 844
+      },
+      "colorScheme": "dark",
+      "name": "calendar",
+      "route": "/calendar",
+      "status": 200,
+      "title": "DeepTutor",
+      "url": "http://127.0.0.1:51801/calendar?dt_workspace=",
+      "bodyTextLength": 663,
+      "bodyText": "Search Collapse sidebar Home Learning Resources Partners. Shared by every workspace Personalization. Shared by every workspace Calendar Task Board Notebook Sort by Search conversations New conversation Settings General workspace Home Chat Workspace Calendar Task Board Notebook Conversations 1 Today R2 fixture model response 2 minutes ago New conversation Calendar Today December 2026 Day Week Month Agenda Sun Mon Tue Wed Thu Fri Sat 29 30 Dec 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 Jan 1 2 Conversation: R2 fixture model response Calendar sidebar Previous Next Search calendar / Learning footprints. 1 conversations",
+      "scrollWidth": 390,
+      "clientWidth": 390,
+      "horizontalOverflow": false,
+      "background": "rgb(26, 25, 24)",
+      "codeBlockTheme": "oneDark"
+    },
+    {
+      "viewport": {
+        "id": "mobile",
+        "width": 390,
+        "height": 844
+      },
+      "colorScheme": "dark",
+      "name": "task-board",
+      "route": "/kanban",
+      "status": 200,
+      "title": "DeepTutor",
+      "url": "http://127.0.0.1:51801/kanban?dt_workspace=",
+      "bodyTextLength": 765,
+      "bodyText": "Search Collapse sidebar Home Learning Resources Partners. Shared by every workspace Personalization. Shared by every workspace Calendar Task Board Notebook Sort by Search conversations New conversation Settings General workspace Home Chat Workspace Calendar Task Board Notebook Conversations 1 Today R2 fixture model response 2 minutes ago New conversation Task Board 0 in progress Keep work moving from idea to done. Status colors Show archived All dates Today This week Open calendar Add To do Next steps and ideas 0 Drop a card here In progress What I am working on 0 Drop a card here Done Finished work 0 Drop a card here Tasks are saved to your independent board. Assign them to workspaces or link them to conversations. Conversation: R2 fixture model response",
+      "scrollWidth": 390,
+      "clientWidth": 390,
+      "horizontalOverflow": false,
+      "background": "rgb(26, 25, 24)",
+      "codeBlockTheme": "oneDark"
+    }
+  ],
+  "interactions": {
+    "selectorVisible": true,
+    "modelSwitched": true,
+    "selectedLabel": "r2-alt-model",
+    "sidebarHistoryVisible": true,
+    "hydratedCodeTheme": "dracula",
+    "promoVisible": true,
+    "promoDismissed": true,
+    "promoPersisted": true,
+    "sessionContainsFakeAnswer": true
+  },
+  "consoleErrors": [],
+  "blockingConsoleErrors": [],
+  "pageErrors": [],
+  "httpErrors": [],
+  "failedRequests": [],
+  "blockedExternalRequests": [],
+  "unexpectedWebSockets": [],
+  "passed": true
+}

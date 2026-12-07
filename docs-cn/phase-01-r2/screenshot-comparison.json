@@ -1,0 +1,228 @@
+{
+  "baseline_directory": "docs-cn\\phase-01\\screenshots",
+  "current_directory": "docs-cn\\phase-01-r2\\screenshots",
+  "compared": 27,
+  "status_counts": {
+    "PASS": 12,
+    "REVIEW": 15
+  },
+  "rows": [
+    {
+      "baseline": "docs-cn\\phase-01\\screenshots\\desktop-calendar.png",
+      "current": "docs-cn\\phase-01-r2\\screenshots\\desktop-calendar.png",
+      "diff": "docs-cn\\phase-01-r2\\screenshots\\diff\\desktop-calendar.diff.png",
+      "rms": 10.9239,
+      "changed_pixel_ratio": 0.00837,
+      "status": "REVIEW"
+    },
+    {
+      "baseline": "docs-cn\\phase-01\\screenshots\\desktop-chat-history.png",
+      "current": "docs-cn\\phase-01-r2\\screenshots\\desktop-chat-history.png",
+      "diff": "docs-cn\\phase-01-r2\\screenshots\\diff\\desktop-chat-history.diff.png",
+      "rms": 22.9132,
+      "changed_pixel_ratio": 0.054097,
+      "status": "REVIEW"
+    },
+    {
+      "baseline": "docs-cn\\phase-01\\screenshots\\desktop-chat.png",
+      "current": "docs-cn\\phase-01-r2\\screenshots\\desktop-chat.png",
+      "diff": "docs-cn\\phase-01-r2\\screenshots\\diff\\desktop-chat.diff.png",
+      "rms": 15.2538,
+      "changed_pixel_ratio": 0.013718,
+      "status": "REVIEW"
+    },
+    {
+      "baseline": "docs-cn\\phase-01\\screenshots\\desktop-embedding-models.png",
+      "current": "docs-cn\\phase-01-r2\\screenshots\\desktop-embedding-models.png",
+      "diff": "docs-cn\\phase-01-r2\\screenshots\\diff\\desktop-embedding-models.diff.png",
+      "rms": 4.7394,
+      "changed_pixel_ratio": 0.002758,
+      "status": "PASS"
+    },
+    {
+      "baseline": "docs-cn\\phase-01\\screenshots\\desktop-home-dark-theme.png",
+      "current": "docs-cn\\phase-01-r2\\screenshots\\desktop-home-dark.png",
+      "diff": "docs-cn\\phase-01-r2\\screenshots\\diff\\desktop-home-dark.diff.png",
+      "rms": 18.1229,
+      "changed_pixel_ratio": 0.017652,
+      "status": "REVIEW"
+    },
+    {
+      "baseline": "docs-cn\\phase-01\\screenshots\\desktop-home.png",
+      "current": "docs-cn\\phase-01-r2\\screenshots\\desktop-home.png",
+      "diff": "docs-cn\\phase-01-r2\\screenshots\\diff\\desktop-home.diff.png",
+      "rms": 18.2736,
+      "changed_pixel_ratio": 0.017648,
+      "status": "REVIEW"
+    },
+    {
+      "baseline": "docs-cn\\phase-01\\screenshots\\desktop-knowledge-base.png",
+      "current": "docs-cn\\phase-01-r2\\screenshots\\desktop-knowledge-base.png",
+      "diff": "docs-cn\\phase-01-r2\\screenshots\\diff\\desktop-knowledge-base.diff.png",
+      "rms": 15.4398,
+      "changed_pixel_ratio": 0.013396,
+      "status": "REVIEW"
+    },
+    {
+      "baseline": "docs-cn\\phase-01\\screenshots\\desktop-language-models.png",
+      "current": "docs-cn\\phase-01-r2\\screenshots\\desktop-language-models.png",
+      "diff": "docs-cn\\phase-01-r2\\screenshots\\diff\\desktop-language-models.diff.png",
+      "rms": 5.697,
+      "changed_pixel_ratio": 0.003856,
+      "status": "PASS"
+    },
+    {
+      "baseline": "docs-cn\\phase-01\\screenshots\\desktop-learning.png",
+      "current": "docs-cn\\phase-01-r2\\screenshots\\desktop-learning.png",
+      "diff": "docs-cn\\phase-01-r2\\screenshots\\diff\\desktop-learning.diff.png",
+      "rms": 0.0,
+      "changed_pixel_ratio": 0.0,
+      "status": "PASS"
+    },
+    {
+      "baseline": "docs-cn\\phase-01\\screenshots\\desktop-notes.png",
+      "current": "docs-cn\\phase-01-r2\\screenshots\\desktop-notes.png",
+      "diff": "docs-cn\\phase-01-r2\\screenshots\\diff\\desktop-notes.diff.png",
+      "rms": 8.9262,
+      "changed_pixel_ratio": 0.006488,
+      "status": "REVIEW"
+    },
+    {
+      "baseline": "docs-cn\\phase-01\\screenshots\\desktop-providers.png",
+      "current": "docs-cn\\phase-01-r2\\screenshots\\desktop-providers.png",
+      "diff": "docs-cn\\phase-01-r2\\screenshots\\diff\\desktop-providers.diff.png",
+      "rms": 6.6039,
+      "changed_pixel_ratio": 0.012798,
+      "status": "PASS"
+    },
+    {
+      "baseline": "docs-cn\\phase-01\\screenshots\\desktop-task-board.png",
+      "current": "docs-cn\\phase-01-r2\\screenshots\\desktop-task-board.png",
+      "diff": "docs-cn\\phase-01-r2\\screenshots\\diff\\desktop-task-board.diff.png",
+      "rms": 8.9276,
+      "changed_pixel_ratio": 0.006487,
+      "status": "REVIEW"
+    },
+    {
+      "baseline": "docs-cn\\phase-01\\screenshots\\desktop-task-models.png",
+      "current": "docs-cn\\phase-01-r2\\screenshots\\desktop-task-models.png",
+      "diff": "docs-cn\\phase-01-r2\\screenshots\\diff\\desktop-task-models.diff.png",
+      "rms": 3.0628,
+      "changed_pixel_ratio": 0.000874,
+      "status": "PASS"
+    },
+    {
+      "baseline": "docs-cn\\phase-01\\screenshots\\desktop-workspace.png",
+      "current": "docs-cn\\phase-01-r2\\screenshots\\desktop-workspace.png",
+      "diff": "docs-cn\\phase-01-r2\\screenshots\\diff\\desktop-workspace.diff.png",
+      "rms": 1.905,
+      "changed_pixel_ratio": 0.000189,
+      "status": "PASS"
+    },
+    {
+      "baseline": "docs-cn\\phase-01\\screenshots\\mobile-calendar.png",
+      "current": "docs-cn\\phase-01-r2\\screenshots\\mobile-calendar.png",
+      "diff": "docs-cn\\phase-01-r2\\screenshots\\diff\\mobile-calendar.diff.png",
+      "rms": 7.9513,
+      "changed_pixel_ratio": 0.003214,
+      "status": "PASS"
+    },
+    {
+      "baseline": "docs-cn\\phase-01\\screenshots\\mobile-chat-history.png",
+      "current": "docs-cn\\phase-01-r2\\screenshots\\mobile-chat-history.png",
+      "diff": "docs-cn\\phase-01-r2\\screenshots\\diff\\mobile-chat-history.diff.png",
+      "rms": 32.7979,
+      "changed_pixel_ratio": 0.082768,
+      "status": "REVIEW"
+    },
+    {
+      "baseline": "docs-cn\\phase-01\\screenshots\\mobile-chat.png",
+      "current": "docs-cn\\phase-01-r2\\screenshots\\mobile-chat.png",
+      "diff": "docs-cn\\phase-01-r2\\screenshots\\diff\\mobile-chat.diff.png",
+      "rms": 25.8538,
+      "changed_pixel_ratio": 0.031994,
+      "status": "REVIEW"
+    },
+    {
+      "baseline": "docs-cn\\phase-01\\screenshots\\mobile-embedding-models.png",
+      "current": "docs-cn\\phase-01-r2\\screenshots\\mobile-embedding-models.png",
+      "diff": "docs-cn\\phase-01-r2\\screenshots\\diff\\mobile-embedding-models.diff.png",
+      "rms": 14.3688,
+      "changed_pixel_ratio": 0.024979,
+      "status": "REVIEW"
+    },
+    {
+      "baseline": "docs-cn\\phase-01\\screenshots\\mobile-home.png",
+      "current": "docs-cn\\phase-01-r2\\screenshots\\mobile-home.png",
+      "diff": "docs-cn\\phase-01-r2\\screenshots\\diff\\mobile-home.diff.png",
+      "rms": 26.1824,
+      "changed_pixel_ratio": 0.025851,
+      "status": "REVIEW"
+    },
+    {
+      "baseline": "docs-cn\\phase-01\\screenshots\\mobile-knowledge-base.png",
+      "current": "docs-cn\\phase-01-r2\\screenshots\\mobile-knowledge-base.png",
+      "diff": "docs-cn\\phase-01-r2\\screenshots\\diff\\mobile-knowledge-base.diff.png",
+      "rms": 29.9615,
+      "changed_pixel_ratio": 0.044832,
+      "status": "REVIEW"
+    },
+    {
+      "baseline": "docs-cn\\phase-01\\screenshots\\mobile-language-models.png",
+      "current": "docs-cn\\phase-01-r2\\screenshots\\mobile-language-models.png",
+      "diff": "docs-cn\\phase-01-r2\\screenshots\\diff\\mobile-language-models.diff.png",
+      "rms": 9.43,
+      "changed_pixel_ratio": 0.010272,
+      "status": "REVIEW"
+    },
+    {
+      "baseline": "docs-cn\\phase-01\\screenshots\\mobile-learning.png",
+      "current": "docs-cn\\phase-01-r2\\screenshots\\mobile-learning.png",
+      "diff": "docs-cn\\phase-01-r2\\screenshots\\diff\\mobile-learning.diff.png",
+      "rms": 0.0,
+      "changed_pixel_ratio": 0.0,
+      "status": "PASS"
+    },
+    {
+      "baseline": "docs-cn\\phase-01\\screenshots\\mobile-notes.png",
+      "current": "docs-cn\\phase-01-r2\\screenshots\\mobile-notes.png",
+      "diff": "docs-cn\\phase-01-r2\\screenshots\\diff\\mobile-notes.diff.png",
+      "rms": 0.0,
+      "changed_pixel_ratio": 0.0,
+      "status": "PASS"
+    },
+    {
+      "baseline": "docs-cn\\phase-01\\screenshots\\mobile-providers.png",
+      "current": "docs-cn\\phase-01-r2\\screenshots\\mobile-providers.png",
+      "diff": "docs-cn\\phase-01-r2\\screenshots\\diff\\mobile-providers.diff.png",
+      "rms": 18.2255,
+      "changed_pixel_ratio": 0.070604,
+      "status": "REVIEW"
+    },
+    {
+      "baseline": "docs-cn\\phase-01\\screenshots\\mobile-task-board.png",
+      "current": "docs-cn\\phase-01-r2\\screenshots\\mobile-task-board.png",
+      "diff": "docs-cn\\phase-01-r2\\screenshots\\diff\\mobile-task-board.diff.png",
+      "rms": 0.0,
+      "changed_pixel_ratio": 0.0,
+      "status": "PASS"
+    },
+    {
+      "baseline": "docs-cn\\phase-01\\screenshots\\mobile-task-models.png",
+      "current": "docs-cn\\phase-01-r2\\screenshots\\mobile-task-models.png",
+      "diff": "docs-cn\\phase-01-r2\\screenshots\\diff\\mobile-task-models.diff.png",
+      "rms": 6.6674,
+      "changed_pixel_ratio": 0.003318,
+      "status": "PASS"
+    },
+    {
+      "baseline": "docs-cn\\phase-01\\screenshots\\mobile-workspace.png",
+      "current": "docs-cn\\phase-01-r2\\screenshots\\mobile-workspace.png",
+      "diff": "docs-cn\\phase-01-r2\\screenshots\\diff\\mobile-workspace.diff.png",
+      "rms": 2.9716,
+      "changed_pixel_ratio": 0.000413,
+      "status": "PASS"
+    }
+  ],
+  "note": "RMS is a diagnostic, not a pass/fail threshold for dynamic data such as session titles and generated answers. Layout overflow and runtime errors are evaluated separately in ui-regression.json."
+}
