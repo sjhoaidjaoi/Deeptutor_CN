@@ -68,7 +68,17 @@ class ChainClient:
         if self._index > 0 and isinstance(kwargs.get("messages"), list):
             # Another provider's private replay state must not reach this one.
             kwargs["messages"] = failover.drop_foreign_message_state(kwargs["messages"])
-        response = await self._clients[self._index].chat.completions.create(**kwargs)
+        from deeptutor.services.llm.request_budget import mark_span_retry, model_call_scope
+
+        with model_call_scope(
+            provider_id=getattr(self.current.config, "provider_name", ""),
+            model_id=getattr(self.current.config, "model", ""),
+            service_type="llm",
+            source="agentic-fallback-chain",
+            fallback=self._index > 0,
+        ):
+            mark_span_retry(fallback=self._index > 0)
+            response = await self._clients[self._index].chat.completions.create(**kwargs)
         # Reaching a provider successfully clears its failure ladder, so the
         # cooldown does not escalate after a recovered blip.
         self.record_success()

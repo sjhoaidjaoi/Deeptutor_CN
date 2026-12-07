@@ -419,8 +419,24 @@ async def _complete_with_resolved_config(
             # A declared chain turns this one-shot call into an ordered attempt
             # list starting from the config the caller resolved (which may be a
             # task model, not the catalog's active LLM) (#2693 P2).
+            from .request_budget import mark_span_retry, model_call_scope
+
+            async def _attempt_candidate(candidate: Any) -> Any:
+                fallback = candidate.config.model != config.model or (
+                    candidate.config.provider_name != config.provider_name
+                )
+                with model_call_scope(
+                    provider_id=candidate.config.provider_name,
+                    model_id=candidate.config.model,
+                    service_type="llm",
+                    source="services-fallback-chain",
+                    fallback=fallback,
+                ):
+                    mark_span_retry(fallback=fallback)
+                    return await _attempt(candidate.config)
+
             response = await call_with_failover(
-                lambda candidate: _attempt(candidate.config),
+                _attempt_candidate,
                 owner_id=current_owner(),
                 candidates=chain_from_config(config),
             )

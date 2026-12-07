@@ -27,21 +27,46 @@ from deeptutor.services.subagent.openclaw import OpenClawBackend
 from deeptutor.services.subagent.opencode_family import MimoBackend, OpencodeBackend
 from deeptutor.services.subagent.types import DetectResult
 
+
+def _govern_consult(backend: SubagentBackend) -> SubagentBackend:
+    """Count one opaque external runtime invocation before it starts."""
+    original = backend.consult
+
+    async def consult(*args, **kwargs):
+        from deeptutor.services.llm.request_budget import governed_external_call
+
+        config = kwargs.get("config")
+        model_id = str(getattr(config, "model", "") or backend.kind)
+
+        async def call():
+            return await original(*args, **kwargs)
+
+        return await governed_external_call(
+            call,
+            provider_id=f"subagent:{backend.kind}",
+            model_id=model_id,
+            service_type="llm",
+            source="subagent-runtime",
+        )
+
+    backend.consult = consult
+    return backend
+
 _BACKENDS: dict[str, SubagentBackend] = {
     backend.kind: backend
     for backend in (
-        ClaudeCodeBackend(),
-        CodexBackend(),
-        GrokBackend(),
-        AntigravityBackend(),
-        KimiBackend(),
-        OpencodeBackend(),
-        MimoBackend(),
-        HermesBackend(),
-        HermesRemoteBackend(),
-        OpenClawBackend(),
-        DeepSeekHarnessBackend(),
-        AcpBackend(),
+        _govern_consult(ClaudeCodeBackend()),
+        _govern_consult(CodexBackend()),
+        _govern_consult(GrokBackend()),
+        _govern_consult(AntigravityBackend()),
+        _govern_consult(KimiBackend()),
+        _govern_consult(OpencodeBackend()),
+        _govern_consult(MimoBackend()),
+        _govern_consult(HermesBackend()),
+        _govern_consult(HermesRemoteBackend()),
+        _govern_consult(OpenClawBackend()),
+        _govern_consult(DeepSeekHarnessBackend()),
+        _govern_consult(AcpBackend()),
     )
 }
 

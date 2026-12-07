@@ -27,6 +27,7 @@ from typing import Any, Dict, List
 from deeptutor.services.config.embedding_endpoint import (
     is_dashscope_multimodal_embedding_model,
 )
+from deeptutor.services.llm.request_budget import governed_external_call
 
 from .base import BaseEmbeddingAdapter, EmbeddingRequest, EmbeddingResponse
 
@@ -123,12 +124,18 @@ class DashScopeMultiModalEmbeddingAdapter(BaseEmbeddingAdapter):
         # ``{"contents": [...]}`` before POSTing to the REST endpoint. Do NOT
         # pass ``{"contents": contents}`` here — that produces a double-wrap
         # and the API responds with HTTP 400 ("Input should be a valid list").
-        resp = await asyncio.to_thread(
-            MultiModalEmbedding.call,
-            api_key=self.api_key,
-            model=model_name,
-            input=contents,
-            **parameters,
+        resp = await governed_external_call(
+            lambda: asyncio.to_thread(
+                MultiModalEmbedding.call,
+                api_key=self.api_key,
+                model=model_name,
+                input=contents,
+                **parameters,
+            ),
+            provider_id="dashscope",
+            model_id=model_name,
+            service_type="embedding",
+            source="dashscope-native-embedding",
         )
 
         self._raise_on_error(resp, model_name)
@@ -154,12 +161,18 @@ class DashScopeMultiModalEmbeddingAdapter(BaseEmbeddingAdapter):
         # TextEmbedding.call POSTs to the DashScope text-embedding endpoint and
         # accepts a flat list of strings for `input`. Response/usage/error shape
         # matches MultiModalEmbedding, so we reuse the shared parsers below.
-        resp = await asyncio.to_thread(
-            TextEmbedding.call,
-            api_key=self.api_key,
-            model=model_name,
-            input=inputs,
-            **parameters,
+        resp = await governed_external_call(
+            lambda: asyncio.to_thread(
+                TextEmbedding.call,
+                api_key=self.api_key,
+                model=model_name,
+                input=inputs,
+                **parameters,
+            ),
+            provider_id="dashscope",
+            model_id=model_name,
+            service_type="embedding",
+            source="dashscope-native-embedding",
         )
 
         self._raise_on_error(resp, model_name)

@@ -155,6 +155,10 @@ class AzureOpenAIProvider(LLMProvider):
 
     @staticmethod
     def _handle_error(exc: Exception) -> LLMResponse:
+        from deeptutor.services.llm.request_budget import budget_exceeded_from
+
+        if budget_error := budget_exceeded_from(exc):
+            raise budget_error
         response = getattr(exc, "response", None)
         body = getattr(exc, "body", None) or getattr(response, "text", None)
         body_text = str(body).strip() if body is not None else ""

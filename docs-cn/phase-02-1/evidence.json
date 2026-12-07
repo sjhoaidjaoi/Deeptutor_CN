@@ -1,0 +1,22 @@
+{
+  "phase": "02.1",
+  "date": "2026-12-07",
+  "baseline_tag": "baseline/phase-01-accepted",
+  "baseline_commit": "debf72ab4362254330e9ab054f9f4aa9bab79c3c",
+  "branch": "develop-cn",
+  "tests": {
+    "request_budget": {"passed": 6, "failed": 0},
+    "related_regression": {"passed": 274, "failed": 0},
+    "settings_and_fallback": {"passed": 151, "failed": 0},
+    "agentic_and_subagent": {"passed": 141, "failed": 0},
+    "all_llm_module": {"passed": 1224, "failed": 0}
+  },
+  "quick_regression": {
+    "status": "BLOCKED_BY_REQUIRED_APPCONTAINER",
+    "message": "OFFLINE requires an AppContainer process token"
+  },
+  "live_model_calls": 0,
+  "embedding_live_calls": 0,
+  "local_http_fixture_calls_only": true,
+  "sensitive_material_included": false
+}

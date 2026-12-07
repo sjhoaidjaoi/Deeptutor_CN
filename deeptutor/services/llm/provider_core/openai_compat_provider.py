@@ -1235,6 +1235,10 @@ class OpenAICompatProvider(LLMProvider):
 
     @staticmethod
     def _handle_error(e: Exception) -> LLMResponse:
+        from deeptutor.services.llm.request_budget import budget_exceeded_from
+
+        if budget_error := budget_exceeded_from(e):
+            raise budget_error
         body = (
             getattr(e, "doc", None)
             or getattr(e, "body", None)

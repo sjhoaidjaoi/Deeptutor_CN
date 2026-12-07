@@ -5,7 +5,6 @@ from __future__ import annotations
 from collections.abc import Awaitable, Callable
 from typing import Any
 
-import httpx
 from loguru import logger
 
 from deeptutor.services.codex_auth import CodexAuthError, get_codex_oauth_service
@@ -149,6 +148,10 @@ class OpenAICodexProvider(LLMProvider):
                     finish_reason="error",
                 )
             except Exception as exc:
+                from deeptutor.services.llm.request_budget import budget_exceeded_from
+
+                if budget_error := budget_exceeded_from(exc):
+                    raise budget_error
                 if is_transient_transport_error(exc):
                     # Preserve a structured retry signal without exposing the
                     # URL, proxy, response body, or token-bearing request.
@@ -308,7 +311,9 @@ async def _request_codex(
     on_content_delta: Callable[[str], Awaitable[None]] | None = None,
     on_provider_event: Callable[[str, dict[str, Any]], None] | None = None,
 ) -> tuple[str, list[ToolCallRequest], str]:
-    async with httpx.AsyncClient(timeout=60.0, verify=verify) as client:
+    from deeptutor.services.llm.request_budget import governed_async_client
+
+    async with governed_async_client(timeout=60.0, verify=verify) as client:
         async with client.stream("POST", url, headers=headers, json=body) as response:
             if response.status_code != 200:
                 raw = await response.aread()

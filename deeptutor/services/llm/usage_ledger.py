@@ -48,6 +48,9 @@ def record_call(
     session_id: str = "",
     turn_id: str = "",
     source: str = "",
+    owner_id: str = "",
+    task_id: str = "",
+    request_status: str = "",
 ) -> None:
     from deeptutor.utils.secret_files import ensure_private_directory, ensure_private_file
 
@@ -59,9 +62,31 @@ def record_call(
             call_id TEXT PRIMARY KEY, started_at REAL NOT NULL,
             session_id TEXT NOT NULL, turn_id TEXT NOT NULL, source TEXT NOT NULL,
             usage_json TEXT NOT NULL)""")
+        existing = {
+            str(row[1]) for row in conn.execute("PRAGMA table_info(llm_calls)").fetchall()
+        }
+        for column, ddl in (
+            ("request_id", "TEXT"),
+            ("owner_id", "TEXT"),
+            ("task_id", "TEXT"),
+            ("provider_id", "TEXT"),
+            ("model_id", "TEXT"),
+            ("service_type", "TEXT"),
+            ("request_status", "TEXT"),
+        ):
+            if column not in existing:
+                conn.execute(f"ALTER TABLE llm_calls ADD COLUMN {column} {ddl}")
         conn.execute("CREATE INDEX IF NOT EXISTS idx_llm_calls_time ON llm_calls(started_at)")
         conn.execute(
-            """INSERT OR IGNORE INTO llm_calls VALUES (?, ?, ?, ?, ?, ?)""",
+            "CREATE UNIQUE INDEX IF NOT EXISTS idx_llm_calls_request ON llm_calls(request_id) "
+            "WHERE request_id IS NOT NULL"
+        )
+        conn.execute(
+            """INSERT OR IGNORE INTO llm_calls (
+                   call_id, started_at, session_id, turn_id, source, usage_json,
+                   request_id, owner_id, task_id, provider_id, model_id,
+                   service_type, request_status
+               ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
             (
                 call["call_id"],
                 started_at,
@@ -69,6 +94,13 @@ def record_call(
                 turn_id,
                 source,
                 json.dumps({k: v for k, v in call.items() if k in _CALL_FIELDS}, allow_nan=False),
+                call.get("request_id") or call["call_id"],
+                owner_id,
+                task_id,
+                call.get("provider") or "",
+                call.get("model") or "",
+                call.get("service_type") or "llm",
+                request_status or call.get("status") or "",
             ),
         )
 

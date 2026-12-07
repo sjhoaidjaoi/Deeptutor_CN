@@ -5,6 +5,8 @@ from typing import Any, Dict
 
 import httpx
 
+from deeptutor.services.llm.request_budget import governed_async_client
+
 from deeptutor.services.embedding.request_options import should_send_embedding_dimensions
 from deeptutor.services.llm.openai_http_client import disable_ssl_verify_enabled
 
@@ -113,7 +115,7 @@ class JinaEmbeddingAdapter(BaseEmbeddingAdapter):
 
         logger.debug(f"Sending embedding request to {url} with {len(request.texts)} texts")
 
-        async with httpx.AsyncClient(
+        async with governed_async_client(
             timeout=self.request_timeout, verify=not disable_ssl_verify_enabled()
         ) as client:
             response = await client.post(url, json=payload, headers=headers)

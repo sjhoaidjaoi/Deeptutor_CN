@@ -98,6 +98,7 @@ from .factory import (
     stream,
 )
 from .multimodal import MultimodalResult, prepare_multimodal_messages
+from .request_budget import ModelBudgetExceeded, budget_status, model_call_scope, request_records
 from .types import TRUNCATED_FINISH_REASONS, StreamOutcome, finish_was_truncated
 from .utils import (
     build_auth_headers,
@@ -145,6 +146,7 @@ __all__ = [
     "LLMProviderError",
     "LLMProviderTransportError",
     "LLMReasoningBudgetExhausted",
+    "ModelBudgetExceeded",
     "LLMAPIError",
     "LLMTimeoutError",
     "LLMRateLimitError",
@@ -161,6 +163,10 @@ __all__ = [
     "DEFAULT_MAX_RETRIES",
     "DEFAULT_RETRY_DELAY",
     "DEFAULT_EXPONENTIAL_BACKOFF",
+    # Request-count governance
+    "budget_status",
+    "model_call_scope",
+    "request_records",
     # Providers (lazy loaded)
     "cloud_provider",
     "local_provider",

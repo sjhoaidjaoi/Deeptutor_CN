@@ -19,6 +19,8 @@ from __future__ import annotations
 import asyncio
 from dataclasses import dataclass
 import json
+
+from deeptutor.services.llm.request_budget import governed_async_client
 import os
 import time
 from typing import Any, Iterable
@@ -203,7 +205,7 @@ async def probe_models(
 
     if client is not None:
         return await run(client)
-    async with httpx.AsyncClient(timeout=timeout) as owned:
+    async with governed_async_client(timeout=timeout) as owned:
         return await run(owned)
 
 

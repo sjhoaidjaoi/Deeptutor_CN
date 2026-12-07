@@ -20,6 +20,24 @@ from .config import EmbeddingConfig, get_embedding_config
 from .validation import validate_embedding_batch
 
 
+def _embedding_usage_record(response: Any) -> dict[str, Any]:
+    usage = getattr(response, "usage", None) or {}
+    if not isinstance(usage, dict):
+        usage = {}
+    input_tokens = usage.get("input_tokens")
+    if input_tokens is None:
+        input_tokens = usage.get("prompt_tokens")
+    if input_tokens is None:
+        input_tokens = usage.get("total_tokens")
+    return {
+        "prompt_tokens": input_tokens,
+        "completion_tokens": 0 if input_tokens is not None else None,
+        "total_tokens": input_tokens,
+        "usage_source": "provider" if input_tokens is not None else None,
+        "estimated": False if input_tokens is not None else None,
+    }
+
+
 def _resolve_adapter_class(binding: str) -> type[BaseEmbeddingAdapter]:
     provider = (binding or "").strip().lower()
     spec = EMBEDDING_PROVIDERS.get(provider)
@@ -155,9 +173,23 @@ class EmbeddingClient:
                 dimensions=self.config.dim or None,
                 input_type=role,
             )
+            from deeptutor.services.llm.request_budget import model_call_scope, settle_usage
+
             try:
                 await self._wait_for_request_slot()
-                response = await self.adapter.embed(request)
+                with model_call_scope(
+                    provider_id=self.config.binding,
+                    model_id=self.config.model,
+                    service_type="embedding",
+                    source="embedding-client",
+                ) as span:
+                    response = await self.adapter.embed(request)
+                    if span.last_request_id:
+                        settle_usage(
+                            span.last_request_id,
+                            _embedding_usage_record(response),
+                            status="success",
+                        )
             except Exception as exc:
                 # Capture batch context so the task log stream / KB diagnostics
                 # show actionable info instead of a bare exception string.
@@ -265,7 +297,21 @@ class EmbeddingClient:
                 enable_fusion=False,
             )
             await self._wait_for_request_slot()
-            response = await self.adapter.embed(request)
+            from deeptutor.services.llm.request_budget import model_call_scope, settle_usage
+
+            with model_call_scope(
+                provider_id=self.config.binding,
+                model_id=self.config.model,
+                service_type="embedding",
+                source="embedding-client-multimodal",
+            ) as span:
+                response = await self.adapter.embed(request)
+                if span.last_request_id:
+                    settle_usage(
+                        span.last_request_id,
+                        _embedding_usage_record(response),
+                        status="success",
+                    )
             validated = validate_embedding_batch(
                 response.embeddings,
                 expected_count=len(batch),

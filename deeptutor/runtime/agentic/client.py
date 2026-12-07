@@ -485,6 +485,10 @@ class _ProviderOpenAIAdapter:
 
     def __init__(self, provider: Any):
         self._provider = provider
+        self._opaque_transport = provider.__class__.__name__ in {
+            "ClaudeCodeProvider",
+            "CodeBuddyProvider",
+        }
         self._threads_session_id = provider.__class__.__name__ != "AnthropicProvider"
         self.chat = SimpleNamespace(completions=SimpleNamespace(create=self._create_completion))
 
@@ -521,6 +525,7 @@ class _ProviderOpenAIAdapter:
         if stream:
             return _ProviderOpenAIStream(
                 provider=self._provider,
+                opaque_transport=self._opaque_transport,
                 messages=messages,
                 tools=tools,
                 model=model,
@@ -531,16 +536,34 @@ class _ProviderOpenAIAdapter:
                 extra_kwargs=kwargs,
             )
 
-        response = await self._provider.chat(
-            messages=messages,
-            tools=tools,
-            model=model,
-            max_tokens=max_tokens,
-            temperature=temperature,
-            reasoning_effort=reasoning_effort,
-            tool_choice=tool_choice,
-            **kwargs,
-        )
+        async def _call_provider() -> Any:
+            return await self._provider.chat(
+                messages=messages,
+                tools=tools,
+                model=model,
+                max_tokens=max_tokens,
+                temperature=temperature,
+                reasoning_effort=reasoning_effort,
+                tool_choice=tool_choice,
+                **kwargs,
+            )
+
+        if self._opaque_transport:
+            from deeptutor.services.llm.request_budget import governed_external_call
+
+            response = await governed_external_call(
+                _call_provider,
+                provider_id=getattr(
+                    self._provider,
+                    "_binding",
+                    self._provider.__class__.__name__,
+                ),
+                model_id=model or getattr(self._provider, "default_model", ""),
+                service_type="llm",
+                source="external-llm-runtime",
+            )
+        else:
+            response = await _call_provider()
         return SimpleNamespace(
             choices=[
                 SimpleNamespace(
@@ -587,6 +610,7 @@ class _ProviderOpenAIStream:
         self,
         *,
         provider: Any,
+        opaque_transport: bool = False,
         messages: list[dict[str, Any]],
         tools: list[dict[str, Any]] | None,
         model: str | None,
@@ -597,6 +621,7 @@ class _ProviderOpenAIStream:
         extra_kwargs: dict[str, Any],
     ) -> None:
         self._provider = provider
+        self._opaque_transport = opaque_transport
         self._messages = messages
         self._tools = tools
         self._model = model
@@ -714,19 +739,37 @@ class _ProviderOpenAIStream:
             extra_call_kwargs["on_tool_args_delta"] = _on_tool_args_delta
 
         try:
-            response = await self._provider.chat_stream(
-                messages=self._messages,
-                tools=self._tools,
-                model=self._model,
-                max_tokens=self._max_tokens,
-                temperature=self._temperature,
-                reasoning_effort=self._reasoning_effort,
-                tool_choice=self._tool_choice,
-                on_content_delta=_on_content_delta,
-                on_reasoning_delta=_on_reasoning_delta,
-                **extra_call_kwargs,
-                **self._extra_kwargs,
-            )
+            async def _call_provider_stream() -> Any:
+                return await self._provider.chat_stream(
+                    messages=self._messages,
+                    tools=self._tools,
+                    model=self._model,
+                    max_tokens=self._max_tokens,
+                    temperature=self._temperature,
+                    reasoning_effort=self._reasoning_effort,
+                    tool_choice=self._tool_choice,
+                    on_content_delta=_on_content_delta,
+                    on_reasoning_delta=_on_reasoning_delta,
+                    **extra_call_kwargs,
+                    **self._extra_kwargs,
+                )
+
+            if self._opaque_transport:
+                from deeptutor.services.llm.request_budget import governed_external_call
+
+                response = await governed_external_call(
+                    _call_provider_stream,
+                    provider_id=getattr(
+                        self._provider,
+                        "_binding",
+                        self._provider.__class__.__name__,
+                    ),
+                    model_id=self._model or getattr(self._provider, "default_model", ""),
+                    service_type="llm",
+                    source="external-llm-stream",
+                )
+            else:
+                response = await _call_provider_stream()
             self._raise_for_error_response(response)
             # A provider that reports reasoning only on the finished message
             # still gets it onto the thinking channel, once.

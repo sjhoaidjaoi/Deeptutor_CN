@@ -83,6 +83,10 @@ class CodeBuddyHTTPProvider(OpenAICompatProvider):
     @staticmethod
     def _handle_error(exc: Exception) -> LLMResponse:
         """Keep authentication failures available to the credential reload seam."""
+        from deeptutor.services.llm.request_budget import budget_exceeded_from
+
+        if budget_error := budget_exceeded_from(exc):
+            raise budget_error
         if isinstance(exc, AuthenticationError):
             raise exc
         return OpenAICompatProvider._handle_error(exc)

@@ -44,6 +44,8 @@ from deeptutor.services.config.runtime_settings import (
     CHAT_ATTACHMENT_CHARS_RANGE,
     CHAT_ATTACHMENT_MAX_FILE_MB_RANGE,
     CHAT_ATTACHMENT_MAX_TOTAL_MB_RANGE,
+    MODEL_BUDGET_LIMIT_MAX,
+    MODEL_BUDGET_RESERVATION_TTL_RANGE,
     compute_ws_max_size,
 )
 from deeptutor.services.config.settings_draft import (
@@ -392,6 +394,30 @@ class NetworkSettingsUpdate(BaseModel):
     frontend_port: int = Field(ge=1, le=65535)
     public_api_base: str = ""
     cors_origins: list[str] = Field(default_factory=list)
+
+
+class ModelBudgetSettingsUpdate(BaseModel):
+    enabled: bool
+    llm_max_calls: int | None = Field(default=None, ge=0, le=MODEL_BUDGET_LIMIT_MAX)
+    embedding_max_calls: int | None = Field(
+        default=None, ge=0, le=MODEL_BUDGET_LIMIT_MAX
+    )
+    task_max_calls: int | None = Field(default=None, ge=0, le=MODEL_BUDGET_LIMIT_MAX)
+    session_max_calls: int | None = Field(
+        default=None, ge=0, le=MODEL_BUDGET_LIMIT_MAX
+    )
+    global_max_calls: int | None = Field(default=None, ge=0, le=MODEL_BUDGET_LIMIT_MAX)
+    test_run_max_calls: int | None = Field(
+        default=None, ge=0, le=MODEL_BUDGET_LIMIT_MAX
+    )
+    live_max_calls: int | None = Field(default=0, ge=0, le=MODEL_BUDGET_LIMIT_MAX)
+    live_enabled: bool = False
+    test_mode: bool = False
+    reservation_ttl_seconds: int = Field(
+        default=300,
+        ge=MODEL_BUDGET_RESERVATION_TTL_RANGE[0],
+        le=MODEL_BUDGET_RESERVATION_TTL_RANGE[1],
+    )
 
 
 class ChatAttachmentSettingsUpdate(BaseModel):
@@ -1208,6 +1234,40 @@ async def update_network_settings(payload: NetworkSettingsUpdate):
         }
     )
     return _network_settings_payload()
+
+
+def _model_budget_payload() -> dict[str, Any]:
+    from deeptutor.services.llm.request_budget import budget_status
+
+    service = get_runtime_settings_service()
+    stored = service.load_model_budget(include_process_overrides=False)
+    effective = service.load_model_budget(include_process_overrides=True)
+    return {
+        "settings": stored,
+        "effective": effective,
+        "status": budget_status(),
+        "bounds": {
+            "max_calls": [0, MODEL_BUDGET_LIMIT_MAX],
+            "reservation_ttl_seconds": list(MODEL_BUDGET_RESERVATION_TTL_RANGE),
+        },
+    }
+
+
+@router.get("/model-budget")
+async def get_model_budget_settings():
+    _require_settings_admin()
+    return _model_budget_payload()
+
+
+@router.put("/model-budget")
+async def update_model_budget_settings(payload: ModelBudgetSettingsUpdate):
+    _require_settings_admin()
+    service = get_runtime_settings_service()
+    try:
+        service.save_model_budget(payload.model_dump())
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+    return _model_budget_payload()
 
 
 def _web_fetch_settings_payload() -> dict[str, Any]:

@@ -17,10 +17,24 @@ from .usage_frame import usage_breakdown
 
 
 class TurnUsage:
-    def __init__(self, *, session_id: str = "", turn_id: str = "", source: str = "") -> None:
+    def __init__(
+        self,
+        *,
+        session_id: str = "",
+        turn_id: str = "",
+        source: str = "",
+        owner_id: str = "",
+        user_id: str = "",
+        task_id: str = "",
+        background: bool = False,
+    ) -> None:
         self.session_id = session_id
         self.turn_id = turn_id or uuid.uuid4().hex
         self.source = source
+        self.owner_id = owner_id
+        self.user_id = user_id
+        self.task_id = task_id or self.turn_id
+        self.background = background
         self.calls: list[dict[str, Any]] = []
 
     def summary(self) -> dict[str, Any] | None:
@@ -72,7 +86,14 @@ measurement_active: ContextVar[bool] = ContextVar("llm_measurement_active", defa
 
 
 class CallMeasurement:
-    def __init__(self, *, model: str = "", provider: str = "", messages: Any = None):
+    def __init__(
+        self,
+        *,
+        model: str = "",
+        provider: str = "",
+        messages: Any = None,
+        budget_span: Any = None,
+    ):
         self.enabled = not measurement_active.get()
         self.collector = current_usage.get() if self.enabled else None
         self.call_id = uuid.uuid4().hex
@@ -86,6 +107,8 @@ class CallMeasurement:
             except Exception:
                 logging.getLogger(__name__).exception("Unable to resolve usage ledger")
         self.model, self.provider = model, provider
+        self.budget_span = budget_span
+        self.budget_request_ids: list[str] = []
         self.started = time.perf_counter()
         self.first: float | None = None
         self.last: float | None = None
@@ -166,49 +189,81 @@ class CallMeasurement:
             self.collector.calls.append(record)
         if self.ledger is not None:
             from .usage_ledger import record_call
+            from .request_budget import settle_usage
 
             try:
+                request_id = (
+                    self.budget_span.last_request_id
+                    if self.budget_span is not None
+                    else ""
+                )
                 record_call(
                     self.ledger,
-                    record,
+                    {**record, "request_id": request_id or self.call_id},
                     started_at=self.started_at,
                     session_id=self.collector.session_id if self.collector else "",
                     turn_id=self.collector.turn_id if self.collector else "",
                     source=self.collector.source if self.collector else "",
+                    owner_id=self.collector.owner_id if self.collector else "",
+                    task_id=self.collector.task_id if self.collector else "",
+                    request_status=status,
                 )
+                if request_id:
+                    settle_usage(
+                        request_id,
+                        {
+                            **record,
+                            "usage_source": "estimated" if estimated else "provider",
+                        },
+                        status=status,
+                    )
             except Exception:
                 logging.getLogger(__name__).exception("Unable to persist LLM usage")
 
 
 async def measure_provider_call(call: Any, *, provider: str = "", **kwargs: Any) -> Any:
     """Measure each provider attempt, before callbacks are buffered by the factory."""
-    meter = CallMeasurement(
-        model=kwargs.get("model") or "", provider=provider, messages=kwargs.get("messages")
-    )
-    for key in ("on_content_delta", "on_reasoning_delta", "on_tool_args_delta"):
-        callback = kwargs.get(key)
-        if callback is not None:
+    from .request_budget import ModelBudgetExceeded, model_call_scope
 
-            def wrap(original: Any) -> Any:
-                async def measured(*args: Any, **kw: Any) -> Any:
-                    meter.delta(args[-1] if args else None)
-                    return await original(*args, **kw)
-
-                return measured
-
-            kwargs[key] = wrap(callback)
-    token = measurement_active.set(True)
-    try:
-        response = await call(**kwargs)
-        meter.finish(
-            response, status="failed" if response.finish_reason == "error" else "completed"
+    with model_call_scope(
+        provider_id=provider,
+        model_id=kwargs.get("model") or "",
+        service_type="llm",
+        source="llm-provider",
+    ) as span:
+        meter = CallMeasurement(
+            model=kwargs.get("model") or "",
+            provider=provider,
+            messages=kwargs.get("messages"),
+            budget_span=span,
         )
-        return response
-    except BaseException:
-        meter.finish(status="interrupted")
-        raise
-    finally:
-        measurement_active.reset(token)
+        for key in ("on_content_delta", "on_reasoning_delta", "on_tool_args_delta"):
+            callback = kwargs.get(key)
+            if callback is not None:
+
+                def wrap(original: Any) -> Any:
+                    async def measured(*args: Any, **kw: Any) -> Any:
+                        meter.delta(args[-1] if args else None)
+                        return await original(*args, **kw)
+
+                    return measured
+
+                kwargs[key] = wrap(callback)
+        token = measurement_active.set(True)
+        try:
+            response = await call(**kwargs)
+            meter.finish(
+                response,
+                status="failed" if response.finish_reason == "error" else "completed",
+            )
+            return response
+        except ModelBudgetExceeded:
+            raise
+        except BaseException:
+            meter.finish(status="interrupted")
+            raise
+        finally:
+            measurement_active.reset(token)
 
 
 class MeasuredStream:
@@ -259,21 +314,34 @@ def instrument_client(client: Any, *, model: str = "", provider: str = "") -> An
     create = client.chat.completions.create
 
     async def measured_create(**kwargs: Any) -> Any:
-        meter = CallMeasurement(
-            model=kwargs.get("model") or model, provider=provider, messages=kwargs.get("messages")
-        )
-        token = measurement_active.set(True)
-        try:
-            result = await create(**kwargs)
-            if kwargs.get("stream"):
-                return MeasuredStream(result, meter)
-            meter.finish(result)
-            return result
-        except BaseException:
-            meter.finish(status="failed")
-            raise
-        finally:
-            measurement_active.reset(token)
+        from .request_budget import ModelBudgetExceeded, model_call_scope
+
+        with model_call_scope(
+            provider_id=provider,
+            model_id=kwargs.get("model") or model,
+            service_type="llm",
+            source="agentic-client",
+        ) as span:
+            meter = CallMeasurement(
+                model=kwargs.get("model") or model,
+                provider=provider,
+                messages=kwargs.get("messages"),
+                budget_span=span,
+            )
+            token = measurement_active.set(True)
+            try:
+                result = await create(**kwargs)
+                if kwargs.get("stream"):
+                    return MeasuredStream(result, meter)
+                meter.finish(result)
+                return result
+            except ModelBudgetExceeded:
+                raise
+            except BaseException:
+                meter.finish(status="failed")
+                raise
+            finally:
+                measurement_active.reset(token)
 
     client.chat.completions.create = measured_create
     return client

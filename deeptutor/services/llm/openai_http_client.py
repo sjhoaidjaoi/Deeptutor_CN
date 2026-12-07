@@ -103,9 +103,15 @@ def build_openai_http_client(**kwargs: Any) -> httpx.AsyncClient | None:
 
 
 def openai_client_kwargs(**httpx_kwargs: Any) -> dict[str, httpx.AsyncClient]:
-    """Return kwargs to pass into ``AsyncOpenAI`` for custom HTTP behavior."""
-    client = build_openai_http_client(**httpx_kwargs)
-    return {"http_client": client} if client is not None else {}
+    """Return a budget-governed HTTP client for OpenAI SDK consumers."""
+    from .request_budget import governed_async_client
+
+    return {
+        "http_client": governed_async_client(
+            verify=not disable_ssl_verify_enabled(),
+            **httpx_kwargs,
+        )
+    }
 
 
 def _uses_openrouter(spec: "ProviderSpec | None", api_base: str | None) -> bool:
@@ -147,14 +153,17 @@ def openai_sdk_client_kwargs(
     }
     if sdk_max_retries is not None:
         kwargs["max_retries"] = sdk_max_retries
+    # Every SDK client gets the same request-count-governed transport. Keeping
+    # this unconditional is what makes retries, Responses fallbacks and raw
+    # agent-loop clients share one send boundary; the wrapper is a no-op when
+    # budgets are disabled.
+    from .request_budget import governed_async_client
+
     if disable_ssl_verify is None:
-        http_client = build_openai_http_client()
-    elif disable_ssl_verify:
-        http_client = httpx.AsyncClient(verify=False)  # nosec B501
-    else:
-        http_client = None
-    if http_client is not None:
-        kwargs["http_client"] = http_client
+        disable_ssl_verify = disable_ssl_verify_enabled()
+    kwargs["http_client"] = governed_async_client(
+        verify=False if disable_ssl_verify else True
+    )
     return kwargs
 
 

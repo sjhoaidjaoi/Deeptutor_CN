@@ -346,6 +346,43 @@ class LLMProvider(ABC):
         allow_image_fallback: bool = True,
         **kwargs: Any,
     ) -> LLMResponse:
+        from deeptutor.services.llm.request_budget import model_call_scope
+
+        with model_call_scope(
+            provider_id=getattr(self, "provider_name", self.__class__.__name__),
+            model_id=model or self.get_default_model(),
+            service_type="llm",
+            source="llm-provider-retry",
+        ):
+            return await self._call_with_retry_impl(
+                call,
+                messages=messages,
+                tools=tools,
+                model=model,
+                max_tokens=max_tokens,
+                temperature=temperature,
+                reasoning_effort=reasoning_effort,
+                tool_choice=tool_choice,
+                retry_delays=retry_delays,
+                allow_image_fallback=allow_image_fallback,
+                **kwargs,
+            )
+
+    async def _call_with_retry_impl(
+        self,
+        call: Callable[..., Awaitable[LLMResponse]],
+        *,
+        messages: list[dict[str, Any]],
+        tools: list[dict[str, Any]] | None,
+        model: str | None,
+        max_tokens: int,
+        temperature: float,
+        reasoning_effort: str | None,
+        tool_choice: str | dict[str, Any] | None,
+        retry_delays: Sequence[float] | None,
+        allow_image_fallback: bool = True,
+        **kwargs: Any,
+    ) -> LLMResponse:
         from deeptutor.services.llm.metrics import measure_provider_call
         from deeptutor.services.llm.multimodal import (
             has_image_parts,
@@ -371,6 +408,10 @@ class LLMProvider(ABC):
             status_code = None
             caught_exception = None
             try:
+                if attempt > 1:
+                    from deeptutor.services.llm.request_budget import mark_span_retry
+
+                    mark_span_retry()
                 response = await measured_call(
                     messages=messages,
                     tools=tools,

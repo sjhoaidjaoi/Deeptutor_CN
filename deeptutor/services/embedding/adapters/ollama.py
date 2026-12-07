@@ -6,6 +6,8 @@ from urllib.parse import urljoin, urlparse
 
 import httpx
 
+from deeptutor.services.llm.request_budget import governed_async_client
+
 from deeptutor.services.llm.openai_http_client import disable_ssl_verify_enabled
 
 from .base import BaseEmbeddingAdapter, EmbeddingRequest, EmbeddingResponse
@@ -60,7 +62,7 @@ class OllamaEmbeddingAdapter(BaseEmbeddingAdapter):
         logger.debug(f"Sending embedding request to {url} with {len(request.texts)} texts")
 
         try:
-            async with httpx.AsyncClient(
+            async with governed_async_client(
                 timeout=self.request_timeout, verify=not disable_ssl_verify_enabled()
             ) as client:
                 response = await client.post(

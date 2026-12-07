@@ -86,6 +86,10 @@ class AnthropicProvider(LLMProvider):
 
     @classmethod
     def _handle_error(cls, e: Exception) -> LLMResponse:
+        from deeptutor.services.llm.request_budget import budget_exceeded_from
+
+        if budget_error := budget_exceeded_from(e):
+            raise budget_error
         payload = (
             getattr(e, "body", None)
             or getattr(e, "doc", None)
@@ -643,7 +647,15 @@ class AnthropicProvider(LLMProvider):
             extra_kwargs.pop(key, None)
         kwargs.update({k: v for k, v in extra_kwargs.items() if v is not None})
         try:
-            response = await self._client.messages.create(**kwargs)
+            from deeptutor.services.llm.request_budget import governed_external_call
+
+            response = await governed_external_call(
+                lambda: self._client.messages.create(**kwargs),
+                provider_id=getattr(self, "_binding", "anthropic"),
+                model_id=str(kwargs.get("model") or self.default_model),
+                service_type="llm",
+                source="anthropic-sdk",
+            )
             return self._parse_response(response)
         except Exception as e:
             return self._handle_error(e)
@@ -682,7 +694,15 @@ class AnthropicProvider(LLMProvider):
         kwargs.update({k: v for k, v in extra_kwargs.items() if v is not None})
         idle_timeout_s = 90
         try:
-            async with self._client.messages.stream(**kwargs) as stream:
+            from deeptutor.services.llm.request_budget import governed_external_context
+
+            async with governed_external_context(
+                lambda: self._client.messages.stream(**kwargs),
+                provider_id=getattr(self, "_binding", "anthropic"),
+                model_id=str(kwargs.get("model") or self.default_model),
+                service_type="llm",
+                source="anthropic-sdk-stream",
+            ) as stream:
                 # The SDK's accumulated message can be returned after EOF
                 # even if the server never finished sending it.
                 stream_iter = stream.__aiter__()

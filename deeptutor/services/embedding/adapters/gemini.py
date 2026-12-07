@@ -12,6 +12,8 @@ from urllib.parse import parse_qsl, unquote, urlparse
 
 import httpx
 
+from deeptutor.services.llm.request_budget import governed_async_client
+
 from deeptutor.services.config.embedding_endpoint import (
     GEMINI_API_HOST,
     SENSITIVE_ENDPOINT_QUERY_KEYS,
@@ -302,7 +304,7 @@ class GeminiEmbeddingAdapter(OpenAICompatibleEmbeddingAdapter):
         last_error: Exception | None = None
         for attempt in range(1 + self._MAX_RETRIES):
             try:
-                async with httpx.AsyncClient(
+                async with governed_async_client(
                     timeout=timeout,
                     verify=not disable_ssl_verify_enabled(),
                 ) as client:

@@ -137,6 +137,27 @@ DEFAULT_INTEGRATIONS_SETTINGS: dict[str, Any] = {
     },
 }
 
+# Model request-count governance. Disabled is the compatibility default; when
+# enabled, ``None`` means no limit for that scope and ``0`` means no calls.
+# Automated live tests are hard-limited to zero unless explicitly enabled.
+DEFAULT_MODEL_BUDGET_SETTINGS: dict[str, Any] = {
+    "version": 1,
+    "enabled": False,
+    "llm_max_calls": None,
+    "embedding_max_calls": None,
+    "task_max_calls": None,
+    "session_max_calls": None,
+    "global_max_calls": 10_000,
+    "test_run_max_calls": None,
+    "live_max_calls": 0,
+    "live_enabled": False,
+    "test_mode": False,
+    "reservation_ttl_seconds": 300,
+}
+
+MODEL_BUDGET_LIMIT_MAX = 1_000_000_000
+MODEL_BUDGET_RESERVATION_TTL_RANGE = (10, 3_600)
+
 # Document parsing settings. The parse layer (deeptutor/services/parsing)
 # supports several pluggable engines; one is active at a time. The persisted
 # shape is v2::
@@ -675,6 +696,25 @@ class RuntimeSettingsService:
         _atomic_write_json(self.path_for("integrations"), payload)
         return payload
 
+    def load_model_budget(
+        self, *, include_process_overrides: bool = True
+    ) -> dict[str, Any]:
+        payload = self._load_or_create(
+            "model_budget",
+            DEFAULT_MODEL_BUDGET_SETTINGS,
+            self._normalize_model_budget,
+        )
+        if include_process_overrides:
+            payload = self._apply_model_budget_process_overrides(payload)
+        return payload
+
+    def save_model_budget(self, settings: dict[str, Any]) -> dict[str, Any]:
+        payload = self._normalize_model_budget(
+            {**DEFAULT_MODEL_BUDGET_SETTINGS, **settings}
+        )
+        _atomic_write_json(self.path_for("model_budget"), payload)
+        return payload
+
     def load_document_parsing(self, *, include_process_overrides: bool = True) -> dict[str, Any]:
         """Return the full v2 document-parsing structure (all engines)."""
         self._migrate_legacy_document_parsing_file()
@@ -832,6 +872,7 @@ class RuntimeSettingsService:
         self.load_system(include_process_overrides=False)
         self.load_auth(include_process_overrides=False)
         self.load_integrations(include_process_overrides=False)
+        self.load_model_budget(include_process_overrides=False)
         self.load_mineru(include_process_overrides=False)
         self.load_pageindex(include_process_overrides=False)
         self.load_ima(include_process_overrides=False)
@@ -1076,6 +1117,84 @@ class RuntimeSettingsService:
             coordination["key_prefix"] = value
         payload["turn_coordination"] = coordination
         return self._normalize_integrations(payload)
+
+    def _apply_model_budget_process_overrides(
+        self, settings: dict[str, Any]
+    ) -> dict[str, Any]:
+        payload = dict(settings)
+        env_map = {
+            "DEEPTUTOR_MODEL_BUDGET_ENABLED": "enabled",
+            "DEEPTUTOR_MODEL_BUDGET_LLM_MAX_CALLS": "llm_max_calls",
+            "DEEPTUTOR_MODEL_BUDGET_EMBEDDING_MAX_CALLS": "embedding_max_calls",
+            "DEEPTUTOR_MODEL_BUDGET_TASK_MAX_CALLS": "task_max_calls",
+            "DEEPTUTOR_MODEL_BUDGET_SESSION_MAX_CALLS": "session_max_calls",
+            "DEEPTUTOR_MODEL_BUDGET_GLOBAL_MAX_CALLS": "global_max_calls",
+            "DEEPTUTOR_MODEL_BUDGET_TEST_RUN_MAX_CALLS": "test_run_max_calls",
+            "DEEPTUTOR_MODEL_BUDGET_LIVE_MAX_CALLS": "live_max_calls",
+            "DEEPTUTOR_MODEL_BUDGET_LIVE_ENABLED": "live_enabled",
+            "DEEPTUTOR_MODEL_BUDGET_TEST_MODE": "test_mode",
+            "DEEPTUTOR_MODEL_BUDGET_RESERVATION_TTL_SECONDS": "reservation_ttl_seconds",
+        }
+        for env_name, key in env_map.items():
+            if value := self._process_env_value(env_name):
+                payload[key] = value
+        return self._normalize_model_budget(payload)
+
+    def _normalize_model_budget(self, settings: dict[str, Any]) -> dict[str, Any]:
+        def optional_limit(key: str, default: int | None) -> int | None:
+            raw = settings.get(key, default)
+            if raw is None or (isinstance(raw, str) and not raw.strip()):
+                return None
+            if isinstance(raw, bool):
+                raise ValueError(f"{key} must be a non-negative integer or null.")
+            try:
+                value = int(raw)
+            except (TypeError, ValueError) as exc:
+                raise ValueError(
+                    f"{key} must be a non-negative integer or null."
+                ) from exc
+            if value < 0 or value > MODEL_BUDGET_LIMIT_MAX:
+                raise ValueError(
+                    f"{key} must be between 0 and {MODEL_BUDGET_LIMIT_MAX}."
+                )
+            return value
+
+        ttl = _coerce_clamped_int(
+            settings.get("reservation_ttl_seconds"),
+            DEFAULT_MODEL_BUDGET_SETTINGS["reservation_ttl_seconds"],
+            *MODEL_BUDGET_RESERVATION_TTL_RANGE,
+        )
+        return {
+            "version": 1,
+            "enabled": _coerce_bool(settings.get("enabled"), False),
+            "llm_max_calls": optional_limit(
+                "llm_max_calls", DEFAULT_MODEL_BUDGET_SETTINGS["llm_max_calls"]
+            ),
+            "embedding_max_calls": optional_limit(
+                "embedding_max_calls",
+                DEFAULT_MODEL_BUDGET_SETTINGS["embedding_max_calls"],
+            ),
+            "task_max_calls": optional_limit(
+                "task_max_calls", DEFAULT_MODEL_BUDGET_SETTINGS["task_max_calls"]
+            ),
+            "session_max_calls": optional_limit(
+                "session_max_calls",
+                DEFAULT_MODEL_BUDGET_SETTINGS["session_max_calls"],
+            ),
+            "global_max_calls": optional_limit(
+                "global_max_calls", DEFAULT_MODEL_BUDGET_SETTINGS["global_max_calls"]
+            ),
+            "test_run_max_calls": optional_limit(
+                "test_run_max_calls",
+                DEFAULT_MODEL_BUDGET_SETTINGS["test_run_max_calls"],
+            ),
+            "live_max_calls": optional_limit(
+                "live_max_calls", DEFAULT_MODEL_BUDGET_SETTINGS["live_max_calls"]
+            ),
+            "live_enabled": _coerce_bool(settings.get("live_enabled"), False),
+            "test_mode": _coerce_bool(settings.get("test_mode"), False),
+            "reservation_ttl_seconds": ttl,
+        }
 
     def _apply_mineru_process_overrides(self, settings: dict[str, Any]) -> dict[str, Any]:
         payload = dict(settings)
@@ -1698,6 +1817,10 @@ def load_integrations_settings() -> dict[str, Any]:
     return get_runtime_settings_service().load_integrations()
 
 
+def load_model_budget_settings() -> dict[str, Any]:
+    return get_runtime_settings_service().load_model_budget()
+
+
 def load_mineru_settings() -> dict[str, Any]:
     return get_runtime_settings_service().load_mineru()
 
@@ -1742,6 +1865,7 @@ __all__ = [
     "DEFAULT_LIGHTRAG_SETTINGS",
     "DEFAULT_LIGHTRAG_SERVER_SETTINGS",
     "DEFAULT_LLAMAINDEX_SETTINGS",
+    "DEFAULT_MODEL_BUDGET_SETTINGS",
     "DEFAULT_MINERU_SETTINGS",
     "DEFAULT_PAGEINDEX_SETTINGS",
     "DEFAULT_QUERY_REWRITE_SETTINGS",
@@ -1772,6 +1896,7 @@ __all__ = [
     "load_document_parsing_settings",
     "load_graphrag_settings",
     "load_integrations_settings",
+    "load_model_budget_settings",
     "load_lightrag_settings",
     "load_lightrag_server_settings",
     "load_llamaindex_settings",

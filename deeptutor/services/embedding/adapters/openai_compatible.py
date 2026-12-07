@@ -9,6 +9,7 @@ import httpx
 from deeptutor.services.embedding.request_options import should_send_embedding_dimensions
 from deeptutor.services.llm.error_mapping import parse_retry_after_seconds
 from deeptutor.services.llm.openai_http_client import disable_ssl_verify_enabled
+from deeptutor.services.llm.request_budget import governed_async_client
 
 from .base import (
     BaseEmbeddingAdapter,
@@ -261,7 +262,7 @@ class OpenAICompatibleEmbeddingAdapter(BaseEmbeddingAdapter):
         # + 1 次 encoding_format 重试）给足。
         for _attempt in range(1 + self._MAX_RETRIES + self._MAX_RATE_LIMIT_RETRIES + 1):
             try:
-                async with httpx.AsyncClient(
+                async with governed_async_client(
                     timeout=timeout, verify=not disable_ssl_verify_enabled()
                 ) as client:
                     response = await client.post(url, json=payload, headers=headers)

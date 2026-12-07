@@ -1,0 +1,159 @@
+{
+  "version": 1,
+  "baseline": {
+    "upstream": "a3bbcc70b34bd19d603fd1c702cc40c5936105a7",
+    "phase_01_head": "debf72ab4362254330e9ab054f9f4aa9bab79c3c"
+  },
+  "paths": [
+    {
+      "service_type": "llm",
+      "provider": "OpenAI-compatible",
+      "module": "deeptutor.runtime.agentic.client",
+      "source": "deeptutor/runtime/agentic/client.py",
+      "entry": "build_openai_client -> chat.completions.create",
+      "transport": "openai.AsyncOpenAI / httpx",
+      "automatic_retry": "SDK retries disabled; application retries remain",
+      "usage_recorded": true,
+      "budgeted": true,
+      "coverage": "per-network-send"
+    },
+    {
+      "service_type": "llm",
+      "provider": "OpenAI-compatible Responses",
+      "module": "deeptutor.services.llm.provider_core.openai_compat_provider",
+      "source": "deeptutor/services/llm/provider_core/openai_compat_provider.py",
+      "entry": "chat/chat_stream -> responses.create or chat.completions.create",
+      "transport": "openai.AsyncOpenAI / httpx",
+      "automatic_retry": "SDK disabled; bounded compatibility and app retries",
+      "usage_recorded": true,
+      "budgeted": true,
+      "coverage": "per-network-send including compatibility retries and Responses-to-Chat fallback"
+    },
+    {
+      "service_type": "llm",
+      "provider": "Anthropic",
+      "module": "deeptutor.services.llm.provider_core.anthropic_provider",
+      "source": "deeptutor/services/llm/provider_core/anthropic_provider.py",
+      "entry": "messages.create and messages.stream",
+      "transport": "anthropic.AsyncAnthropic with httpx2",
+      "automatic_retry": "SDK max_retries=0",
+      "usage_recorded": true,
+      "budgeted": true,
+      "coverage": "provider invocation boundary because the SDK cannot accept DeepTutor's httpx transport"
+    },
+    {
+      "service_type": "llm",
+      "provider": "Azure OpenAI",
+      "module": "deeptutor.services.llm.provider_core.azure_openai_provider",
+      "source": "deeptutor/services/llm/provider_core/azure_openai_provider.py",
+      "entry": "responses.create",
+      "transport": "openai.AsyncOpenAI / httpx",
+      "automatic_retry": "SDK max_retries=0",
+      "usage_recorded": true,
+      "budgeted": true,
+      "coverage": "per-network-send"
+    },
+    {
+      "service_type": "llm",
+      "provider": "OpenAI Codex OAuth",
+      "module": "deeptutor.services.llm.provider_core.openai_codex_provider",
+      "source": "deeptutor/services/llm/provider_core/openai_codex_provider.py",
+      "entry": "_request_codex",
+      "transport": "httpx streaming POST",
+      "automatic_retry": "application-level only",
+      "usage_recorded": true,
+      "budgeted": true,
+      "coverage": "per-network-send"
+    },
+    {
+      "service_type": "llm",
+      "provider": "GitHub Copilot",
+      "module": "deeptutor.services.llm.provider_core.github_copilot_provider",
+      "source": "deeptutor/services/llm/provider_core/github_copilot_provider.py",
+      "entry": "inherited Responses/Chat methods",
+      "transport": "openai.AsyncOpenAI / httpx",
+      "automatic_retry": "SDK disabled; provider policy applies",
+      "usage_recorded": true,
+      "budgeted": true,
+      "coverage": "per-network-send"
+    },
+    {
+      "service_type": "llm",
+      "provider": "CodeBuddy HTTP",
+      "module": "deeptutor.services.llm.provider_core.codebuddy_http_provider",
+      "source": "deeptutor/services/llm/provider_core/codebuddy_http_provider.py",
+      "entry": "OpenAICompatProvider subclass",
+      "transport": "openai.AsyncOpenAI / httpx",
+      "automatic_retry": "bounded auth reload plus base retry",
+      "usage_recorded": true,
+      "budgeted": true,
+      "coverage": "per-network-send"
+    },
+    {
+      "service_type": "llm",
+      "provider": "Claude Code / CodeBuddy Agent SDK / CLI subagents",
+      "module": "deeptutor.runtime.agentic.client and deeptutor.services.subagent.registry",
+      "source": "deeptutor/runtime/agentic/client.py; deeptutor/services/subagent/registry.py",
+      "entry": "provider invocation or backend.consult",
+      "transport": "external SDK/subprocess",
+      "automatic_retry": "owned by external runtime",
+      "usage_recorded": "only when the external runtime returns it",
+      "budgeted": "invocation count only",
+      "coverage": "opaque-external"
+    },
+    {
+      "service_type": "embedding",
+      "provider": "OpenAI-compatible / Jina / Cohere / Ollama / Gemini / NVIDIA",
+      "module": "deeptutor.services.embedding.adapters",
+      "source": "deeptutor/services/embedding/adapters/*.py",
+      "entry": "EmbeddingClient.embed/embed_contents -> adapter.embed",
+      "transport": "httpx POST",
+      "automatic_retry": "adapter bounded retries",
+      "usage_recorded": true,
+      "budgeted": true,
+      "coverage": "per-network-send; each adapter retry reserves again"
+    },
+    {
+      "service_type": "embedding",
+      "provider": "OpenAI SDK legacy adapter",
+      "module": "deeptutor.services.embedding.adapters.openai_sdk",
+      "source": "deeptutor/services/embedding/adapters/openai_sdk.py",
+      "entry": "client.embeddings.create",
+      "transport": "openai.AsyncOpenAI / httpx",
+      "automatic_retry": "SDK retries are visible as separate reserved sends",
+      "usage_recorded": true,
+      "budgeted": true,
+      "coverage": "per-network-send"
+    },
+    {
+      "service_type": "embedding",
+      "provider": "DashScope native",
+      "module": "deeptutor.services.embedding.adapters.dashscope_native",
+      "source": "deeptutor/services/embedding/adapters/dashscope_native.py",
+      "entry": "TextEmbedding.call / MultiModalEmbedding.call",
+      "transport": "DashScope SDK in worker thread",
+      "automatic_retry": "SDK internal behavior is opaque",
+      "usage_recorded": true,
+      "budgeted": "invocation count only",
+      "coverage": "opaque-sdk-invocation"
+    },
+    {
+      "service_type": "llm-background",
+      "provider": "session titles, suggestions, learning hints",
+      "module": "deeptutor.services.llm.factory and runtime.agentic.client",
+      "source": "deeptutor/services/llm/factory.py; deeptutor/runtime/agentic/client.py",
+      "entry": "complete/stream or instrumented client",
+      "transport": "same provider transports above",
+      "automatic_retry": "same as transport",
+      "usage_recorded": true,
+      "budgeted": true,
+      "coverage": "background attribution; no session required"
+    }
+  ],
+  "not_fully_governed": [
+    "Internal subrequests performed inside external CLI/Agent SDK runtimes cannot be counted precisely.",
+    "DashScope SDK internal retries cannot be split into individual network attempts; the observable invocation is counted.",
+    "Model catalog listing/probe requests are not part of the user-turn request-count budget.",
+    "Image generation, video generation, TTS, and STT use separate provider families and remain outside this phase's LLM/Embedding request-count boundary."
+  ]
+}

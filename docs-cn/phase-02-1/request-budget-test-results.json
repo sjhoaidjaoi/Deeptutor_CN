@@ -1,0 +1,17 @@
+{
+  "command": ".venv\\Scripts\\python.exe -m pytest tests/services/llm/test_request_budget.py -q",
+  "result": "6 passed",
+  "duration_seconds": 14.34,
+  "coverage": [
+    "production OpenAI-compatible chat adapter",
+    "100-way concurrency with budget 10",
+    "retry re-reservation",
+    "production OpenAI-compatible embedding adapter",
+    "pre-send and post-send cancellation",
+    "invalid configuration"
+  ],
+  "local_service_received_after_exhaustion": 0,
+  "concurrency_admitted": 10,
+  "concurrency_rejected": 90,
+  "paid_model_calls": 0
+}
