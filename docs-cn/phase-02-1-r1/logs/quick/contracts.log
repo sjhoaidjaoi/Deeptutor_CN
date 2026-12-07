@@ -1,0 +1,4 @@
+
+> opentutor-web@1.0.0 contracts:check
+> node ./scripts/generate-contracts.mjs --check
+

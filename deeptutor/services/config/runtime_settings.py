@@ -6,6 +6,7 @@ import json
 import logging
 import os
 from pathlib import Path
+import re
 import threading
 import time
 from typing import Any, Callable
@@ -1131,8 +1132,6 @@ class RuntimeSettingsService:
             "DEEPTUTOR_MODEL_BUDGET_GLOBAL_MAX_CALLS": "global_max_calls",
             "DEEPTUTOR_MODEL_BUDGET_TEST_RUN_MAX_CALLS": "test_run_max_calls",
             "DEEPTUTOR_MODEL_BUDGET_LIVE_MAX_CALLS": "live_max_calls",
-            "DEEPTUTOR_MODEL_BUDGET_LIVE_ENABLED": "live_enabled",
-            "DEEPTUTOR_MODEL_BUDGET_TEST_MODE": "test_mode",
             "DEEPTUTOR_MODEL_BUDGET_RESERVATION_TTL_SECONDS": "reservation_ttl_seconds",
         }
         for env_name, key in env_map.items():
@@ -1147,12 +1146,14 @@ class RuntimeSettingsService:
                 return None
             if isinstance(raw, bool):
                 raise ValueError(f"{key} must be a non-negative integer or null.")
-            try:
-                value = int(raw)
-            except (TypeError, ValueError) as exc:
+            if isinstance(raw, int):
+                value = raw
+            elif isinstance(raw, str) and re.fullmatch(r"[0-9]+", raw.strip()):
+                value = int(raw.strip())
+            else:
                 raise ValueError(
                     f"{key} must be a non-negative integer or null."
-                ) from exc
+                )
             if value < 0 or value > MODEL_BUDGET_LIMIT_MAX:
                 raise ValueError(
                     f"{key} must be between 0 and {MODEL_BUDGET_LIMIT_MAX}."
@@ -1191,8 +1192,11 @@ class RuntimeSettingsService:
             "live_max_calls": optional_limit(
                 "live_max_calls", DEFAULT_MODEL_BUDGET_SETTINGS["live_max_calls"]
             ),
-            "live_enabled": _coerce_bool(settings.get("live_enabled"), False),
-            "test_mode": _coerce_bool(settings.get("test_mode"), False),
+            # Test identity and live-test authorization are process-owned.
+            # Keeping these fields at false prevents legacy profiles or API
+            # callers from promoting a request into a test mode.
+            "live_enabled": False,
+            "test_mode": False,
             "reservation_ttl_seconds": ttl,
         }
 

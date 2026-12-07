@@ -1,0 +1,81 @@
+{
+  "phase": "02.1-R1",
+  "date": "2026-12-07",
+  "project": "DeepTutor-CN",
+  "branch": "develop-cn",
+  "inspected_commit": "45d6d180fff1a15db54b1ba7e88f0f922e255c5d",
+  "baseline_commit": "debf72ab4362254330e9ab054f9f4aa9bab79c3c",
+  "environment": {
+    "os": "Windows",
+    "python": "3.14.2",
+    "httpx": "0.28.1",
+    "openai_sdk": "3.65.0",
+    "dashscope_sdk": "2.1.5"
+  },
+  "tests": {
+    "focused_budget_dashscope_metrics_ledger": {
+      "passed": 61,
+      "failed": 0,
+      "command_log": "request-budget-r1-pytest.log"
+    },
+    "related_regression": {
+      "passed": 277,
+      "failed": 0,
+      "command_log": "related-regression-pytest.log"
+    },
+    "quick_pytest": {
+      "passed": 29,
+      "failed": 0
+    },
+    "distinct_targeted_python_tests": 338,
+    "distinct_python_tests_including_quick": 367
+  },
+  "quick": {
+    "status": "PASS",
+    "mode": "OFFLINE",
+    "exit_code": 0,
+    "windows_appcontainer": true,
+    "network_disabled": true,
+    "run_evidence": "logs/quick/run.json"
+  },
+  "reproduction": {
+    "interrupted_before_fix": "FAILED: DID_NOT_RAISE",
+    "expired_reservation_before_fix": "FAILED: missing ModelBudgetReservationError",
+    "after_fix": "PASS"
+  },
+  "observed_counts": {
+    "stream_interrupted_local_service_requests": 1,
+    "thread_budget_5_success": 5,
+    "thread_budget_5_rejected": 15,
+    "process_budget_5_success": 5,
+    "process_budget_5_rejected": 7,
+    "proxy_retry_local_requests": 1,
+    "dashscope_hidden_retry_local_requests_on_500": 1
+  },
+  "statuses": {
+    "INTERRUPTED_BUDGET_STATUS": "PASS",
+    "EXPIRED_RESERVATION_STATUS": "PASS",
+    "PROXY_BUDGET_STATUS": "PASS",
+    "MISSING_CONTEXT_STATUS": "PASS",
+    "RUNTIME_MODE_STATUS": "PASS",
+    "DASHSCOPE_NATIVE_BUDGET_STATUS": "PASS",
+    "MULTIPROCESS_BUDGET_STATUS": "PASS",
+    "USAGE_ATTRIBUTION_STATUS": "PASS",
+    "BUDGET_CONFIG_STATUS": "PASS",
+    "REGRESSION_STATUS": "PASS",
+    "OFFLINE_ISOLATION_STATUS": "PASS",
+    "ZERO_PAID_CALL_STATUS": "PASS",
+    "SECURITY_STATUS": "PASS",
+    "GIT_STATUS": "PASS",
+    "PHASE_02_1_R1_STATUS": "ACCEPTED_FOR_LOCAL_REVIEW"
+  },
+  "live_model_calls": 0,
+  "live_embedding_calls": 0,
+  "paid_model_calls": 0,
+  "local_http_fixture_only": true,
+  "real_credentials_read": false,
+  "real_credentials_included": false,
+  "production_database_included": false,
+  "user_sessions_included": false,
+  "private_knowledge_bases_included": false
+}

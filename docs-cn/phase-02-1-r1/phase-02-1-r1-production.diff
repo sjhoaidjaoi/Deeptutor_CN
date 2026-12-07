@@ -1,0 +1,3253 @@
+diff --git a/deeptutor/api/routers/settings.py b/deeptutor/api/routers/settings.py
+index f698ad68..8064cd5c 100644
+--- a/deeptutor/api/routers/settings.py
++++ b/deeptutor/api/routers/settings.py
+@@ -398,25 +398,36 @@ class NetworkSettingsUpdate(BaseModel):
+ 
+ class ModelBudgetSettingsUpdate(BaseModel):
+     enabled: bool
+-    llm_max_calls: int | None = Field(default=None, ge=0, le=MODEL_BUDGET_LIMIT_MAX)
++    llm_max_calls: int | None = Field(
++        default=None, ge=0, le=MODEL_BUDGET_LIMIT_MAX, strict=True
++    )
+     embedding_max_calls: int | None = Field(
+-        default=None, ge=0, le=MODEL_BUDGET_LIMIT_MAX
++        default=None, ge=0, le=MODEL_BUDGET_LIMIT_MAX, strict=True
++    )
++    task_max_calls: int | None = Field(
++        default=None, ge=0, le=MODEL_BUDGET_LIMIT_MAX, strict=True
+     )
+-    task_max_calls: int | None = Field(default=None, ge=0, le=MODEL_BUDGET_LIMIT_MAX)
+     session_max_calls: int | None = Field(
+-        default=None, ge=0, le=MODEL_BUDGET_LIMIT_MAX
++        default=None, ge=0, le=MODEL_BUDGET_LIMIT_MAX, strict=True
++    )
++    global_max_calls: int | None = Field(
++        default=None, ge=0, le=MODEL_BUDGET_LIMIT_MAX, strict=True
+     )
+-    global_max_calls: int | None = Field(default=None, ge=0, le=MODEL_BUDGET_LIMIT_MAX)
+     test_run_max_calls: int | None = Field(
+-        default=None, ge=0, le=MODEL_BUDGET_LIMIT_MAX
++        default=None, ge=0, le=MODEL_BUDGET_LIMIT_MAX, strict=True
++    )
++    live_max_calls: int | None = Field(
++        default=0, ge=0, le=MODEL_BUDGET_LIMIT_MAX, strict=True
+     )
+-    live_max_calls: int | None = Field(default=0, ge=0, le=MODEL_BUDGET_LIMIT_MAX)
++    # Accepted for pre-R1 clients but ignored by the endpoint. Test identity
++    # and LIVE_TEST authorization come only from the server process.
+     live_enabled: bool = False
+     test_mode: bool = False
+     reservation_ttl_seconds: int = Field(
+         default=300,
+         ge=MODEL_BUDGET_RESERVATION_TTL_RANGE[0],
+         le=MODEL_BUDGET_RESERVATION_TTL_RANGE[1],
++        strict=True,
+     )
+ 
+ 
+@@ -1263,8 +1274,11 @@ async def get_model_budget_settings():
+ async def update_model_budget_settings(payload: ModelBudgetSettingsUpdate):
+     _require_settings_admin()
+     service = get_runtime_settings_service()
++    values = payload.model_dump()
++    values.pop("test_mode", None)
++    values.pop("live_enabled", None)
+     try:
+-        service.save_model_budget(payload.model_dump())
++        service.save_model_budget(values)
+     except ValueError as exc:
+         raise HTTPException(status_code=400, detail=str(exc)) from exc
+     return _model_budget_payload()
+diff --git a/deeptutor/services/config/runtime_settings.py b/deeptutor/services/config/runtime_settings.py
+index e1b404ac..c0bd7262 100644
+--- a/deeptutor/services/config/runtime_settings.py
++++ b/deeptutor/services/config/runtime_settings.py
+@@ -6,6 +6,7 @@ import json
+ import logging
+ import os
+ from pathlib import Path
++import re
+ import threading
+ import time
+ from typing import Any, Callable
+@@ -1131,8 +1132,6 @@ class RuntimeSettingsService:
+             "DEEPTUTOR_MODEL_BUDGET_GLOBAL_MAX_CALLS": "global_max_calls",
+             "DEEPTUTOR_MODEL_BUDGET_TEST_RUN_MAX_CALLS": "test_run_max_calls",
+             "DEEPTUTOR_MODEL_BUDGET_LIVE_MAX_CALLS": "live_max_calls",
+-            "DEEPTUTOR_MODEL_BUDGET_LIVE_ENABLED": "live_enabled",
+-            "DEEPTUTOR_MODEL_BUDGET_TEST_MODE": "test_mode",
+             "DEEPTUTOR_MODEL_BUDGET_RESERVATION_TTL_SECONDS": "reservation_ttl_seconds",
+         }
+         for env_name, key in env_map.items():
+@@ -1147,12 +1146,14 @@ class RuntimeSettingsService:
+                 return None
+             if isinstance(raw, bool):
+                 raise ValueError(f"{key} must be a non-negative integer or null.")
+-            try:
+-                value = int(raw)
+-            except (TypeError, ValueError) as exc:
++            if isinstance(raw, int):
++                value = raw
++            elif isinstance(raw, str) and re.fullmatch(r"[0-9]+", raw.strip()):
++                value = int(raw.strip())
++            else:
+                 raise ValueError(
+                     f"{key} must be a non-negative integer or null."
+-                ) from exc
++                )
+             if value < 0 or value > MODEL_BUDGET_LIMIT_MAX:
+                 raise ValueError(
+                     f"{key} must be between 0 and {MODEL_BUDGET_LIMIT_MAX}."
+@@ -1191,8 +1192,11 @@ class RuntimeSettingsService:
+             "live_max_calls": optional_limit(
+                 "live_max_calls", DEFAULT_MODEL_BUDGET_SETTINGS["live_max_calls"]
+             ),
+-            "live_enabled": _coerce_bool(settings.get("live_enabled"), False),
+-            "test_mode": _coerce_bool(settings.get("test_mode"), False),
++            # Test identity and live-test authorization are process-owned.
++            # Keeping these fields at false prevents legacy profiles or API
++            # callers from promoting a request into a test mode.
++            "live_enabled": False,
++            "test_mode": False,
+             "reservation_ttl_seconds": ttl,
+         }
+ 
+diff --git a/deeptutor/services/config/test_runner.py b/deeptutor/services/config/test_runner.py
+index 58eb9a4e..b6dd6d89 100644
+--- a/deeptutor/services/config/test_runner.py
++++ b/deeptutor/services/config/test_runner.py
+@@ -114,6 +114,12 @@ class ConfigTestRunner:
+         return True
+ 
+     def _run_sync(self, run: TestRun, catalog: dict[str, Any]) -> None:
++        from deeptutor.services.llm.request_budget import model_test_run_scope
++
++        with model_test_run_scope(run.id):
++            self._run_sync_scoped(run, catalog)
++
++    def _run_sync_scoped(self, run: TestRun, catalog: dict[str, Any]) -> None:
+         try:
+             service = run.service
+             profile = get_model_catalog_service().get_active_profile(catalog, service)
+diff --git a/deeptutor/services/embedding/adapters/dashscope_native.py b/deeptutor/services/embedding/adapters/dashscope_native.py
+index f00a983e..0e1d8755 100644
+--- a/deeptutor/services/embedding/adapters/dashscope_native.py
++++ b/deeptutor/services/embedding/adapters/dashscope_native.py
+@@ -23,11 +23,15 @@ import asyncio
+ from http import HTTPStatus
+ import logging
+ from typing import Any, Dict, List
++from urllib.parse import urlsplit, urlunsplit
+ 
+ from deeptutor.services.config.embedding_endpoint import (
+     is_dashscope_multimodal_embedding_model,
+ )
+-from deeptutor.services.llm.request_budget import governed_external_call
++from deeptutor.services.llm.request_budget import (
++    governed_async_client,
++    governed_external_call,
++)
+ 
+ from .base import BaseEmbeddingAdapter, EmbeddingRequest, EmbeddingResponse
+ 
+@@ -93,6 +97,28 @@ class DashScopeMultiModalEmbeddingAdapter(BaseEmbeddingAdapter):
+             params["dimension"] = dim_value
+         return params
+ 
++    def _service_root(self) -> str | None:
++        """Convert the visible endpoint URL into the SDK client service root."""
++        if not self.base_url:
++            return None
++        parsed = urlsplit(str(self.base_url))
++        marker = "/services/"
++        path = parsed.path
++        if marker in path:
++            path = path.split(marker, 1)[0]
++        return urlunsplit((parsed.scheme, parsed.netloc, path.rstrip("/"), "", ""))
++
++    def _async_sdk_client(self, AsyncClient: Any) -> Any:
++        http_client = governed_async_client(timeout=self.request_timeout)
++        return AsyncClient(
++            api_key=self.api_key,
++            base_url=self._service_root(),
++            timeout=self.request_timeout,
++            max_retries=0,
++            http_client=http_client,
++            raise_on_error=True,
++        )
++
+     async def embed(self, request: EmbeddingRequest) -> EmbeddingResponse:
+         model_name = request.model or self.model
+         if is_dashscope_multimodal_embedding_model(model_name):
+@@ -103,7 +129,7 @@ class DashScopeMultiModalEmbeddingAdapter(BaseEmbeddingAdapter):
+         self, request: EmbeddingRequest, model_name: str
+     ) -> EmbeddingResponse:
+         try:
+-            from dashscope import MultiModalEmbedding
++            import dashscope
+         except ImportError as exc:
+             raise ImportError(
+                 "dashscope SDK not installed. Run `pip install dashscope` "
+@@ -118,32 +144,41 @@ class DashScopeMultiModalEmbeddingAdapter(BaseEmbeddingAdapter):
+             f"(model={model_name}, items={len(contents)}, params={parameters})"
+         )
+ 
+-        # SDK call is sync — run in worker thread to avoid blocking the loop.
+-        # IMPORTANT: the dashscope SDK takes a flat list for `input`
+-        # (e.g. ``input=[{"text": "..."}]``) and internally wraps it as
+-        # ``{"contents": [...]}`` before POSTing to the REST endpoint. Do NOT
+-        # pass ``{"contents": contents}`` here — that produces a double-wrap
+-        # and the API responds with HTTP 400 ("Input should be a valid list").
+-        resp = await governed_external_call(
+-            lambda: asyncio.to_thread(
+-                MultiModalEmbedding.call,
+-                api_key=self.api_key,
+-                model=model_name,
+-                input=contents,
+-                **parameters,
+-            ),
+-            provider_id="dashscope",
+-            model_id=model_name,
+-            service_type="embedding",
+-            source="dashscope-native-embedding",
+-        )
++        AsyncClient = getattr(dashscope, "AsyncClient", None)
++        if AsyncClient is not None:
++            async with self._async_sdk_client(AsyncClient) as client:
++                resp = await client.multimodal.embeddings.create(
++                    model=model_name,
++                    input=contents,
++                    **parameters,
++                )
++        else:
++            MultiModalEmbedding = getattr(dashscope, "MultiModalEmbedding")
++            # Legacy SDKs expose only a sync call and no injectable transport.
++            # One invocation is the strongest fact available there.
++            resp = await governed_external_call(
++                lambda: asyncio.to_thread(
++                    MultiModalEmbedding.call,
++                    api_key=self.api_key,
++                    model=model_name,
++                    input=contents,
++                    **parameters,
++                ),
++                provider_id="dashscope",
++                model_id=model_name,
++                service_type="embedding",
++                source="dashscope-native-embedding-invocation",
++                result_is_success=lambda value: (
++                    getattr(value, "status_code", None) in (None, HTTPStatus.OK)
++                ),
++            )
+ 
+         self._raise_on_error(resp, model_name)
+         return self._parse_response(resp, model_name, request)
+ 
+     async def _embed_text(self, request: EmbeddingRequest, model_name: str) -> EmbeddingResponse:
+         try:
+-            from dashscope import TextEmbedding
++            import dashscope
+         except ImportError as exc:
+             raise ImportError(
+                 "dashscope SDK not installed. Run `pip install dashscope` "
+@@ -158,22 +193,32 @@ class DashScopeMultiModalEmbeddingAdapter(BaseEmbeddingAdapter):
+             f"(model={model_name}, items={len(inputs)}, params={parameters})"
+         )
+ 
+-        # TextEmbedding.call POSTs to the DashScope text-embedding endpoint and
+-        # accepts a flat list of strings for `input`. Response/usage/error shape
+-        # matches MultiModalEmbedding, so we reuse the shared parsers below.
+-        resp = await governed_external_call(
+-            lambda: asyncio.to_thread(
+-                TextEmbedding.call,
+-                api_key=self.api_key,
+-                model=model_name,
+-                input=inputs,
+-                **parameters,
+-            ),
+-            provider_id="dashscope",
+-            model_id=model_name,
+-            service_type="embedding",
+-            source="dashscope-native-embedding",
+-        )
++        AsyncClient = getattr(dashscope, "AsyncClient", None)
++        if AsyncClient is not None:
++            async with self._async_sdk_client(AsyncClient) as client:
++                resp = await client.embeddings.create(
++                    model=model_name,
++                    input=inputs,
++                    **parameters,
++                )
++        else:
++            TextEmbedding = getattr(dashscope, "TextEmbedding")
++            resp = await governed_external_call(
++                lambda: asyncio.to_thread(
++                    TextEmbedding.call,
++                    api_key=self.api_key,
++                    model=model_name,
++                    input=inputs,
++                    **parameters,
++                ),
++                provider_id="dashscope",
++                model_id=model_name,
++                service_type="embedding",
++                source="dashscope-native-embedding-invocation",
++                result_is_success=lambda value: (
++                    getattr(value, "status_code", None) in (None, HTTPStatus.OK)
++                ),
++            )
+ 
+         self._raise_on_error(resp, model_name)
+         return self._parse_response(resp, model_name, request)
+@@ -195,16 +240,18 @@ class DashScopeMultiModalEmbeddingAdapter(BaseEmbeddingAdapter):
+         self, resp: Any, model_name: str, request: EmbeddingRequest
+     ) -> EmbeddingResponse:
+         output = getattr(resp, "output", None)
+-        if output is None:
++        raw = getattr(resp, "embeddings", None)
++        if raw is None and output is not None:
++            if isinstance(output, dict):
++                raw = output.get("embeddings") or []
++            else:
++                raw = getattr(output, "embeddings", None) or []
++        if output is None and raw is None:
+             raise ValueError(
+-                f"DashScope response missing `output` (request_id={getattr(resp, 'request_id', '')})"
++                f"DashScope response missing embeddings "
++                f"(request_id={getattr(resp, 'request_id', '')})"
+             )
+-
+-        # `output` is dict-like in the SDK.
+-        if isinstance(output, dict):
+-            raw = output.get("embeddings") or []
+-        else:
+-            raw = getattr(output, "embeddings", None) or []
++        raw = raw or []
+ 
+         embeddings: List[List[float]] = []
+         for item in raw:
+@@ -222,10 +269,18 @@ class DashScopeMultiModalEmbeddingAdapter(BaseEmbeddingAdapter):
+             )
+ 
+         usage = getattr(resp, "usage", {}) or {}
+-        if not isinstance(usage, dict):
++        if hasattr(usage, "model_dump"):
++            usage = usage.model_dump(exclude_none=True)
++        elif not isinstance(usage, dict):
+             usage = {
+                 k: getattr(usage, k, None)
+-                for k in ("input_tokens", "output_tokens", "total_tokens")
++                for k in (
++                    "input_tokens",
++                    "output_tokens",
++                    "total_tokens",
++                    "prompt_tokens",
++                    "completion_tokens",
++                )
+                 if hasattr(usage, k)
+             }
+ 
+diff --git a/deeptutor/services/llm/metrics.py b/deeptutor/services/llm/metrics.py
+index 71260253..c18c0a14 100644
+--- a/deeptutor/services/llm/metrics.py
++++ b/deeptutor/services/llm/metrics.py
+@@ -164,13 +164,34 @@ class CallMeasurement:
+         duration = time.perf_counter() - self.started
+         # Use last model delta, excluding usage-only trailers and UI rendering.
+         generation = self.last - self.first if self.first is not None and self.last else 0
++        request_id = (
++            self.budget_span.last_request_id
++            if self.budget_span is not None
++            else ""
++        )
++        budget_context = (
++            self.budget_span.context
++            if self.budget_span is not None
++            else None
++        )
+         record = {
+             "call_id": self.call_id,
+             **counts,
+             "model": self.model,
+             "provider": self.provider,
++            "service_type": (
++                budget_context.service_type if budget_context is not None else "llm"
++            ),
++            "request_id": request_id,
++            "logical_request_id": (
++                budget_context.logical_request_id if budget_context is not None else ""
++            ),
++            "parent_request_id": (
++                budget_context.parent_request_id if budget_context is not None else ""
++            ),
+             "status": status,
+             "estimated": estimated,
++            "usage_source": "estimated" if estimated else "provider",
+             "duration_seconds": duration,
+             "ttft_seconds": self.first - self.started if self.first is not None else None,
+             "generation_seconds": generation if generation > 0 else None,
+@@ -192,11 +213,6 @@ class CallMeasurement:
+             from .request_budget import settle_usage
+ 
+             try:
+-                request_id = (
+-                    self.budget_span.last_request_id
+-                    if self.budget_span is not None
+-                    else ""
+-                )
+                 record_call(
+                     self.ledger,
+                     {**record, "request_id": request_id or self.call_id},
+diff --git a/deeptutor/services/llm/request_budget.py b/deeptutor/services/llm/request_budget.py
+index 96f6f215..416f20f5 100644
+--- a/deeptutor/services/llm/request_budget.py
++++ b/deeptutor/services/llm/request_budget.py
+@@ -12,30 +12,37 @@ from __future__ import annotations
+ from contextlib import asynccontextmanager, contextmanager, suppress
+ from contextvars import ContextVar
+ from dataclasses import dataclass, field, replace
++from enum import Enum
+ import os
+ from pathlib import Path
+ import sqlite3
+ import time
+ from typing import Any, Iterator
++from urllib.parse import urlsplit
+ import uuid
+ 
+ import httpx
+ 
+ from .exceptions import LLMError
+ 
+-_ACTIVE_STATUSES = frozenset({"reserved", "sent", "streaming"})
+-_COUNTED_STATUSES = frozenset(
+-    {
+-        "sent",
+-        "success",
+-        "completed",
+-        "failed",
+-        "cancelled_after_send",
+-        "usage_unknown",
+-        "streaming",
+-        "reserved",
+-    }
+-)
++class ModelRuntimeMode(str, Enum):
++    NORMAL = "normal"
++    OFFLINE_TEST = "offline_test"
++    LIVE_TEST = "live_test"
++
++
++_TRUE_VALUES = frozenset({"1", "true", "yes", "on"})
++_MODE_ALIASES = {
++    "normal": ModelRuntimeMode.NORMAL,
++    "prod": ModelRuntimeMode.NORMAL,
++    "production": ModelRuntimeMode.NORMAL,
++    "offline": ModelRuntimeMode.OFFLINE_TEST,
++    "offline_test": ModelRuntimeMode.OFFLINE_TEST,
++    "test": ModelRuntimeMode.OFFLINE_TEST,
++    "live": ModelRuntimeMode.LIVE_TEST,
++    "live_test": ModelRuntimeMode.LIVE_TEST,
++}
++_METADATA_GET_SUFFIXES = ("/models",)
+ 
+ 
+ class ModelBudgetExceeded(LLMError):
+@@ -60,6 +67,32 @@ class ModelBudgetExceeded(LLMError):
+         self.service_type = service_type
+ 
+ 
++class ModelBudgetReservationError(LLMError):
++    """A reservation no longer authorizes a network send."""
++
++    error_code = "model_budget_reservation_invalid"
++    retryable = False
++
++    def __init__(self, request_id: str, *, reason: str) -> None:
++        super().__init__(
++            f"Model request reservation {request_id or '(missing)'} cannot be "
++            f"used for sending: {reason}.",
++            details={"reason": reason, "request_id": request_id},
++        )
++        self.reason = reason
++        self.request_id = request_id
++
++
++class ModelBudgetContextMissing(LLMError):
++    """A governed model send was attempted outside a server-owned call scope."""
++
++    error_code = "model_budget_context_missing"
++    retryable = False
++
++    def __init__(self, message: str = "A governed model request has no call context.") -> None:
++        super().__init__(message)
++
++
+ def budget_exceeded_from(exc: BaseException) -> ModelBudgetExceeded | None:
+     """Recover a budget rejection even after an SDK wraps transport errors."""
+     current: BaseException | None = exc
+@@ -90,6 +123,7 @@ class BudgetConfig:
+ @dataclass(frozen=True, slots=True)
+ class ModelCallContext:
+     request_id: str
++    logical_request_id: str = ""
+     owner_id: str = "admin"
+     user_id: str = ""
+     session_id: str = ""
+@@ -104,6 +138,8 @@ class ModelCallContext:
+     retry: bool = False
+     fallback: bool = False
+     test_mode: bool = False
++    runtime_mode: str = ModelRuntimeMode.NORMAL.value
++    test_run_id: str = ""
+ 
+ 
+ @dataclass(slots=True)
+@@ -118,6 +154,15 @@ class Reservation:
+     request_id: str
+     context: ModelCallContext
+     reserved_at: float
++    tracked: bool = True
++
++
++@dataclass(frozen=True, slots=True)
++class SendAuthorization:
++    request_id: str
++    authorized: bool
++    tracked: bool
++    reason: str = ""
+ 
+ 
+ _current_context: ContextVar[ModelCallContext | None] = ContextVar(
+@@ -126,6 +171,73 @@ _current_context: ContextVar[ModelCallContext | None] = ContextVar(
+ _current_span: ContextVar[RequestSpan | None] = ContextVar(
+     "model_budget_span", default=None
+ )
++_current_test_run_id: ContextVar[str] = ContextVar(
++    "model_budget_test_run_id", default=""
++)
++
++
++def model_runtime_mode() -> ModelRuntimeMode:
++    """Resolve the execution mode from trusted process configuration."""
++    raw = os.getenv("DEEPTUTOR_MODEL_RUNTIME_MODE", "").strip().lower()
++    mode = _MODE_ALIASES.get(raw, ModelRuntimeMode.NORMAL)
++    if mode is ModelRuntimeMode.NORMAL and os.getenv(
++        "DEEPTUTOR_MODEL_BUDGET_TEST_MODE", ""
++    ).strip().lower() in _TRUE_VALUES:
++        # Compatibility for pre-R1 runners. The setting is never read from the
++        # user profile or a request payload.
++        return ModelRuntimeMode.OFFLINE_TEST
++    return mode
++
++
++def live_test_authorized() -> bool:
++    return (
++        model_runtime_mode() is ModelRuntimeMode.LIVE_TEST
++        and os.getenv("DEEPTUTOR_MODEL_LIVE_TEST_AUTHORIZED", "").strip().lower()
++        in _TRUE_VALUES
++    )
++
++
++def current_test_run_id() -> str:
++    return (
++        _current_test_run_id.get()
++        or os.getenv("DEEPTUTOR_MODEL_TEST_RUN_ID", "").strip()
++    )
++
++
++@contextmanager
++def model_test_run_scope(run_id: str) -> Iterator[str]:
++    """Scope model-call accounting to one independent test batch."""
++    token = _current_test_run_id.set(str(run_id or "").strip())
++    try:
++        yield _current_test_run_id.get()
++    finally:
++        _current_test_run_id.reset(token)
++
++
++def is_local_model_target(url: str | httpx.URL) -> bool:
++    """Whether a model URL is an isolated loopback test target."""
++    parsed = urlsplit(str(url))
++    host = (parsed.hostname or "").strip().lower().rstrip(".")
++    if not host:
++        return False
++    if host == "localhost" or host.endswith(".localhost"):
++        return True
++    try:
++        import ipaddress
++
++        address = ipaddress.ip_address(host)
++    except ValueError:
++        return False
++    return address.is_loopback
++
++
++def _is_exempt_metadata_request(request: httpx.Request) -> bool:
++    """Only model/metrics discovery GETs are exempt from call accounting."""
++    method = request.method.upper()
++    if method not in {"GET", "HEAD"}:
++        return False
++    path = request.url.path.rstrip("/").lower()
++    return any(path.endswith(suffix) for suffix in _METADATA_GET_SUFFIXES)
+ 
+ 
+ def budget_path() -> Path:
+@@ -136,10 +248,7 @@ def budget_path() -> Path:
+ 
+ 
+ def load_budget_config() -> BudgetConfig:
+-    from deeptutor.services.config.runtime_settings import (
+-        get_runtime_settings_service,
+-        load_model_budget_settings,
+-    )
++    from deeptutor.services.config.runtime_settings import load_model_budget_settings
+ 
+     raw = load_model_budget_settings()
+     return BudgetConfig(
+@@ -198,19 +307,15 @@ def build_model_call_context(
+             background = bool(getattr(usage, "background", False))
+     except Exception:
+         pass
+-    configured = load_budget_config()
+-    effective_test_mode = (
+-        configured.test_mode
+-        if test_mode is None
+-        else bool(test_mode)
+-    ) or os.getenv("DEEPTUTOR_MODEL_BUDGET_TEST_MODE", "").strip().lower() in {
+-        "1",
+-        "true",
+-        "yes",
+-        "on",
+-    }
++    runtime_mode = model_runtime_mode()
++    if test_mode is True and runtime_mode is ModelRuntimeMode.NORMAL:
++        # Internal test helpers may opt into isolation, but the public settings
++        # API and ordinary clients never reach this argument.
++        runtime_mode = ModelRuntimeMode.OFFLINE_TEST
++    logical_request_id = f"mreq_{uuid.uuid4().hex}"
+     return ModelCallContext(
+-        request_id=f"mreq_{uuid.uuid4().hex}",
++        request_id=logical_request_id,
++        logical_request_id=logical_request_id,
+         owner_id=owner_id or "anonymous",
+         user_id=user_id,
+         session_id=session_id,
+@@ -224,7 +329,9 @@ def build_model_call_context(
+         background=background,
+         retry=retry,
+         fallback=fallback,
+-        test_mode=effective_test_mode,
++        test_mode=runtime_mode is not ModelRuntimeMode.NORMAL,
++        runtime_mode=runtime_mode.value,
++        test_run_id=current_test_run_id(),
+     )
+ 
+ 
+@@ -247,15 +354,25 @@ def model_call_scope(
+     fallback: bool = False,
+     test_mode: bool | None = None,
+ ) -> Iterator[RequestSpan]:
+-    """Bind one logical model call; nested wrappers reuse the same span."""
++    """Bind one logical model call, creating a child for a different service."""
+     existing = _current_span.get()
+     if existing is not None:
+-        if fallback and not existing.context.fallback:
+-            existing.context = replace(existing.context, fallback=True)
+-        if retry and not existing.context.retry:
+-            existing.context = replace(existing.context, retry=True)
+-        yield existing
+-        return
++        same_service = existing.context.service_type == (
++            service_type or existing.context.service_type
++        )
++        provider_matches = (
++            not provider_id or provider_id == existing.context.provider_id
++        )
++        model_matches = not model_id or model_id == existing.context.model_id
++        if same_service and provider_matches and model_matches:
++            if fallback and not existing.context.fallback:
++                existing.context = replace(existing.context, fallback=True)
++            if retry and not existing.context.retry:
++                existing.context = replace(existing.context, retry=True)
++            if source and source != existing.context.source:
++                existing.context = replace(existing.context, source=source)
++            yield existing
++            return
+ 
+     context = build_model_call_context(
+         provider_id=provider_id,
+@@ -265,6 +382,12 @@ def model_call_scope(
+         retry=retry,
+         fallback=fallback,
+         test_mode=test_mode,
++        parent_request_id=(
++            existing.context.logical_request_id
++            or existing.context.request_id
++            if existing is not None
++            else ""
++        ),
+     )
+     span = RequestSpan(context=context)
+     context_token = _current_context.set(context)
+@@ -310,6 +433,8 @@ def _ensure_db(conn: sqlite3.Connection) -> None:
+             retry INTEGER NOT NULL,
+             fallback INTEGER NOT NULL,
+             test_mode INTEGER NOT NULL,
++            runtime_mode TEXT NOT NULL DEFAULT 'normal',
++            test_run_id TEXT NOT NULL DEFAULT '',
+             status TEXT NOT NULL,
+             http_status INTEGER,
+             rejection_reason TEXT,
+@@ -320,11 +445,34 @@ def _ensure_db(conn: sqlite3.Connection) -> None:
+             cache_read_input_tokens INTEGER,
+             cache_creation_input_tokens INTEGER,
+             reasoning_tokens INTEGER,
++            estimated_prompt_tokens INTEGER,
++            estimated_completion_tokens INTEGER,
++            estimated_total_tokens INTEGER,
+             duration_seconds REAL,
+             usage_source TEXT,
+             estimated INTEGER
+         )"""
+     )
++    existing = {
++        str(row[1]) for row in conn.execute("PRAGMA table_info(model_request_events)")
++    }
++    for column, ddl in (
++        ("logical_request_id", "TEXT"),
++        ("runtime_mode", "TEXT NOT NULL DEFAULT 'normal'"),
++        ("test_run_id", "TEXT NOT NULL DEFAULT ''"),
++        ("estimated_prompt_tokens", "INTEGER"),
++        ("estimated_completion_tokens", "INTEGER"),
++        ("estimated_total_tokens", "INTEGER"),
++    ):
++        if column not in existing:
++            conn.execute(
++                f"ALTER TABLE model_request_events ADD COLUMN {column} {ddl}"  # nosec B608
++            )
++    conn.execute(
++        "UPDATE model_request_events "
++        "SET logical_request_id = request_id "
++        "WHERE logical_request_id IS NULL OR logical_request_id = ''"
++    )
+     conn.execute(
+         "CREATE INDEX IF NOT EXISTS idx_model_requests_time "
+         "ON model_request_events(reserved_at)"
+@@ -333,54 +481,35 @@ def _ensure_db(conn: sqlite3.Connection) -> None:
+         "CREATE INDEX IF NOT EXISTS idx_model_requests_scope "
+         "ON model_request_events(owner_id, session_id, task_id, service_type, status)"
+     )
++    conn.execute(
++        "CREATE INDEX IF NOT EXISTS idx_model_requests_run "
++        "ON model_request_events(test_run_id, sent_at, status)"
++    )
+ 
+ 
+ def _connect(path: Path) -> sqlite3.Connection:
+     path.parent.mkdir(parents=True, exist_ok=True)
+     conn = sqlite3.connect(path, timeout=30, isolation_level=None)
+     conn.row_factory = sqlite3.Row
+-    conn.execute("PRAGMA journal_mode=WAL")
+     conn.execute("PRAGMA busy_timeout=30000")
++    # Concurrent first-use processes can briefly contend for the one-time WAL
++    # conversion. The busy timeout protects normal transactions; WAL is an
++    # optimization and must not turn a valid request into a hard failure.
++    with suppress(sqlite3.OperationalError):
++        conn.execute("PRAGMA journal_mode=WAL")
+     return conn
+ 
+ 
+-def _limit_for(
+-    config: BudgetConfig,
+-    context: ModelCallContext,
+-) -> tuple[str, int | None]:
+-    service_limit = (
+-        config.embedding_max_calls
+-        if context.service_type == "embedding"
+-        else config.llm_max_calls
+-    )
+-    checks: list[tuple[str, int | None]] = [
+-        ("service", service_limit),
+-        ("task", config.task_max_calls),
+-        ("session", config.session_max_calls),
+-        ("global", config.global_max_calls),
+-        (
+-            "test_run",
+-            config.test_run_max_calls if context.test_mode else None,
+-        ),
+-        (
+-            "live",
+-            config.live_max_calls if not context.test_mode else None,
+-        ),
+-    ]
+-    # The returned limit is used only to explain the first exhausted scope.
+-    for name, value in checks:
+-        if value is not None:
+-            return name, value
+-    return "global", None
+-
+-
+ def _count_sql(scope: str, context: ModelCallContext) -> tuple[str, tuple[Any, ...]]:
+-    placeholders = ",".join("?" for _ in _COUNTED_STATUSES)
++    # `sent_at` is immutable evidence that bytes may have crossed the wire.
++    # Status is mutable business metadata and must never decide consumption.
++    # An active reservation continues to hold capacity until it is sent,
++    # cancelled, or reclaimed after expiry.
+     base = (
+         "SELECT COUNT(*) FROM model_request_events "
+-        f"WHERE status IN ({placeholders})"
++        "WHERE (sent_at IS NOT NULL OR status = 'reserved')"
+     )
+-    args: list[Any] = list(_COUNTED_STATUSES)
++    args: list[Any] = []
+     clauses: list[str] = []
+     if scope != "global":
+         clauses.append("owner_id = ?")
+@@ -399,11 +528,15 @@ def _count_sql(scope: str, context: ModelCallContext) -> tuple[str, tuple[Any, .
+         clauses.append("session_id = ?")
+         args.append(context.session_id)
+     elif scope == "test_run":
+-        clauses.append("test_mode = 1")
++        if not context.test_run_id:
++            return base + " AND 0", tuple(args)
++        clauses.append("test_run_id = ?")
++        args.append(context.test_run_id)
+     elif scope == "global":
+         pass
+     elif scope == "live":
+-        clauses.append("test_mode = 0")
++        clauses.append("runtime_mode = ?")
++        args.append(ModelRuntimeMode.LIVE_TEST.value)
+     return base + (" AND " + " AND ".join(clauses) if clauses else ""), tuple(args)
+ 
+ 
+@@ -437,8 +570,12 @@ def _record_rejection(
+ def _event_values(context: ModelCallContext, now: float) -> dict[str, Any]:
+     return {
+         "request_id": context.request_id,
+-        "logical_request_id": context.request_id,
+-        "parent_request_id": context.parent_request_id,
++        "logical_request_id": context.logical_request_id or context.request_id,
++        "parent_request_id": (
++            context.parent_request_id
++            or context.logical_request_id
++            or context.request_id
++        ),
+         "reserved_at": now,
+         "sent_at": None,
+         "finished_at": None,
+@@ -455,6 +592,8 @@ def _event_values(context: ModelCallContext, now: float) -> dict[str, Any]:
+         "retry": int(context.retry),
+         "fallback": int(context.fallback),
+         "test_mode": int(context.test_mode),
++        "runtime_mode": context.runtime_mode,
++        "test_run_id": context.test_run_id,
+         "status": "reserved",
+         "http_status": None,
+         "rejection_reason": None,
+@@ -465,6 +604,9 @@ def _event_values(context: ModelCallContext, now: float) -> dict[str, Any]:
+         "cache_read_input_tokens": None,
+         "cache_creation_input_tokens": None,
+         "reasoning_tokens": None,
++        "estimated_prompt_tokens": None,
++        "estimated_completion_tokens": None,
++        "estimated_total_tokens": None,
+         "duration_seconds": None,
+         "usage_source": None,
+         "estimated": None,
+@@ -480,6 +622,45 @@ def _insert_event(conn: sqlite3.Connection, values: dict[str, Any]) -> None:
+     )
+ 
+ 
++def _enforce_live_test_policy(config: BudgetConfig) -> None:
++    mode = model_runtime_mode()
++    if mode is not ModelRuntimeMode.LIVE_TEST:
++        return
++    if not live_test_authorized():
++        raise ModelBudgetExceeded(
++            "LIVE_TEST model calls require explicit server-side authorization.",
++            reason="live_test_not_authorized",
++            limit=int(config.live_max_calls or 0),
++            used=0,
++            service_type="llm",
++        )
++    if config.live_max_calls is None:
++        raise ModelBudgetExceeded(
++            "LIVE_TEST requires a finite non-zero live_max_calls limit.",
++            reason="live_test_budget_required",
++            limit=0,
++            used=0,
++            service_type="llm",
++        )
++
++
++def _reclaim_expired(
++    conn: sqlite3.Connection,
++    *,
++    now: float,
++    ttl_seconds: int,
++) -> None:
++    conn.execute(
++        """UPDATE model_request_events
++           SET status = 'cancelled_before_send', finished_at = ?,
++               error_code = 'reservation_expired'
++           WHERE status = 'reserved'
++             AND sent_at IS NULL
++             AND reserved_at < ?""",
++        (now, now - ttl_seconds),
++    )
++
++
+ def reserve_request(
+     *,
+     context: ModelCallContext | None = None,
+@@ -495,40 +676,72 @@ def reserve_request(
+         or build_model_call_context()
+     )
+     config = load_budget_config()
+-    if not config.enabled:
++    mode = ModelRuntimeMode(base_context.runtime_mode)
++    _enforce_live_test_policy(config)
++    tracking_enabled = config.enabled or mode is ModelRuntimeMode.LIVE_TEST
++    if not tracking_enabled:
+         request_id = f"mreq_{uuid.uuid4().hex}"
+-        return Reservation(request_id, replace(base_context, request_id=request_id), time.time())
+-    if not base_context.test_mode and not config.live_enabled:
+-        config = replace(config, live_max_calls=0)
++        return Reservation(
++            request_id,
++            replace(
++                base_context,
++                request_id=request_id,
++                logical_request_id=base_context.logical_request_id
++                or base_context.request_id,
++            ),
++            time.time(),
++            tracked=False,
++        )
+ 
+-    attempt_context = replace(base_context, request_id=f"mreq_{uuid.uuid4().hex}")
++    attempt_context = replace(
++        base_context,
++        request_id=f"mreq_{uuid.uuid4().hex}",
++        logical_request_id=base_context.logical_request_id or base_context.request_id,
++        parent_request_id=(
++            base_context.parent_request_id
++            or base_context.logical_request_id
++            or base_context.request_id
++        ),
++        runtime_mode=mode.value,
++        test_mode=mode is not ModelRuntimeMode.NORMAL,
++        test_run_id=base_context.test_run_id or current_test_run_id(),
++    )
+     now = time.time()
+     path = budget_path()
+     conn = _connect(path)
+     try:
+         conn.execute("BEGIN IMMEDIATE")
+         _ensure_db(conn)
+-        # A crashed process must not hold a slot forever.
+-        expiry = now - config.reservation_ttl_seconds
+-        conn.execute(
+-            """UPDATE model_request_events
+-               SET status = 'cancelled_before_send', finished_at = ?,
+-                   error_code = 'reservation_expired'
+-               WHERE status = 'reserved' AND reserved_at < ?""",
+-            (now, expiry),
++        _reclaim_expired(
++            conn,
++            now=now,
++            ttl_seconds=config.reservation_ttl_seconds,
+         )
+         checks = [
+-            ("service", config.embedding_max_calls if base_context.service_type == "embedding" else config.llm_max_calls),
++            (
++                "service",
++                config.embedding_max_calls
++                if base_context.service_type == "embedding"
++                else config.llm_max_calls,
++            ),
+             ("task", config.task_max_calls),
+             ("session", config.session_max_calls),
+             ("global", config.global_max_calls),
+-            ("test_run", config.test_run_max_calls if base_context.test_mode else None),
+-            ("live", config.live_max_calls if not base_context.test_mode else None),
++            (
++                "test_run",
++                config.test_run_max_calls if attempt_context.test_run_id else None,
++            ),
++            (
++                "live",
++                config.live_max_calls
++                if mode is ModelRuntimeMode.LIVE_TEST
++                else None,
++            ),
+         ]
+         for scope, limit in checks:
+             if limit is None:
+                 continue
+-            used = _count_requested_scope(conn, scope, base_context)
++            used = _count_requested_scope(conn, scope, attempt_context)
+             if used >= limit:
+                 reason = f"{scope}_budget_exhausted"
+                 _record_rejection(conn, attempt_context, reason=reason, now=now)
+@@ -560,8 +773,12 @@ def reserve_request(
+         active_span.attempt_ids.append(attempt_context.request_id)
+         active_span.last_request_id = attempt_context.request_id
+     if meter is not None:
+-        meter.budget_request_ids = list(active_span.attempt_ids if active_span else [attempt_context.request_id])
+-    return Reservation(attempt_context.request_id, attempt_context, now)
++        meter.budget_request_ids = list(
++            active_span.attempt_ids
++            if active_span
++            else [attempt_context.request_id]
++        )
++    return Reservation(attempt_context.request_id, attempt_context, now, tracked=True)
+ 
+ 
+ def update_request(
+@@ -607,20 +824,96 @@ def update_request(
+         conn.close()
+ 
+ 
+-def mark_request_sent(request_id: str) -> None:
++def mark_request_sent(
++    request_id: str,
++    *,
++    tracked: bool | None = None,
++) -> SendAuthorization:
++    """Atomically convert one live reservation into immutable send evidence.
++
++    The update is conditional on the row still being ``reserved``, unsent and
++    unexpired. A caller must not perform the network operation unless this
++    function returns an authorized result.
++    """
++    if not request_id:
++        raise ModelBudgetReservationError("", reason="missing_request_id")
++    config = load_budget_config()
++    mode = model_runtime_mode()
++    _enforce_live_test_policy(config)
++    tracking_enabled = (
++        config.enabled or mode is ModelRuntimeMode.LIVE_TEST
++        if tracked is None
++        else tracked
++    )
++    if not tracking_enabled:
++        return SendAuthorization(
++            request_id=request_id,
++            authorized=True,
++            tracked=False,
++            reason="budget_disabled",
++        )
+     path = budget_path()
+     if not path.exists():
+-        return
++        raise ModelBudgetReservationError(request_id, reason="database_missing")
++    now = time.time()
+     conn = _connect(path)
+     try:
+-        conn.execute(
++        conn.execute("BEGIN IMMEDIATE")
++        _ensure_db(conn)
++        row = conn.execute(
++            """SELECT status, sent_at, reserved_at, error_code
++               FROM model_request_events WHERE request_id = ?""",
++            (request_id,),
++        ).fetchone()
++        if row is None:
++            conn.execute("ROLLBACK")
++            raise ModelBudgetReservationError(request_id, reason="reservation_missing")
++        if row["sent_at"] is not None or row["status"] == "sent":
++            conn.execute("ROLLBACK")
++            raise ModelBudgetReservationError(request_id, reason="already_sent")
++        if row["status"] != "reserved":
++            reason = (
++                "reservation_expired"
++                if row["error_code"] == "reservation_expired"
++                else (
++                    "reservation_cancelled"
++                    if row["status"] == "cancelled_before_send"
++                    else f"illegal_status:{row['status']}"
++                )
++            )
++            conn.execute("ROLLBACK")
++            raise ModelBudgetReservationError(request_id, reason=reason)
++        if float(row["reserved_at"]) < now - config.reservation_ttl_seconds:
++            conn.execute(
++                """UPDATE model_request_events
++                   SET status = 'cancelled_before_send', finished_at = ?,
++                       error_code = 'reservation_expired'
++                   WHERE request_id = ? AND sent_at IS NULL""",
++                (now, request_id),
++            )
++            conn.execute("COMMIT")
++            raise ModelBudgetReservationError(request_id, reason="reservation_expired")
++        cursor = conn.execute(
+             """UPDATE model_request_events
+-               SET status = 'sent', sent_at = COALESCE(sent_at, ?)
+-               WHERE request_id = ?""",
+-            (time.time(), request_id),
++               SET status = 'sent', sent_at = ?
++               WHERE request_id = ? AND status = 'reserved'
++                 AND sent_at IS NULL AND reserved_at >= ?""",
++            (now, request_id, now - config.reservation_ttl_seconds),
+         )
++        if cursor.rowcount != 1:
++            conn.execute("ROLLBACK")
++            raise ModelBudgetReservationError(
++                request_id,
++                reason="authorization_conflict",
++            )
++        conn.execute("COMMIT")
+     finally:
+         conn.close()
++    return SendAuthorization(
++        request_id=request_id,
++        authorized=True,
++        tracked=True,
++    )
+ 
+ 
+ def cancel_request(
+@@ -629,12 +922,39 @@ def cancel_request(
+     sent: bool = False,
+     reason: str = "cancelled",
+ ) -> None:
+-    update_request(
+-        request_id,
+-        status="cancelled_after_send" if sent else "cancelled_before_send",
+-        error_code=reason,
+-        finished=True,
+-    )
++    if not request_id:
++        return
++    path = budget_path()
++    if not path.exists():
++        return
++    now = time.time()
++    conn = _connect(path)
++    try:
++        conn.execute("BEGIN IMMEDIATE")
++        _ensure_db(conn)
++        conn.execute(
++            """UPDATE model_request_events
++               SET status = CASE
++                       WHEN sent_at IS NOT NULL OR status = 'sent'
++                       THEN 'cancelled_after_send'
++                       ELSE 'cancelled_before_send'
++                   END,
++                   finished_at = COALESCE(finished_at, ?),
++                   error_code = COALESCE(error_code, ?)
++               WHERE request_id = ?
++                 AND status NOT IN (
++                     'success', 'usage_unknown', 'usage_estimated',
++                     'cancelled_before_send', 'cancelled_after_send'
++                 )""",
++            (now, reason, request_id),
++        )
++        conn.execute("COMMIT")
++    except BaseException:
++        with suppress(Exception):
++            conn.execute("ROLLBACK")
++        raise
++    finally:
++        conn.close()
+ 
+ 
+ def settle_usage(
+@@ -649,43 +969,114 @@ def settle_usage(
+     path = budget_path()
+     if not path.exists():
+         return
+-    usage_known = any(
++    measured = any(
+         record.get(key) is not None
+         for key in ("prompt_tokens", "completion_tokens", "total_tokens")
+-    ) and not bool(record.get("estimated"))
+-    if status in {"completed", "success", "sent"}:
+-        resolved_status = "success" if usage_known else "usage_unknown"
++    )
++    estimated = bool(record.get("estimated")) and measured
++    usage_known = measured and not estimated
++    if status in {"completed", "success", "sent", "streaming"}:
++        resolved_status = (
++            "success"
++            if usage_known
++            else ("usage_estimated" if estimated else "usage_unknown")
++        )
+     else:
+         resolved_status = status
++    token_values = (
++        (
++            record.get("prompt_tokens"),
++            record.get("completion_tokens"),
++            record.get("total_tokens"),
++        )
++        if usage_known
++        else (None, None, None)
++    )
++    estimated_values = (
++        (
++            record.get("prompt_tokens"),
++            record.get("completion_tokens"),
++            record.get("total_tokens"),
++        )
++        if estimated
++        else (None, None, None)
++    )
++    usage_source = (
++        "provider"
++        if usage_known
++        else ("estimated" if estimated else "unknown")
++    )
+     conn = _connect(path)
+     try:
+         conn.execute("BEGIN IMMEDIATE")
+         _ensure_db(conn)
+         conn.execute(
+             """UPDATE model_request_events SET
+-               status = ?, finished_at = COALESCE(finished_at, ?),
+-               prompt_tokens = COALESCE(?, prompt_tokens),
+-               completion_tokens = COALESCE(?, completion_tokens),
+-               total_tokens = COALESCE(?, total_tokens),
++               status = CASE
++                   WHEN ? = 'usage_unknown'
++                        AND status IN ('success', 'usage_estimated')
++                   THEN status
++                   ELSE ?
++               END,
++               finished_at = COALESCE(finished_at, ?),
++               prompt_tokens = CASE
++                   WHEN ? = 1 AND prompt_tokens IS NULL THEN ?
++                   ELSE prompt_tokens END,
++               completion_tokens = CASE
++                   WHEN ? = 1 AND completion_tokens IS NULL THEN ?
++                   ELSE completion_tokens END,
++               total_tokens = CASE
++                   WHEN ? = 1 AND total_tokens IS NULL THEN ?
++                   ELSE total_tokens END,
++               estimated_prompt_tokens = CASE
++                   WHEN ? = 1 AND COALESCE(usage_source, '') != 'provider'
++                        AND estimated_prompt_tokens IS NULL THEN ?
++                   ELSE estimated_prompt_tokens END,
++               estimated_completion_tokens = CASE
++                   WHEN ? = 1 AND COALESCE(usage_source, '') != 'provider'
++                        AND estimated_completion_tokens IS NULL THEN ?
++                   ELSE estimated_completion_tokens END,
++               estimated_total_tokens = CASE
++                   WHEN ? = 1 AND COALESCE(usage_source, '') != 'provider'
++                        AND estimated_total_tokens IS NULL THEN ?
++                   ELSE estimated_total_tokens END,
+                cache_read_input_tokens = COALESCE(?, cache_read_input_tokens),
+                cache_creation_input_tokens = COALESCE(?, cache_creation_input_tokens),
+                reasoning_tokens = COALESCE(?, reasoning_tokens),
+                duration_seconds = COALESCE(?, duration_seconds),
+-               usage_source = COALESCE(?, usage_source),
+-               estimated = COALESCE(?, estimated)
++               usage_source = CASE
++                   WHEN usage_source = 'provider' THEN 'provider'
++                   WHEN ? = 'provider' THEN 'provider'
++                   ELSE COALESCE(usage_source, ?)
++               END,
++               estimated = CASE
++                   WHEN usage_source = 'provider' THEN 0
++                   ELSE COALESCE(estimated, ?)
++               END
+                WHERE request_id = ?""",
+             (
++                resolved_status,
+                 resolved_status,
+                 time.time(),
+-                record.get("prompt_tokens"),
+-                record.get("completion_tokens"),
+-                record.get("total_tokens"),
++                1 if usage_known else 0,
++                token_values[0],
++                1 if usage_known else 0,
++                token_values[1],
++                1 if usage_known else 0,
++                token_values[2],
++                1 if estimated else 0,
++                estimated_values[0],
++                1 if estimated else 0,
++                estimated_values[1],
++                1 if estimated else 0,
++                estimated_values[2],
+                 record.get("cache_read_input_tokens"),
+                 record.get("cache_creation_input_tokens"),
+                 record.get("reasoning_tokens"),
+                 record.get("duration_seconds"),
+-                record.get("usage_source") or ("estimated" if record.get("estimated") else "provider"),
+-                int(bool(record.get("estimated"))),
++                usage_source,
++                usage_source,
++                int(estimated),
+                 request_id,
+             ),
+         )
+@@ -727,96 +1118,85 @@ def budget_status(
+ ) -> dict[str, Any]:
+     context = context or build_model_call_context()
+     config = load_budget_config()
++    mode = ModelRuntimeMode(context.runtime_mode)
++    authorized = live_test_authorized()
+     path = budget_path()
+     scopes: dict[str, Any] = {}
++    limits = {
++        "llm": config.llm_max_calls,
++        "embedding": config.embedding_max_calls,
++        "task": config.task_max_calls,
++        "session": config.session_max_calls,
++        "global": config.global_max_calls,
++        "test_run": config.test_run_max_calls if context.test_run_id else None,
++        "live": config.live_max_calls if mode is ModelRuntimeMode.LIVE_TEST else None,
++    }
++    usage_counts = {scope: 0 for scope in limits}
+     if path.exists():
+         conn = _connect(path)
+         try:
+             _ensure_db(conn)
+-            for scope, limit in (
+-                (
+-                    "llm",
+-                    config.llm_max_calls,
+-                ),
+-                (
+-                    "embedding",
+-                    config.embedding_max_calls,
+-                ),
+-                ("task", config.task_max_calls),
+-                ("session", config.session_max_calls),
+-                ("global", config.global_max_calls),
+-                (
+-                    "test_run",
+-                    config.test_run_max_calls if context.test_mode else None,
+-                ),
+-                (
+-                    "live",
+-                    config.live_max_calls if not context.test_mode else None,
+-                ),
+-            ):
++            _reclaim_expired(
++                conn,
++                now=time.time(),
++                ttl_seconds=config.reservation_ttl_seconds,
++            )
++            for scope in limits:
+                 count_scope = "service" if scope in {"llm", "embedding"} else scope
+                 scoped_context = (
+                     replace(context, service_type=scope)
+                     if scope in {"llm", "embedding"}
+                     else context
+                 )
+-                used = _count_requested_scope(conn, count_scope, scoped_context)
+-                scopes[scope] = {
+-                    "limit": limit,
+-                    "used": used,
+-                    "remaining": None if limit is None else max(0, limit - used),
+-                    "exhausted": limit is not None and used >= limit,
+-                }
++                usage_counts[scope] = _count_requested_scope(
++                    conn,
++                    count_scope,
++                    scoped_context,
++                )
+         finally:
+             conn.close()
+-    else:
+-        for scope in ("llm", "embedding", "task", "session", "global", "test_run", "live"):
+-            scopes[scope] = {
+-                "limit": None,
+-                "used": 0,
+-                "remaining": None,
+-                "exhausted": False,
+-            }
++    for scope, limit in limits.items():
++        used = usage_counts[scope]
++        enforced = (
++            mode is ModelRuntimeMode.LIVE_TEST
++            if scope == "live"
++            else config.enabled
++        )
++        scopes[scope] = {
++            "limit": limit,
++            "used": used,
++            "remaining": None if limit is None else max(0, limit - used),
++            "exhausted": limit is not None and used >= limit,
++            "enforced": enforced,
++        }
++    mode_blocked = False
++    mode_reason = ""
++    if mode is ModelRuntimeMode.LIVE_TEST:
++        if not authorized:
++            mode_blocked = True
++            mode_reason = "live_test_not_authorized"
++        elif config.live_max_calls is None:
++            mode_blocked = True
++            mode_reason = "live_test_budget_required"
+     return {
+-        "enabled": config.enabled,
++        "enabled": config.enabled or mode is ModelRuntimeMode.LIVE_TEST,
++        "configured_enabled": config.enabled,
++        "runtime_mode": mode.value,
++        "live_test_authorized": authorized,
++        "mode_blocked": mode_blocked,
++        "mode_blocked_reason": mode_reason,
+         "test_mode": context.test_mode,
+-        "live_enabled": config.live_enabled,
++        "test_run_id": context.test_run_id,
+         "scope": {
+             "owner_id": context.owner_id,
+             "session_id": context.session_id,
+             "task_id": context.task_id,
++            "global": "current account usage.sqlite3 (not the whole deployment)",
+         },
+         "scopes": scopes,
+     }
+ 
+ 
+-def _governed_request_sync(
+-    request: httpx.Request,
+-    send: Any,
+-    *,
+-    span: RequestSpan | None,
+-) -> httpx.Response:
+-    reservation = reserve_request(span=span)
+-    try:
+-        mark_request_sent(reservation.request_id)
+-        response = send(request)
+-        update_request(
+-            reservation.request_id,
+-            status="success" if response.status_code < 400 else "failed",
+-            http_status=response.status_code,
+-            error_code=None if response.status_code < 400 else f"http_{response.status_code}",
+-            finished=True,
+-        )
+-        return response
+-    except BaseException as exc:
+-        cancel_request(
+-            reservation.request_id,
+-            sent=True,
+-            reason=type(exc).__name__,
+-        )
+-        raise
+-
+-
+ class GovernedAsyncTransport(httpx.AsyncBaseTransport):
+     """Count every real HTTP send made by SDK and raw-httpx clients."""
+ 
+@@ -824,12 +1204,34 @@ class GovernedAsyncTransport(httpx.AsyncBaseTransport):
+         self._transport = transport
+ 
+     async def handle_async_request(self, request: httpx.Request) -> httpx.Response:
++        if _is_exempt_metadata_request(request):
++            return await self._transport.handle_async_request(request)
+         context = _current_context.get()
+-        if context is None or request.method.upper() == "GET":
++        mode = ModelRuntimeMode(
++            context.runtime_mode if context is not None else model_runtime_mode().value
++        )
++        if (
++            mode is ModelRuntimeMode.OFFLINE_TEST
++            and not is_local_model_target(request.url)
++        ):
++            raise ModelBudgetExceeded(
++                "OFFLINE_TEST refused a non-loopback model target.",
++                reason="offline_external_model_blocked",
++                limit=0,
++                used=0,
++                service_type=context.service_type if context is not None else "model",
++            )
++        config = load_budget_config()
++        if context is None:
++            if config.enabled or mode is not ModelRuntimeMode.NORMAL:
++                raise ModelBudgetContextMissing()
+             return await self._transport.handle_async_request(request)
+         reservation = reserve_request()
+         try:
+-            mark_request_sent(reservation.request_id)
++            mark_request_sent(
++                reservation.request_id,
++                tracked=reservation.tracked,
++            )
+             response = await self._transport.handle_async_request(request)
+             update_request(
+                 reservation.request_id,
+@@ -860,10 +1262,29 @@ def governed_async_client(
+     **kwargs: Any,
+ ) -> httpx.AsyncClient:
+     client = httpx.AsyncClient(timeout=timeout, verify=verify, **kwargs)
++    _govern_client_transports(client)
++    return client
++
++
++def _govern_client_transports(client: httpx.AsyncClient) -> None:
++    """Wrap the root transport and every mounted proxy/custom transport.
++
++    HTTPX 0.28.1 chooses a transport from ``_mounts`` after URL matching.
++    Wrapping only ``client._transport`` leaves explicit proxies, environment
++    proxies and custom mounts outside the send boundary. These are the private
++    fields covered by the installed-version regression tests; public proxy and
++    ``trust_env`` behavior remains unchanged.
++    """
+     transport = getattr(client, "_transport", None)
+     if transport is not None and not isinstance(transport, GovernedAsyncTransport):
+         client._transport = GovernedAsyncTransport(transport)
+-    return client
++    mounts = getattr(client, "_mounts", None)
++    if isinstance(mounts, dict):
++        for pattern, mounted in list(mounts.items()):
++            if mounted is not None and not isinstance(
++                mounted, GovernedAsyncTransport
++            ):
++                mounts[pattern] = GovernedAsyncTransport(mounted)
+ 
+ 
+ def governed_openai_http_client_kwargs(
+@@ -886,12 +1307,23 @@ async def governed_external_call(
+     model_id: str,
+     service_type: str = "llm",
+     source: str = "external-runtime",
++    result_is_success: Any = None,
+ ) -> Any:
+     """Guard a provider SDK/subprocess whose internal sends are opaque.
+ 
+-    This counts the one observable invocation. Providers with native transports
+-    use ``GovernedAsyncTransport`` instead and get one reservation per send.
++    This counts one observable invocation. It is invocation-level governance:
++    hidden retries or sends inside the SDK are not observable. Providers with
++    native transports use ``GovernedAsyncTransport`` and get one reservation
++    per actual HTTP send.
+     """
++    if model_runtime_mode() is ModelRuntimeMode.OFFLINE_TEST:
++        raise ModelBudgetExceeded(
++            "OFFLINE_TEST does not permit opaque external SDK or CLI invocation.",
++            reason="offline_external_model_blocked",
++            limit=0,
++            used=0,
++            service_type=service_type,
++        )
+     with model_call_scope(
+         provider_id=provider_id,
+         model_id=model_id,
+@@ -900,9 +1332,22 @@ async def governed_external_call(
+     ):
+         reservation = reserve_request()
+         try:
+-            mark_request_sent(reservation.request_id)
++            mark_request_sent(
++                reservation.request_id,
++                tracked=reservation.tracked,
++            )
+             result = await call()
+-            update_request(reservation.request_id, status="success", finished=True)
++            successful = (
++                True
++                if result_is_success is None
++                else bool(result_is_success(result))
++            )
++            update_request(
++                reservation.request_id,
++                status="success" if successful else "failed",
++                error_code=None if successful else "provider_result_error",
++                finished=True,
++            )
+             return result
+         except BaseException as exc:
+             cancel_request(
+@@ -923,6 +1368,14 @@ async def governed_external_context(
+     source: str = "external-runtime",
+ ):
+     """Guard an SDK context manager whose HTTP stack cannot be injected."""
++    if model_runtime_mode() is ModelRuntimeMode.OFFLINE_TEST:
++        raise ModelBudgetExceeded(
++            "OFFLINE_TEST does not permit opaque external SDK or CLI invocation.",
++            reason="offline_external_model_blocked",
++            limit=0,
++            used=0,
++            service_type=service_type,
++        )
+     with model_call_scope(
+         provider_id=provider_id,
+         model_id=model_id,
+@@ -931,7 +1384,10 @@ async def governed_external_context(
+     ):
+         reservation = reserve_request()
+         try:
+-            mark_request_sent(reservation.request_id)
++            mark_request_sent(
++                reservation.request_id,
++                tracked=reservation.tracked,
++            )
+             async with factory() as value:
+                 yield value
+             update_request(reservation.request_id, status="success", finished=True)
+@@ -948,8 +1404,12 @@ __all__ = [
+     "BudgetConfig",
+     "GovernedAsyncTransport",
+     "ModelBudgetExceeded",
++    "ModelBudgetContextMissing",
++    "ModelBudgetReservationError",
+     "ModelCallContext",
++    "ModelRuntimeMode",
+     "RequestSpan",
++    "SendAuthorization",
+     "budget_path",
+     "budget_exceeded_from",
+     "budget_status",
+@@ -957,14 +1417,18 @@ __all__ = [
+     "cancel_request",
+     "current_model_call_context",
+     "current_request_span",
++    "current_test_run_id",
+     "governed_async_client",
+     "governed_external_call",
+     "governed_external_context",
+     "governed_openai_http_client_kwargs",
+     "load_budget_config",
++    "live_test_authorized",
+     "mark_request_sent",
+     "mark_span_retry",
+     "model_call_scope",
++    "model_runtime_mode",
++    "model_test_run_scope",
+     "request_records",
+     "reserve_request",
+     "settle_usage",
+diff --git a/deeptutor/services/llm/usage_ledger.py b/deeptutor/services/llm/usage_ledger.py
+index d93679b4..3dd35338 100644
+--- a/deeptutor/services/llm/usage_ledger.py
++++ b/deeptutor/services/llm/usage_ledger.py
+@@ -17,8 +17,13 @@ _CALL_FIELDS = frozenset(
+         "call_id",
+         "model",
+         "provider",
++        "service_type",
++        "request_id",
++        "logical_request_id",
++        "parent_request_id",
+         "status",
+         "estimated",
++        "usage_source",
+         "prompt_tokens",
+         "completion_tokens",
+         "total_tokens",
+diff --git a/tests/services/embedding/test_dashscope_native_budget.py b/tests/services/embedding/test_dashscope_native_budget.py
+new file mode 100644
+index 00000000..be02b596
+--- /dev/null
++++ b/tests/services/embedding/test_dashscope_native_budget.py
+@@ -0,0 +1,308 @@
++from __future__ import annotations
++
++from contextlib import contextmanager
++from dataclasses import replace
++from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
++import json
++from pathlib import Path
++import sys
++import threading
++import types
++from typing import Any
++
++import pytest
++
++from deeptutor.services.embedding.adapters.base import EmbeddingRequest
++from deeptutor.services.embedding.adapters.dashscope_native import (
++    DashScopeMultiModalEmbeddingAdapter,
++)
++from deeptutor.services.llm import request_budget
++
++
++def _install_budget(monkeypatch, tmp_path: Path, **values: Any) -> Path:
++    path = tmp_path / "dashscope-budget.sqlite3"
++    config = replace(
++        request_budget.BudgetConfig(
++            enabled=True,
++            llm_max_calls=1,
++            embedding_max_calls=1,
++            global_max_calls=10,
++            reservation_ttl_seconds=30,
++        ),
++        **values,
++    )
++    monkeypatch.setenv("DEEPTUTOR_MODEL_RUNTIME_MODE", "offline_test")
++    monkeypatch.setenv("DEEPTUTOR_MODEL_TEST_RUN_ID", "dashscope-native")
++    monkeypatch.setattr(request_budget, "budget_path", lambda: path)
++    monkeypatch.setattr(request_budget, "load_budget_config", lambda: config)
++    return path
++
++
++@contextmanager
++def _dashscope_server(*, status: int = 200, dimensions: int = 1024):
++    received: list[dict[str, Any]] = []
++
++    class Handler(BaseHTTPRequestHandler):
++        def do_POST(self):  # noqa: N802
++            body = json.loads(
++                self.rfile.read(int(self.headers.get("content-length") or 0))
++            )
++            received.append({"path": self.path, "body": body})
++            if status >= 400:
++                payload = json.dumps(
++                    {
++                        "request_id": "dashscope-error",
++                        "code": "InvalidParameter",
++                        "message": "controlled failure",
++                    }
++                ).encode()
++                self.send_response(status)
++                self.send_header("content-type", "application/json")
++                self.send_header("content-length", str(len(payload)))
++                self.end_headers()
++                self.wfile.write(payload)
++                return
++
++            if self.path.endswith("/text-embedding/text-embedding"):
++                inputs = body.get("input", {}).get("texts", [])
++            else:
++                inputs = body.get("input", {}).get("contents", [])
++            payload = json.dumps(
++                {
++                    "request_id": "dashscope-ok",
++                    "output": {
++                        "embeddings": [
++                            {"index": index, "embedding": [0.01] * dimensions}
++                            for index, _ in enumerate(inputs)
++                        ]
++                    },
++                    "usage": {
++                        "input_tokens": 7,
++                        "output_tokens": 0,
++                        "total_tokens": 7,
++                    },
++                }
++            ).encode()
++            self.send_response(200)
++            self.send_header("content-type", "application/json")
++            self.send_header("content-length", str(len(payload)))
++            self.end_headers()
++            self.wfile.write(payload)
++
++        def log_message(self, *_args):
++            return
++
++    server = ThreadingHTTPServer(("127.0.0.1", 0), Handler)
++    server.daemon_threads = True
++    thread = threading.Thread(target=server.serve_forever, daemon=True)
++    thread.start()
++    try:
++        yield f"http://127.0.0.1:{server.server_port}/api/v1", received
++    finally:
++        server.shutdown()
++        server.server_close()
++        thread.join(timeout=5)
++
++
++def _adapter(base_url: str, model: str, dimensions: int = 1024):
++    return DashScopeMultiModalEmbeddingAdapter(
++        {
++            "api_key": "synthetic-dashscope-key",
++            "base_url": base_url
++            + (
++                "/services/embeddings/text-embedding/text-embedding"
++                if model.startswith("text-embedding")
++                else "/services/embeddings/multimodal-embedding/multimodal-embedding"
++            ),
++            "model": model,
++            "dimensions": dimensions,
++            "request_timeout": 5,
++        }
++    )
++
++
++@pytest.mark.asyncio
++async def test_native_text_embedding_uses_async_sdk_transport_and_1024_dimensions(
++    monkeypatch, tmp_path
++):
++    path = _install_budget(monkeypatch, tmp_path, embedding_max_calls=1)
++    with _dashscope_server(dimensions=1024) as (base_url, received):
++        adapter = _adapter(base_url, "text-embedding-v3", dimensions=1024)
++        with request_budget.model_call_scope(
++            provider_id="dashscope",
++            model_id="text-embedding-v3",
++            service_type="embedding",
++        ) as span:
++            response = await adapter.embed(
++                EmbeddingRequest(texts=["hello", "world"], model="text-embedding-v3")
++            )
++            assert response.dimensions == 1024
++            assert len(response.embeddings) == 2
++            request_budget.settle_usage(
++                span.last_request_id,
++                {
++                    "prompt_tokens": 7,
++                    "completion_tokens": 0,
++                    "total_tokens": 7,
++                    "estimated": False,
++                },
++            )
++            with pytest.raises(request_budget.ModelBudgetExceeded):
++                await adapter.embed(
++                    EmbeddingRequest(
++                        texts=["must-not-send"],
++                        model="text-embedding-v3",
++                    )
++                )
++    assert len(received) == 1
++    assert received[0]["path"].endswith("/services/embeddings/text-embedding/text-embedding")
++    assert received[0]["body"]["parameters"]["dimension"] == 1024
++    rows = request_budget.request_records(path=path)
++    sent = [row for row in rows if row["sent_at"] is not None]
++    assert len(sent) == 1
++    assert sent[0]["provider_id"] == "dashscope"
++    assert sent[0]["model_id"] == "text-embedding-v3"
++    assert sent[0]["service_type"] == "embedding"
++    assert sent[0]["total_tokens"] == 7
++
++
++@pytest.mark.asyncio
++async def test_native_multimodal_path_and_independent_llm_embedding_budget(
++    monkeypatch, tmp_path
++):
++    _install_budget(
++        monkeypatch,
++        tmp_path,
++        llm_max_calls=1,
++        embedding_max_calls=1,
++    )
++    with _dashscope_server(dimensions=1024) as (base_url, received):
++        adapter = _adapter(base_url, "qwen3-vl-embedding", dimensions=1024)
++        with request_budget.model_call_scope(
++            provider_id="dashscope",
++            model_id="qwen3-vl-embedding",
++            service_type="embedding",
++        ):
++            response = await adapter.embed(
++                EmbeddingRequest(
++                    texts=[],
++                    model="qwen3-vl-embedding",
++                    contents=[
++                        {"text": "a slide"},
++                        {"image": "https://example.invalid/image.png"},
++                    ],
++                    enable_fusion=True,
++                )
++            )
++            assert response.dimensions == 1024
++        with request_budget.model_call_scope(
++            provider_id="openai",
++            model_id="qwen-plus",
++            service_type="llm",
++        ):
++            llm = request_budget.reserve_request()
++            request_budget.mark_request_sent(llm.request_id)
++    assert len(received) == 1
++    assert received[0]["path"].endswith(
++        "/services/embeddings/multimodal-embedding/multimodal-embedding"
++    )
++    assert received[0]["body"]["parameters"]["enable_fusion"] is True
++
++
++@pytest.mark.asyncio
++async def test_native_sdk_failure_is_failed_not_success_and_no_hidden_retry(
++    monkeypatch, tmp_path
++):
++    path = _install_budget(monkeypatch, tmp_path, embedding_max_calls=1)
++    with _dashscope_server(status=500) as (base_url, received):
++        adapter = _adapter(base_url, "text-embedding-v3")
++        with request_budget.model_call_scope(
++            provider_id="dashscope",
++            model_id="text-embedding-v3",
++            service_type="embedding",
++        ):
++            with pytest.raises(Exception):
++                await adapter.embed(
++                    EmbeddingRequest(
++                        texts=["failure"],
++                        model="text-embedding-v3",
++                    )
++                )
++            with pytest.raises(request_budget.ModelBudgetExceeded):
++                await adapter.embed(
++                    EmbeddingRequest(
++                        texts=["blocked"],
++                        model="text-embedding-v3",
++                    )
++                )
++    assert len(received) == 1
++    rows = request_budget.request_records(path=path)
++    sent = next(row for row in rows if row["sent_at"] is not None)
++    assert sent["status"] == "failed"
++    assert sent["http_status"] == 500
++
++
++@pytest.mark.asyncio
++async def test_zero_embedding_budget_stops_before_sdk_network(monkeypatch, tmp_path):
++    _install_budget(monkeypatch, tmp_path, embedding_max_calls=0)
++    with _dashscope_server() as (base_url, received):
++        adapter = _adapter(base_url, "text-embedding-v3")
++        with request_budget.model_call_scope(
++            provider_id="dashscope",
++            model_id="text-embedding-v3",
++            service_type="embedding",
++        ):
++            with pytest.raises(request_budget.ModelBudgetExceeded):
++                await adapter.embed(
++                    EmbeddingRequest(texts=["blocked"], model="text-embedding-v3")
++                )
++    assert received == []
++
++
++@pytest.mark.asyncio
++async def test_legacy_sdk_fallback_is_explicit_invocation_level_and_failure_aware(
++    monkeypatch, tmp_path
++):
++    path = _install_budget(monkeypatch, tmp_path, embedding_max_calls=1)
++    monkeypatch.setenv("DEEPTUTOR_MODEL_RUNTIME_MODE", "normal")
++    calls = 0
++
++    class FakeResponse:
++        status_code = 400
++        output = {"embeddings": []}
++        usage = {}
++        code = "InvalidParameter"
++        message = "legacy controlled failure"
++        request_id = "legacy-error"
++
++    def fake_call(**kwargs):
++        nonlocal calls
++        calls += 1
++        return FakeResponse()
++
++    fake_module = types.SimpleNamespace(
++        TextEmbedding=types.SimpleNamespace(call=fake_call),
++        MultiModalEmbedding=types.SimpleNamespace(call=fake_call),
++    )
++    monkeypatch.setitem(sys.modules, "dashscope", fake_module)
++    adapter = _adapter(
++        "http://127.0.0.1:9/api/v1",
++        "text-embedding-v3",
++    )
++    with request_budget.model_call_scope(
++        provider_id="dashscope",
++        model_id="text-embedding-v3",
++        service_type="embedding",
++    ):
++        with pytest.raises(RuntimeError):
++            await adapter.embed(
++                EmbeddingRequest(texts=["legacy"], model="text-embedding-v3")
++            )
++    assert calls == 1
++    sent = next(
++        row
++        for row in request_budget.request_records(path=path)
++        if row["sent_at"] is not None
++    )
++    assert sent["status"] == "failed"
++    assert sent["source"] == "dashscope-native-embedding-invocation"
+diff --git a/tests/services/llm/test_request_budget.py b/tests/services/llm/test_request_budget.py
+index 3b07a265..bf3b65f1 100644
+--- a/tests/services/llm/test_request_budget.py
++++ b/tests/services/llm/test_request_budget.py
+@@ -5,6 +5,7 @@ from contextlib import contextmanager
+ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+ import json
+ import threading
++import time
+ 
+ import pytest
+ 
+@@ -91,6 +92,8 @@ def local_model_server(*, status: int = 200):
+ def budget(monkeypatch, tmp_path):
+     monkeypatch.setenv("NO_PROXY", "127.0.0.1,localhost")
+     monkeypatch.setenv("no_proxy", "127.0.0.1,localhost")
++    monkeypatch.setenv("DEEPTUTOR_MODEL_RUNTIME_MODE", "offline_test")
++    monkeypatch.setenv("DEEPTUTOR_MODEL_TEST_RUN_ID", "pytest-request-budget")
+     monkeypatch.setattr(
+         request_budget,
+         "load_budget_config",
+@@ -285,3 +288,43 @@ def test_invalid_budget_configuration_is_rejected(tmp_path):
+         service.save_model_budget({"enabled": True, "llm_max_calls": -1})
+     with pytest.raises(ValueError):
+         service.save_model_budget({"enabled": True, "embedding_max_calls": "many"})
++
++
++def test_sent_interrupted_request_keeps_its_budget_slot(budget, monkeypatch):
++    """Final business status is mutable; the send fact must stay consumed."""
++    set_limits(monkeypatch, llm_max_calls=1, global_max_calls=10)
++    with request_budget.model_call_scope(
++        provider_id="openai",
++        model_id="m",
++        service_type="llm",
++    ):
++        first = request_budget.reserve_request()
++        request_budget.mark_request_sent(first.request_id)
++        request_budget.settle_usage(first.request_id, {}, status="interrupted")
++
++        with pytest.raises(request_budget.ModelBudgetExceeded):
++            request_budget.reserve_request()
++
++
++def test_expired_reservation_cannot_be_authorized_for_send(budget, monkeypatch):
++    """Reclamation and send authorization must be one atomic state decision."""
++    set_limits(monkeypatch, llm_max_calls=1, global_max_calls=10)
++    with request_budget.model_call_scope(
++        provider_id="openai",
++        model_id="m",
++        service_type="llm",
++    ):
++        old = request_budget.reserve_request()
++        conn = request_budget._connect(budget)
++        try:
++            conn.execute(
++                "UPDATE model_request_events SET reserved_at = ? WHERE request_id = ?",
++                (time.time() - 60, old.request_id),
++            )
++        finally:
++            conn.close()
++
++        current = request_budget.reserve_request()
++        with pytest.raises(request_budget.ModelBudgetReservationError):
++            request_budget.mark_request_sent(old.request_id)
++        request_budget.mark_request_sent(current.request_id)
+diff --git a/tests/services/llm/test_request_budget_r1.py b/tests/services/llm/test_request_budget_r1.py
+new file mode 100644
+index 00000000..c77404b7
+--- /dev/null
++++ b/tests/services/llm/test_request_budget_r1.py
+@@ -0,0 +1,1232 @@
++from __future__ import annotations
++
++import asyncio
++from contextlib import contextmanager
++from dataclasses import replace
++from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
++import json
++import os
++from pathlib import Path
++import socket
++import subprocess
++import sys
++import threading
++import time
++from typing import Any
++
++import httpx
++import pytest
++
++from deeptutor.services.llm import request_budget
++
++
++def _config(**values: Any) -> request_budget.BudgetConfig:
++    base = request_budget.BudgetConfig(
++        enabled=True,
++        global_max_calls=100,
++        reservation_ttl_seconds=30,
++    )
++    return replace(base, **values)
++
++
++def _install_budget(
++    monkeypatch: pytest.MonkeyPatch,
++    tmp_path: Path,
++    *,
++    mode: str = "offline_test",
++    test_run_id: str = "r1-suite",
++    **values: Any,
++) -> Path:
++    path = tmp_path / f"{uuid_name()}.sqlite3"
++    monkeypatch.setenv("DEEPTUTOR_MODEL_RUNTIME_MODE", mode)
++    monkeypatch.setenv("DEEPTUTOR_MODEL_TEST_RUN_ID", test_run_id)
++    monkeypatch.setenv("NO_PROXY", "127.0.0.1,localhost")
++    monkeypatch.setenv("no_proxy", "127.0.0.1,localhost")
++    monkeypatch.delenv("DEEPTUTOR_MODEL_LIVE_TEST_AUTHORIZED", raising=False)
++    config = _config(**values)
++    monkeypatch.setattr(request_budget, "budget_path", lambda: path)
++    monkeypatch.setattr(request_budget, "load_budget_config", lambda: config)
++    return path
++
++
++def uuid_name() -> str:
++    import uuid
++
++    return uuid.uuid4().hex
++
++
++def _chat_response() -> bytes:
++    return json.dumps(
++        {
++            "id": "chatcmpl-r1",
++            "object": "chat.completion",
++            "created": 1,
++            "model": "test-model",
++            "choices": [
++                {
++                    "index": 0,
++                    "message": {"role": "assistant", "content": "ok"},
++                    "finish_reason": "stop",
++                }
++            ],
++            "usage": {
++                "prompt_tokens": 5,
++                "completion_tokens": 2,
++                "total_tokens": 7,
++            },
++        }
++    ).encode()
++
++
++@contextmanager
++def _http_server(*, statuses: list[int] | None = None):
++    received: list[tuple[str, bytes]] = []
++    statuses = list(statuses or [200])
++    lock = threading.Lock()
++
++    class Handler(BaseHTTPRequestHandler):
++        def do_POST(self):  # noqa: N802
++            body = self.rfile.read(int(self.headers.get("content-length") or 0))
++            with lock:
++                received.append((self.path, body))
++                status = statuses.pop(0) if len(statuses) > 1 else statuses[0]
++            if status >= 400:
++                payload = json.dumps(
++                    {"error": {"message": "test failure", "type": "test_error"}}
++                ).encode()
++                self.send_response(status)
++                self.send_header("content-type", "application/json")
++                self.send_header("content-length", str(len(payload)))
++                self.end_headers()
++                self.wfile.write(payload)
++                return
++            payload = _chat_response()
++            self.send_response(200)
++            self.send_header("content-type", "application/json")
++            self.send_header("content-length", str(len(payload)))
++            self.end_headers()
++            self.wfile.write(payload)
++
++        def log_message(self, *_args):
++            return
++
++    server = ThreadingHTTPServer(("127.0.0.1", 0), Handler)
++    server.daemon_threads = True
++    thread = threading.Thread(target=server.serve_forever, daemon=True)
++    thread.start()
++    try:
++        yield f"http://127.0.0.1:{server.server_port}", received
++    finally:
++        server.shutdown()
++        server.server_close()
++        thread.join(timeout=5)
++
++
++@contextmanager
++def _proxy_server(*, statuses: list[int] | None = None):
++    received: list[tuple[str, bytes, dict[str, str]]] = []
++    statuses = list(statuses or [200])
++
++    class Handler(BaseHTTPRequestHandler):
++        def do_POST(self):  # noqa: N802
++            body = self.rfile.read(int(self.headers.get("content-length") or 0))
++            received.append((self.path, body, dict(self.headers.items())))
++            status = statuses.pop(0) if len(statuses) > 1 else statuses[0]
++            if status >= 400:
++                payload = json.dumps(
++                    {"error": {"message": "proxy failure", "type": "rate_limit"}}
++                ).encode()
++            else:
++                payload = _chat_response()
++            self.send_response(status)
++            self.send_header("content-type", "application/json")
++            self.send_header("content-length", str(len(payload)))
++            self.end_headers()
++            self.wfile.write(payload)
++
++        def log_message(self, *_args):
++            return
++
++    server = ThreadingHTTPServer(("127.0.0.1", 0), Handler)
++    server.daemon_threads = True
++    thread = threading.Thread(target=server.serve_forever, daemon=True)
++    thread.start()
++    try:
++        yield f"http://127.0.0.1:{server.server_port}", received
++    finally:
++        server.shutdown()
++        server.server_close()
++        thread.join(timeout=5)
++
++
++@contextmanager
++def _interrupting_sse_server():
++    received: list[bytes] = []
++
++    class Handler(BaseHTTPRequestHandler):
++        def do_POST(self):  # noqa: N802
++            body = self.rfile.read(int(self.headers.get("content-length") or 0))
++            received.append(body)
++            first = {
++                "id": "chatcmpl-stream-r1",
++                "object": "chat.completion.chunk",
++                "created": 1,
++                "model": "stream-model",
++                "choices": [
++                    {
++                        "index": 0,
++                        "delta": {"role": "assistant", "content": "partial"},
++                        "finish_reason": None,
++                    }
++                ],
++            }
++            payload = f"data: {json.dumps(first)}\n\n".encode()
++            self.send_response(200)
++            self.send_header("content-type", "text/event-stream")
++            self.send_header("content-length", str(len(payload)))
++            self.send_header("connection", "close")
++            self.end_headers()
++            self.wfile.write(payload)
++            self.wfile.flush()
++            self.close_connection = True
++
++        def log_message(self, *_args):
++            return
++
++    server = ThreadingHTTPServer(("127.0.0.1", 0), Handler)
++    server.daemon_threads = True
++    thread = threading.Thread(target=server.serve_forever, daemon=True)
++    thread.start()
++    try:
++        yield f"http://127.0.0.1:{server.server_port}/v1", received
++    finally:
++        server.shutdown()
++        server.server_close()
++        thread.join(timeout=5)
++
++
++@pytest.mark.asyncio
++async def test_explicit_proxy_mount_and_missing_context_are_governed(
++    monkeypatch, tmp_path
++):
++    path = _install_budget(
++        monkeypatch,
++        tmp_path,
++        mode="normal",
++        llm_max_calls=1,
++        global_max_calls=100,
++    )
++    target = "http://model.invalid/v1/chat/completions"
++    with _proxy_server() as (proxy_url, proxy_received):
++        client = request_budget.governed_async_client(proxy=proxy_url)
++        assert httpx.__version__.startswith("0.28.")
++        assert all(
++            isinstance(transport, request_budget.GovernedAsyncTransport)
++            for transport in client._mounts.values()
++            if transport is not None
++        )
++        try:
++            with request_budget.model_call_scope(
++                provider_id="openai",
++                model_id="proxy-model",
++                service_type="llm",
++            ):
++                first = await client.post(
++                    target,
++                    json={"model": "proxy-model", "messages": []},
++                )
++                assert first.status_code == 200
++                with pytest.raises(request_budget.ModelBudgetExceeded):
++                    await client.post(
++                        target,
++                        json={"model": "proxy-model", "messages": []},
++                    )
++        finally:
++            await client.aclose()
++    assert len(proxy_received) == 1
++    assert proxy_received[0][0] == target
++
++    _install_budget(
++        monkeypatch,
++        tmp_path,
++        mode="normal",
++        llm_max_calls=1,
++        global_max_calls=100,
++        test_run_id="mounted",
++    )
++    calls = 0
++
++    def mounted(request: httpx.Request) -> httpx.Response:
++        nonlocal calls
++        calls += 1
++        return httpx.Response(200, json=json.loads(_chat_response()))
++
++    client = request_budget.governed_async_client(
++        mounts={"all://model.test": httpx.MockTransport(mounted)}
++    )
++    try:
++        with request_budget.model_call_scope(
++            provider_id="openai",
++            model_id="mounted-model",
++            service_type="llm",
++        ):
++            await client.post("http://model.test/v1/chat/completions", json={})
++            with pytest.raises(request_budget.ModelBudgetExceeded):
++                await client.post("http://model.test/v1/chat/completions", json={})
++        with pytest.raises(request_budget.ModelBudgetContextMissing):
++            await client.post("http://model.test/v1/chat/completions", json={})
++    finally:
++        await client.aclose()
++    assert calls == 1
++    assert sum(bool(row["sent_at"]) for row in request_budget.request_records(path=path)) == 1
++
++
++@pytest.mark.asyncio
++async def test_only_model_metadata_get_is_exempt_from_missing_context(
++    monkeypatch, tmp_path
++):
++    _install_budget(
++        monkeypatch,
++        tmp_path,
++        mode="normal",
++        llm_max_calls=0,
++        global_max_calls=10,
++    )
++    calls: list[str] = []
++
++    def handler(request: httpx.Request) -> httpx.Response:
++        calls.append(request.url.path)
++        return httpx.Response(200, json={"data": []})
++
++    client = request_budget.governed_async_client(
++        mounts={"all://model.test": httpx.MockTransport(handler)}
++    )
++    try:
++        assert (
++            await client.get("http://model.test/v1/models")
++        ).status_code == 200
++        with pytest.raises(request_budget.ModelBudgetContextMissing):
++            await client.get("http://model.test/v1/files")
++    finally:
++        await client.aclose()
++    assert calls == ["/v1/models"]
++
++
++@pytest.mark.asyncio
++async def test_environment_proxy_and_no_proxy_paths_share_send_boundary(
++    monkeypatch, tmp_path
++):
++    _install_budget(
++        monkeypatch,
++        tmp_path,
++        mode="normal",
++        llm_max_calls=1,
++        global_max_calls=100,
++    )
++    target = "http://model.invalid/v1/chat/completions"
++    with _proxy_server() as (proxy_url, proxy_received):
++        monkeypatch.setenv("HTTP_PROXY", proxy_url)
++        monkeypatch.setenv("http_proxy", proxy_url)
++        monkeypatch.setenv("NO_PROXY", "")
++        monkeypatch.setenv("no_proxy", "")
++        client = request_budget.governed_async_client()
++        try:
++            with request_budget.model_call_scope(
++                provider_id="openai",
++                model_id="env-proxy",
++                service_type="llm",
++            ):
++                assert (await client.post(target, json={})).status_code == 200
++                with pytest.raises(request_budget.ModelBudgetExceeded):
++                    await client.post(target, json={})
++        finally:
++            await client.aclose()
++    assert len(proxy_received) == 1
++
++    # A fresh database/counter isolates the NO_PROXY assertion.
++    _install_budget(
++        monkeypatch,
++        tmp_path,
++        mode="normal",
++        llm_max_calls=1,
++        global_max_calls=100,
++        test_run_id="no-proxy",
++    )
++    with _http_server() as (base_url, direct_received), _proxy_server() as (
++        proxy_url,
++        proxy_received,
++    ):
++        monkeypatch.setenv("HTTP_PROXY", proxy_url)
++        monkeypatch.setenv("NO_PROXY", "127.0.0.1,localhost")
++        monkeypatch.setenv("no_proxy", "127.0.0.1,localhost")
++        client = request_budget.governed_async_client()
++        try:
++            with request_budget.model_call_scope(
++                provider_id="openai",
++                model_id="no-proxy",
++                service_type="llm",
++            ):
++                assert (
++                    await client.post(f"{base_url}/v1/chat/completions", json={})
++                ).status_code == 200
++        finally:
++            await client.aclose()
++    assert len(direct_received) == 1
++    assert proxy_received == []
++
++
++@pytest.mark.asyncio
++async def test_proxy_failure_keeps_slot_and_sdk_retry_is_blocked_before_resend(
++    monkeypatch, tmp_path
++):
++    path = _install_budget(
++        monkeypatch,
++        tmp_path,
++        mode="normal",
++        llm_max_calls=1,
++        global_max_calls=100,
++    )
++    sock = socket.socket()
++    sock.bind(("127.0.0.1", 0))
++    dead_port = sock.getsockname()[1]
++    sock.close()
++    client = request_budget.governed_async_client(
++        proxy=f"http://127.0.0.1:{dead_port}",
++        timeout=1,
++    )
++    try:
++        with request_budget.model_call_scope(
++            provider_id="openai",
++            model_id="proxy-down",
++            service_type="llm",
++        ):
++            with pytest.raises(httpx.TransportError):
++                await client.post("http://model.invalid/v1/chat/completions", json={})
++            with pytest.raises(request_budget.ModelBudgetExceeded):
++                await client.post("http://model.invalid/v1/chat/completions", json={})
++    finally:
++        await client.aclose()
++    rows = request_budget.request_records(path=path)
++    assert sum(bool(row["sent_at"]) for row in rows) == 1
++
++    _install_budget(
++        monkeypatch,
++        tmp_path,
++        mode="normal",
++        llm_max_calls=1,
++        global_max_calls=100,
++        test_run_id="sdk-retry",
++    )
++    from openai import AsyncOpenAI
++
++    with _proxy_server(statuses=[429, 200]) as (proxy_url, received):
++        http_client = request_budget.governed_async_client(proxy=proxy_url)
++        sdk = AsyncOpenAI(
++            api_key="test-key",
++            base_url="http://model.invalid/v1",
++            max_retries=1,
++            http_client=http_client,
++        )
++        try:
++            with request_budget.model_call_scope(
++                provider_id="openai",
++                model_id="retry-model",
++                service_type="llm",
++            ):
++                with pytest.raises(Exception) as caught:
++                    await sdk.chat.completions.create(
++                        model="retry-model",
++                        messages=[{"role": "user", "content": "retry"}],
++                    )
++                assert (
++                    request_budget.budget_exceeded_from(caught.value)
++                    is not None
++                )
++        finally:
++            await sdk.close()
++    assert len(received) == 1
++
++
++@pytest.mark.asyncio
++async def test_real_stream_interruption_keeps_budget_and_blocks_second_send(
++    monkeypatch, tmp_path
++):
++    path = _install_budget(
++        monkeypatch,
++        tmp_path,
++        mode="normal",
++        llm_max_calls=1,
++        global_max_calls=100,
++        test_run_id="stream-interrupt",
++    )
++    from deeptutor.services.llm.provider_core.openai_compat_provider import (
++        OpenAICompatProvider,
++    )
++
++    with _interrupting_sse_server() as (base_url, received):
++        provider = OpenAICompatProvider(
++            api_key="test-key",
++            api_base=base_url,
++            default_model="stream-model",
++            provider_name="openai",
++        )
++        try:
++            with request_budget.model_call_scope(
++                provider_id="openai",
++                model_id="stream-model",
++                service_type="llm",
++            ):
++                caught: BaseException | None = None
++                try:
++                    result = await provider.chat_stream(
++                        messages=[{"role": "user", "content": "stream"}],
++                        model="stream-model",
++                    )
++                    assert result.finish_reason in {"error", "stop"}
++                except BaseException as exc:
++                    caught = exc
++                assert received or caught is not None
++
++                with pytest.raises(request_budget.ModelBudgetExceeded):
++                    await provider.chat_with_retry(
++                        messages=[{"role": "user", "content": "second"}],
++                        model="stream-model",
++                        retry_delays=(),
++                    )
++        finally:
++            await provider.aclose()
++    assert len(received) == 1
++    rows = request_budget.request_records(path=path)
++    assert sum(bool(row["sent_at"]) for row in rows) == 1
++    assert all(
++        row["status"] != "cancelled_before_send"
++        for row in rows
++        if row["sent_at"] is not None
++    )
++
++
++@pytest.mark.asyncio
++async def test_runtime_modes_and_offline_target_policy(monkeypatch, tmp_path):
++    target = "https://external.invalid/v1/chat/completions"
++    calls = 0
++
++    def handler(request: httpx.Request) -> httpx.Response:
++        nonlocal calls
++        calls += 1
++        return httpx.Response(200, json=json.loads(_chat_response()))
++
++    # OFFLINE_TEST blocks an external model target even when production budget
++    # is disabled.
++    _install_budget(
++        monkeypatch,
++        tmp_path,
++        mode="offline_test",
++        enabled=False,
++        global_max_calls=None,
++    )
++    client = request_budget.governed_async_client(
++        mounts={"all://external.invalid": httpx.MockTransport(handler)}
++    )
++    try:
++        with request_budget.model_call_scope(
++            provider_id="openai",
++            model_id="external",
++            service_type="llm",
++        ):
++            with pytest.raises(request_budget.ModelBudgetExceeded) as blocked:
++                await client.post(target, json={})
++            assert blocked.value.reason == "offline_external_model_blocked"
++    finally:
++        await client.aclose()
++    assert calls == 0
++
++    # OFFLINE_TEST allows loopback targets.
++    with _http_server() as (base_url, received):
++        _install_budget(
++            monkeypatch,
++            tmp_path,
++            mode="offline_test",
++            enabled=False,
++            global_max_calls=None,
++            test_run_id="offline-local",
++        )
++        client = request_budget.governed_async_client(trust_env=False)
++        try:
++            with request_budget.model_call_scope(
++                provider_id="openai",
++                model_id="local",
++                service_type="llm",
++            ):
++                assert (
++                    await client.post(f"{base_url}/v1/chat/completions", json={})
++                ).status_code == 200
++        finally:
++            await client.aclose()
++    assert len(received) == 1
++
++    # LIVE_TEST defaults closed regardless of production budget state.
++    _install_budget(
++        monkeypatch,
++        tmp_path,
++        mode="live_test",
++        enabled=False,
++        live_max_calls=5,
++        global_max_calls=None,
++    )
++    with request_budget.model_call_scope(
++        provider_id="openai",
++        model_id="live",
++        service_type="llm",
++    ):
++        with pytest.raises(request_budget.ModelBudgetExceeded) as unauthorized:
++            request_budget.reserve_request()
++        assert unauthorized.value.reason == "live_test_not_authorized"
++
++    monkeypatch.setenv("DEEPTUTOR_MODEL_LIVE_TEST_AUTHORIZED", "1")
++    _install_budget(
++        monkeypatch,
++        tmp_path,
++        mode="live_test",
++        enabled=False,
++        live_max_calls=None,
++        global_max_calls=None,
++        test_run_id="live-no-limit",
++    )
++    monkeypatch.setenv("DEEPTUTOR_MODEL_LIVE_TEST_AUTHORIZED", "1")
++    with request_budget.model_call_scope(
++        provider_id="openai",
++        model_id="live",
++        service_type="llm",
++    ):
++        with pytest.raises(request_budget.ModelBudgetExceeded) as no_limit:
++            request_budget.reserve_request()
++        assert no_limit.value.reason == "live_test_budget_required"
++
++    _install_budget(
++        monkeypatch,
++        tmp_path,
++        mode="live_test",
++        enabled=False,
++        live_max_calls=1,
++        global_max_calls=None,
++        test_run_id="live-one",
++    )
++    monkeypatch.setenv("DEEPTUTOR_MODEL_LIVE_TEST_AUTHORIZED", "1")
++    with request_budget.model_call_scope(
++        provider_id="openai",
++        model_id="live",
++        service_type="llm",
++    ):
++        first = request_budget.reserve_request()
++        request_budget.mark_request_sent(first.request_id)
++        with pytest.raises(request_budget.ModelBudgetExceeded) as exhausted:
++            request_budget.reserve_request()
++        assert exhausted.value.reason == "live_budget_exhausted"
++
++
++def test_normal_budget_disabled_is_compatible_and_enabled_needs_no_live_auth(
++    monkeypatch, tmp_path
++):
++    assert request_budget.ModelRuntimeMode.NORMAL.value == "normal"
++    monkeypatch.setenv("DEEPTUTOR_MODEL_RUNTIME_MODE", "normal")
++    monkeypatch.delenv("DEEPTUTOR_MODEL_LIVE_TEST_AUTHORIZED", raising=False)
++    _install_budget(
++        monkeypatch,
++        tmp_path,
++        mode="normal",
++        enabled=False,
++        global_max_calls=None,
++    )
++    with request_budget.model_call_scope(
++        provider_id="openai",
++        model_id="normal",
++        service_type="llm",
++    ):
++        reservation = request_budget.reserve_request()
++        assert reservation.tracked is False
++        authorization = request_budget.mark_request_sent(reservation.request_id)
++        assert authorization.authorized is True
++        assert authorization.tracked is False
++
++    _install_budget(
++        monkeypatch,
++        tmp_path,
++        mode="normal",
++        enabled=True,
++        llm_max_calls=1,
++        live_max_calls=0,
++        global_max_calls=10,
++        test_run_id="normal-enabled",
++    )
++    with request_budget.model_call_scope(
++        provider_id="openai",
++        model_id="normal",
++        service_type="llm",
++    ):
++        reservation = request_budget.reserve_request()
++        request_budget.mark_request_sent(reservation.request_id)
++        with pytest.raises(request_budget.ModelBudgetExceeded):
++            request_budget.reserve_request()
++
++
++def test_send_authorization_state_machine_and_thread_race(monkeypatch, tmp_path):
++    _install_budget(
++        monkeypatch,
++        tmp_path,
++        llm_max_calls=20,
++        global_max_calls=100,
++        test_run_id="authorization",
++    )
++    with request_budget.model_call_scope(
++        provider_id="openai",
++        model_id="auth",
++        service_type="llm",
++    ):
++        reservation = request_budget.reserve_request()
++        request_budget.cancel_request(reservation.request_id)
++        with pytest.raises(request_budget.ModelBudgetReservationError) as cancelled:
++            request_budget.mark_request_sent(reservation.request_id)
++        assert cancelled.value.reason == "reservation_cancelled"
++
++        missing = "mreq_missing"
++        with pytest.raises(request_budget.ModelBudgetReservationError) as missing_exc:
++            request_budget.mark_request_sent(missing)
++        assert missing_exc.value.reason == "reservation_missing"
++
++        reservation = request_budget.reserve_request()
++        barrier = threading.Barrier(3)
++        results: list[str] = []
++        lock = threading.Lock()
++
++        def authorize() -> None:
++            barrier.wait()
++            try:
++                request_budget.mark_request_sent(reservation.request_id)
++                result = "authorized"
++            except request_budget.ModelBudgetReservationError as exc:
++                result = exc.reason
++            with lock:
++                results.append(result)
++
++        threads = [threading.Thread(target=authorize) for _ in range(2)]
++        for thread in threads:
++            thread.start()
++        barrier.wait()
++        for thread in threads:
++            thread.join(timeout=10)
++        assert sorted(results) == ["already_sent", "authorized"]
++
++
++def test_threaded_reservation_never_exceeds_shared_budget(monkeypatch, tmp_path):
++    path = _install_budget(
++        monkeypatch,
++        tmp_path,
++        llm_max_calls=5,
++        global_max_calls=5,
++        test_run_id="threaded",
++    )
++    barrier = threading.Barrier(21)
++    results: list[str] = []
++    lock = threading.Lock()
++
++    def worker() -> None:
++        barrier.wait()
++        with request_budget.model_call_scope(
++            provider_id="openai",
++            model_id="threaded",
++            service_type="llm",
++        ):
++            try:
++                reservation = request_budget.reserve_request()
++                request_budget.mark_request_sent(reservation.request_id)
++                result = "ok"
++            except request_budget.ModelBudgetExceeded:
++                result = "rejected"
++            except BaseException as exc:
++                result = f"error:{type(exc).__name__}"
++        with lock:
++            results.append(result)
++
++    threads = [threading.Thread(target=worker) for _ in range(20)]
++    for thread in threads:
++        thread.start()
++    barrier.wait()
++    for thread in threads:
++        thread.join(timeout=30)
++    assert results.count("ok") == 5
++    assert results.count("rejected") == 15
++    assert sum(bool(row["sent_at"]) for row in request_budget.request_records(path=path)) == 5
++
++
++def test_real_processes_share_one_sqlite_budget(monkeypatch, tmp_path):
++    path = tmp_path / "multiprocess.sqlite3"
++    script = """
++import os, time
++from pathlib import Path
++from deeptutor.services.llm import request_budget as rb
++path = Path(os.environ["BUDGET_DB"])
++rb.budget_path = lambda: path
++rb.load_budget_config = lambda: rb.BudgetConfig(
++    enabled=True, llm_max_calls=5, global_max_calls=5,
++    reservation_ttl_seconds=30,
++)
++with rb.model_call_scope(provider_id="openai", model_id="mp", service_type="llm"):
++    try:
++        reservation = rb.reserve_request()
++        rb.mark_request_sent(reservation.request_id)
++        time.sleep(0.15)
++        print("ok")
++    except rb.ModelBudgetExceeded:
++        print("rejected")
++"""
++    env = os.environ.copy()
++    env["BUDGET_DB"] = str(path)
++    env["DEEPTUTOR_MODEL_RUNTIME_MODE"] = "normal"
++    env["PYTHONPATH"] = str(Path(__file__).resolve().parents[3])
++    processes = [
++        subprocess.Popen(
++            [sys.executable, "-c", script],
++            cwd=Path(__file__).resolve().parents[3],
++            env=env,
++            stdout=subprocess.PIPE,
++            stderr=subprocess.PIPE,
++            text=True,
++        )
++        for _ in range(12)
++    ]
++    outputs = [process.communicate(timeout=30) for process in processes]
++    assert all(process.returncode == 0 for process in processes), outputs
++    results = [stdout.strip() for stdout, _ in outputs]
++    assert results.count("ok") == 5
++    assert results.count("rejected") == 7
++    assert sum(bool(row["sent_at"]) for row in request_budget.request_records(path=path)) == 5
++
++
++def test_process_exit_after_send_preserves_consumed_slot(monkeypatch, tmp_path):
++    path = tmp_path / "crashed-after-send.sqlite3"
++    script = """
++import os
++from pathlib import Path
++from deeptutor.services.llm import request_budget as rb
++path = Path(os.environ["BUDGET_DB"])
++rb.budget_path = lambda: path
++rb.load_budget_config = lambda: rb.BudgetConfig(
++    enabled=True, llm_max_calls=1, global_max_calls=1,
++    reservation_ttl_seconds=30,
++)
++with rb.model_call_scope(provider_id="openai", model_id="crash", service_type="llm"):
++    reservation = rb.reserve_request()
++    rb.mark_request_sent(reservation.request_id, tracked=reservation.tracked)
++    os._exit(7)
++"""
++    env = os.environ.copy()
++    env["BUDGET_DB"] = str(path)
++    env["DEEPTUTOR_MODEL_RUNTIME_MODE"] = "normal"
++    process = subprocess.run(
++        [sys.executable, "-c", script],
++        cwd=Path(__file__).resolve().parents[3],
++        env=env,
++        text=True,
++        capture_output=True,
++        timeout=30,
++    )
++    assert process.returncode == 7
++    monkeypatch.setenv("DEEPTUTOR_MODEL_RUNTIME_MODE", "normal")
++    monkeypatch.setattr(request_budget, "budget_path", lambda: path)
++    monkeypatch.setattr(
++        request_budget,
++        "load_budget_config",
++        lambda: _config(llm_max_calls=1, global_max_calls=1),
++    )
++    with request_budget.model_call_scope(
++        provider_id="openai",
++        model_id="after-crash",
++        service_type="llm",
++    ):
++        with pytest.raises(request_budget.ModelBudgetExceeded):
++            request_budget.reserve_request()
++    rows = request_budget.request_records(path=path)
++    assert len([row for row in rows if row["sent_at"] is not None]) == 1
++
++
++def test_expiry_reclaim_races_send_authorization_without_reactivation(
++    monkeypatch, tmp_path
++):
++    path = _install_budget(
++        monkeypatch,
++        tmp_path,
++        mode="normal",
++        llm_max_calls=1,
++        global_max_calls=1,
++        test_run_id="expiry-race",
++    )
++    with request_budget.model_call_scope(
++        provider_id="openai",
++        model_id="expiry-race",
++        service_type="llm",
++    ):
++        old = request_budget.reserve_request()
++        conn = request_budget._connect(path)
++        try:
++            conn.execute(
++                "UPDATE model_request_events SET reserved_at = ? WHERE request_id = ?",
++                (time.time() - 60, old.request_id),
++            )
++        finally:
++            conn.close()
++
++        barrier = threading.Barrier(2)
++        outcomes: list[str] = []
++
++        def authorize_old() -> None:
++            barrier.wait()
++            try:
++                request_budget.mark_request_sent(old.request_id)
++                outcomes.append("old_sent")
++            except request_budget.ModelBudgetReservationError as exc:
++                outcomes.append(exc.reason)
++
++        thread = threading.Thread(target=authorize_old)
++        thread.start()
++        barrier.wait()
++        try:
++            fresh = request_budget.reserve_request()
++            outcomes.append("fresh_reserved")
++            request_budget.mark_request_sent(fresh.request_id)
++        except request_budget.ModelBudgetExceeded:
++            outcomes.append("fresh_rejected")
++        thread.join(timeout=30)
++    rows = request_budget.request_records(path=path)
++    assert sum(bool(row["sent_at"]) for row in rows) == 1
++    assert "old_sent" not in outcomes or "fresh_reserved" not in outcomes
++
++
++@pytest.mark.asyncio
++async def test_http_timeout_failure_and_missing_usage_still_consume(
++    monkeypatch, tmp_path
++):
++    path = _install_budget(
++        monkeypatch,
++        tmp_path,
++        mode="normal",
++        llm_max_calls=1,
++        global_max_calls=10,
++        test_run_id="timeout",
++    )
++    received: list[bytes] = []
++
++    class SlowHandler(BaseHTTPRequestHandler):
++        def do_POST(self):  # noqa: N802
++            received.append(
++                self.rfile.read(int(self.headers.get("content-length") or 0))
++            )
++            time.sleep(0.5)
++
++        def log_message(self, *_args):
++            return
++
++    server = ThreadingHTTPServer(("127.0.0.1", 0), SlowHandler)
++    server.daemon_threads = True
++    thread = threading.Thread(target=server.serve_forever, daemon=True)
++    thread.start()
++    client = request_budget.governed_async_client(timeout=0.05, trust_env=False)
++    try:
++        with request_budget.model_call_scope(
++            provider_id="openai",
++            model_id="timeout",
++            service_type="llm",
++        ):
++            with pytest.raises(httpx.TimeoutException):
++                await client.post(
++                    f"http://127.0.0.1:{server.server_port}/v1/chat/completions",
++                    json={},
++                )
++            with pytest.raises(request_budget.ModelBudgetExceeded):
++                await client.post(
++                    f"http://127.0.0.1:{server.server_port}/v1/chat/completions",
++                    json={},
++                )
++    finally:
++        await client.aclose()
++        server.shutdown()
++        server.server_close()
++        thread.join(timeout=5)
++    assert len(received) == 1
++    row = next(
++        row for row in request_budget.request_records(path=path) if row["sent_at"]
++    )
++    assert row["status"] == "cancelled_after_send"
++    assert row["total_tokens"] is None
++
++
++@pytest.mark.asyncio
++async def test_api_cannot_persist_test_mode_or_authorization(monkeypatch):
++    from deeptutor.api.routers import settings as settings_router
++
++    saved: dict[str, Any] = {}
++
++    class Service:
++        def save_model_budget(self, values):
++            saved.update(values)
++            return values
++
++    monkeypatch.setattr(settings_router, "_require_settings_admin", lambda: None)
++    monkeypatch.setattr(
++        settings_router,
++        "get_runtime_settings_service",
++        lambda: Service(),
++    )
++    monkeypatch.setattr(settings_router, "_model_budget_payload", lambda: {})
++    await settings_router.update_model_budget_settings(
++        settings_router.ModelBudgetSettingsUpdate(
++            enabled=True,
++            llm_max_calls=1,
++            test_mode=True,
++            live_enabled=True,
++        )
++    )
++    assert "test_mode" not in saved
++    assert "live_enabled" not in saved
++
++
++def test_scope_attribution_retries_and_token_truth(monkeypatch, tmp_path):
++    path = _install_budget(
++        monkeypatch,
++        tmp_path,
++        llm_max_calls=20,
++        embedding_max_calls=20,
++        global_max_calls=100,
++        test_run_id="attribution",
++    )
++    with request_budget.model_call_scope(
++        provider_id="openai",
++        model_id="outer-model",
++        service_type="llm",
++    ) as outer:
++        outer_reservation = request_budget.reserve_request()
++        request_budget.mark_request_sent(outer_reservation.request_id)
++        with request_budget.model_call_scope(
++            provider_id="dashscope",
++            model_id="text-embedding-v3",
++            service_type="embedding",
++        ):
++            embedded = request_budget.reserve_request()
++            request_budget.mark_request_sent(embedded.request_id)
++
++        request_budget.mark_span_retry(fallback=True)
++        retried = request_budget.reserve_request()
++        request_budget.mark_request_sent(retried.request_id)
++
++        provider_usage = request_budget.reserve_request()
++        request_budget.mark_request_sent(provider_usage.request_id)
++        request_budget.settle_usage(
++            provider_usage.request_id,
++            {
++                "prompt_tokens": 10,
++                "completion_tokens": 4,
++                "total_tokens": 14,
++                "estimated": False,
++            },
++        )
++        request_budget.settle_usage(
++            provider_usage.request_id,
++            {
++                "prompt_tokens": 99,
++                "completion_tokens": 99,
++                "total_tokens": 198,
++                "estimated": True,
++            },
++        )
++
++    rows = request_budget.request_records(path=path)
++    embedding_row = next(row for row in rows if row["service_type"] == "embedding")
++    assert embedding_row["provider_id"] == "dashscope"
++    assert embedding_row["model_id"] == "text-embedding-v3"
++    assert embedding_row["parent_request_id"] == outer.context.logical_request_id
++    retry_rows = [row for row in rows if row["retry"]]
++    assert retry_rows
++    assert all(row["fallback"] == 1 for row in retry_rows)
++    logical_ids = {
++        row["logical_request_id"]
++        for row in rows
++        if row["service_type"] == "llm"
++    }
++    assert outer.context.logical_request_id in logical_ids
++    assert provider_usage.request_id != outer_reservation.request_id
++    provider_row = next(
++        row for row in rows if row["request_id"] == provider_usage.request_id
++    )
++    assert provider_row["total_tokens"] == 14
++    assert provider_row["estimated_total_tokens"] is None
++    assert provider_row["usage_source"] == "provider"
++
++    with request_budget.model_call_scope(
++        provider_id="openai",
++        model_id="token-kinds",
++        service_type="llm",
++    ):
++        estimated = request_budget.reserve_request()
++        request_budget.mark_request_sent(estimated.request_id)
++        request_budget.settle_usage(
++            estimated.request_id,
++            {
++                "prompt_tokens": 7,
++                "completion_tokens": 3,
++                "total_tokens": 10,
++                "estimated": True,
++            },
++        )
++        unknown = request_budget.reserve_request()
++        request_budget.mark_request_sent(unknown.request_id)
++        request_budget.settle_usage(unknown.request_id, {})
++    rows = request_budget.request_records(path=path)
++    estimated_row = next(row for row in rows if row["request_id"] == estimated.request_id)
++    unknown_row = next(row for row in rows if row["request_id"] == unknown.request_id)
++    assert estimated_row["total_tokens"] is None
++    assert estimated_row["estimated_total_tokens"] == 10
++    assert estimated_row["usage_source"] == "estimated"
++    assert unknown_row["total_tokens"] is None
++    assert unknown_row["estimated_total_tokens"] is None
++    assert unknown_row["usage_source"] == "unknown"
++    assert unknown_row["status"] == "usage_unknown"
++
++
++@pytest.mark.asyncio
++async def test_fallback_and_external_agent_calls_record_actual_owner(
++    monkeypatch, tmp_path
++):
++    path = _install_budget(
++        monkeypatch,
++        tmp_path,
++        mode="normal",
++        llm_max_calls=10,
++        global_max_calls=20,
++        test_run_id="fallback-owner",
++    )
++    with request_budget.model_call_scope(
++        provider_id="openai",
++        model_id="primary-model",
++        service_type="llm",
++    ):
++        primary = request_budget.reserve_request()
++        request_budget.mark_request_sent(primary.request_id)
++    with request_budget.model_call_scope(
++        provider_id="anthropic",
++        model_id="fallback-model",
++        service_type="llm",
++        fallback=True,
++    ):
++        fallback = request_budget.reserve_request()
++        request_budget.mark_request_sent(fallback.request_id)
++
++    async def external_agent():
++        return {"ok": True}
++
++    await request_budget.governed_external_call(
++        external_agent,
++        provider_id="subagent:codex",
++        model_id="external-agent-model",
++        service_type="llm",
++        source="subagent-test",
++    )
++    rows = request_budget.request_records(path=path)
++    primary_row = next(row for row in rows if row["request_id"] == primary.request_id)
++    fallback_row = next(row for row in rows if row["request_id"] == fallback.request_id)
++    external_row = next(row for row in rows if row["provider_id"] == "subagent:codex")
++    assert (primary_row["provider_id"], primary_row["model_id"]) == (
++        "openai",
++        "primary-model",
++    )
++    assert (fallback_row["provider_id"], fallback_row["model_id"]) == (
++        "anthropic",
++        "fallback-model",
++    )
++    assert fallback_row["fallback"] == 1
++    assert external_row["source"] == "subagent-test"
++    assert external_row["service_type"] == "llm"
++
++
++def test_empty_ledger_status_test_run_isolation_and_config_rejection(
++    monkeypatch, tmp_path
++):
++    path = tmp_path / "does-not-exist.sqlite3"
++    monkeypatch.setattr(request_budget, "budget_path", lambda: path)
++    monkeypatch.setattr(
++        request_budget,
++        "load_budget_config",
++        lambda: _config(
++            llm_max_calls=3,
++            embedding_max_calls=2,
++            test_run_max_calls=4,
++            global_max_calls=7,
++        ),
++    )
++    monkeypatch.setenv("DEEPTUTOR_MODEL_RUNTIME_MODE", "normal")
++    context = request_budget.build_model_call_context()
++    status = request_budget.budget_status(context=context)
++    assert not path.exists()
++    assert status["scopes"]["llm"] == {
++        "limit": 3,
++        "used": 0,
++        "remaining": 3,
++        "exhausted": False,
++        "enforced": True,
++    }
++    assert status["scopes"]["embedding"]["remaining"] == 2
++    assert "not the whole deployment" in status["scope"]["global"]
++
++    _install_budget(
++        monkeypatch,
++        tmp_path,
++        llm_max_calls=10,
++        test_run_max_calls=1,
++        global_max_calls=100,
++        test_run_id="batch-a",
++    )
++    with request_budget.model_test_run_scope("batch-a"):
++        first = request_budget.reserve_request()
++        request_budget.mark_request_sent(first.request_id)
++        with pytest.raises(request_budget.ModelBudgetExceeded):
++            request_budget.reserve_request()
++    with request_budget.model_test_run_scope("batch-b"):
++        second = request_budget.reserve_request()
++        request_budget.mark_request_sent(second.request_id)
++
++    from deeptutor.services.config.runtime_settings import (
++        MODEL_BUDGET_LIMIT_MAX,
++        RuntimeSettingsService,
++    )
++
++    service = RuntimeSettingsService(tmp_path / "settings")
++    for bad in (
++        -1,
++        True,
++        1.5,
++        "1.5",
++        "-1",
++        "nan",
++        "inf",
++        "1e3",
++        MODEL_BUDGET_LIMIT_MAX + 1,
++    ):
++        with pytest.raises(ValueError):
++            service.save_model_budget({"enabled": True, "llm_max_calls": bad})
++    stored = service.save_model_budget(
++        {
++            "enabled": True,
++            "llm_max_calls": "3",
++            "test_mode": True,
++            "live_enabled": True,
++        }
++    )
++    assert stored["llm_max_calls"] == 3
++    assert stored["test_mode"] is False
++    assert stored["live_enabled"] is False
++
++    from pydantic import ValidationError
++    from deeptutor.api.routers.settings import ModelBudgetSettingsUpdate
++
++    with pytest.raises(ValidationError):
++        ModelBudgetSettingsUpdate(enabled=True, llm_max_calls=True)
++    with pytest.raises(ValidationError):
++        ModelBudgetSettingsUpdate(enabled=True, llm_max_calls=1.5)

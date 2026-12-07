@@ -1,0 +1,55 @@
+{
+  "source_base_commit": "45d6d180fff1a15db54b1ba7e88f0f922e255c5d",
+  "files": [
+    {
+      "path": "deeptutor/api/routers/settings.py",
+      "sha256": "a24011e7793c9f15f6afabbc7d90bc5cca2db4ab199da1bde4619a92d6d1a1e8",
+      "bytes": 106470
+    },
+    {
+      "path": "deeptutor/services/config/runtime_settings.py",
+      "sha256": "ef051cfff6f10ecde9a276dc3591b3b561f122d63e22a0482c3481307b8bc28c",
+      "bytes": 86707
+    },
+    {
+      "path": "deeptutor/services/config/test_runner.py",
+      "sha256": "37eb576b8becdb7e402ea1de8619ffd68b9b5cb5dcfa7e3d2931e2640e80b8bd",
+      "bytes": 26728
+    },
+    {
+      "path": "deeptutor/services/embedding/adapters/dashscope_native.py",
+      "sha256": "1c7eef95645e5bcf323bf9bb0f07a30febbec50a0eac5d35d1a343a1942f335a",
+      "bytes": 11808
+    },
+    {
+      "path": "deeptutor/services/llm/metrics.py",
+      "sha256": "63483ebafc97434613df3bc666211fda54b7ecaae0c5ecdadf2240e64d9a6e43",
+      "bytes": 13653
+    },
+    {
+      "path": "deeptutor/services/llm/request_budget.py",
+      "sha256": "1f081f5c80811b3b6004718fbb1660652f7e77e2d9ae6b8805f3fb94899b52cd",
+      "bytes": 47789
+    },
+    {
+      "path": "deeptutor/services/llm/usage_ledger.py",
+      "sha256": "3088b4f697f47e6dbd6a2e88f2bd2417a4bb1e2fa02ce63e20976a51d2444bb5",
+      "bytes": 7479
+    },
+    {
+      "path": "tests/services/embedding/test_dashscope_native_budget.py",
+      "sha256": "10f6b26dd94f04b8f46a1f396fccb31d1ca55a00103303b10a4c142f1ed91394",
+      "bytes": 11088
+    },
+    {
+      "path": "tests/services/llm/test_request_budget_r1.py",
+      "sha256": "c9a41c867d074e9d4f2ead0bfd47813b7e732b79e3bfbf98f4ddc1033c7e6619",
+      "bytes": 41459
+    },
+    {
+      "path": "tests/services/llm/test_request_budget.py",
+      "sha256": "04eccd245155e3ec2c180aa45d934cc22b40fbbbaa9f3472cad8ec813fefcb32",
+      "bytes": 12352
+    }
+  ]
+}

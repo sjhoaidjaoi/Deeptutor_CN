@@ -164,13 +164,34 @@ class CallMeasurement:
         duration = time.perf_counter() - self.started
         # Use last model delta, excluding usage-only trailers and UI rendering.
         generation = self.last - self.first if self.first is not None and self.last else 0
+        request_id = (
+            self.budget_span.last_request_id
+            if self.budget_span is not None
+            else ""
+        )
+        budget_context = (
+            self.budget_span.context
+            if self.budget_span is not None
+            else None
+        )
         record = {
             "call_id": self.call_id,
             **counts,
             "model": self.model,
             "provider": self.provider,
+            "service_type": (
+                budget_context.service_type if budget_context is not None else "llm"
+            ),
+            "request_id": request_id,
+            "logical_request_id": (
+                budget_context.logical_request_id if budget_context is not None else ""
+            ),
+            "parent_request_id": (
+                budget_context.parent_request_id if budget_context is not None else ""
+            ),
             "status": status,
             "estimated": estimated,
+            "usage_source": "estimated" if estimated else "provider",
             "duration_seconds": duration,
             "ttft_seconds": self.first - self.started if self.first is not None else None,
             "generation_seconds": generation if generation > 0 else None,
@@ -192,11 +213,6 @@ class CallMeasurement:
             from .request_budget import settle_usage
 
             try:
-                request_id = (
-                    self.budget_span.last_request_id
-                    if self.budget_span is not None
-                    else ""
-                )
                 record_call(
                     self.ledger,
                     {**record, "request_id": request_id or self.call_id},

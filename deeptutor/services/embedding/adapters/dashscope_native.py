@@ -23,11 +23,15 @@ import asyncio
 from http import HTTPStatus
 import logging
 from typing import Any, Dict, List
+from urllib.parse import urlsplit, urlunsplit
 
 from deeptutor.services.config.embedding_endpoint import (
     is_dashscope_multimodal_embedding_model,
 )
-from deeptutor.services.llm.request_budget import governed_external_call
+from deeptutor.services.llm.request_budget import (
+    governed_async_client,
+    governed_external_call,
+)
 
 from .base import BaseEmbeddingAdapter, EmbeddingRequest, EmbeddingResponse
 
@@ -93,6 +97,28 @@ class DashScopeMultiModalEmbeddingAdapter(BaseEmbeddingAdapter):
             params["dimension"] = dim_value
         return params
 
+    def _service_root(self) -> str | None:
+        """Convert the visible endpoint URL into the SDK client service root."""
+        if not self.base_url:
+            return None
+        parsed = urlsplit(str(self.base_url))
+        marker = "/services/"
+        path = parsed.path
+        if marker in path:
+            path = path.split(marker, 1)[0]
+        return urlunsplit((parsed.scheme, parsed.netloc, path.rstrip("/"), "", ""))
+
+    def _async_sdk_client(self, AsyncClient: Any) -> Any:
+        http_client = governed_async_client(timeout=self.request_timeout)
+        return AsyncClient(
+            api_key=self.api_key,
+            base_url=self._service_root(),
+            timeout=self.request_timeout,
+            max_retries=0,
+            http_client=http_client,
+            raise_on_error=True,
+        )
+
     async def embed(self, request: EmbeddingRequest) -> EmbeddingResponse:
         model_name = request.model or self.model
         if is_dashscope_multimodal_embedding_model(model_name):
@@ -103,7 +129,7 @@ class DashScopeMultiModalEmbeddingAdapter(BaseEmbeddingAdapter):
         self, request: EmbeddingRequest, model_name: str
     ) -> EmbeddingResponse:
         try:
-            from dashscope import MultiModalEmbedding
+            import dashscope
         except ImportError as exc:
             raise ImportError(
                 "dashscope SDK not installed. Run `pip install dashscope` "
@@ -118,32 +144,41 @@ class DashScopeMultiModalEmbeddingAdapter(BaseEmbeddingAdapter):
             f"(model={model_name}, items={len(contents)}, params={parameters})"
         )
 
-        # SDK call is sync — run in worker thread to avoid blocking the loop.
-        # IMPORTANT: the dashscope SDK takes a flat list for `input`
-        # (e.g. ``input=[{"text": "..."}]``) and internally wraps it as
-        # ``{"contents": [...]}`` before POSTing to the REST endpoint. Do NOT
-        # pass ``{"contents": contents}`` here — that produces a double-wrap
-        # and the API responds with HTTP 400 ("Input should be a valid list").
-        resp = await governed_external_call(
-            lambda: asyncio.to_thread(
-                MultiModalEmbedding.call,
-                api_key=self.api_key,
-                model=model_name,
-                input=contents,
-                **parameters,
-            ),
-            provider_id="dashscope",
-            model_id=model_name,
-            service_type="embedding",
-            source="dashscope-native-embedding",
-        )
+        AsyncClient = getattr(dashscope, "AsyncClient", None)
+        if AsyncClient is not None:
+            async with self._async_sdk_client(AsyncClient) as client:
+                resp = await client.multimodal.embeddings.create(
+                    model=model_name,
+                    input=contents,
+                    **parameters,
+                )
+        else:
+            MultiModalEmbedding = getattr(dashscope, "MultiModalEmbedding")
+            # Legacy SDKs expose only a sync call and no injectable transport.
+            # One invocation is the strongest fact available there.
+            resp = await governed_external_call(
+                lambda: asyncio.to_thread(
+                    MultiModalEmbedding.call,
+                    api_key=self.api_key,
+                    model=model_name,
+                    input=contents,
+                    **parameters,
+                ),
+                provider_id="dashscope",
+                model_id=model_name,
+                service_type="embedding",
+                source="dashscope-native-embedding-invocation",
+                result_is_success=lambda value: (
+                    getattr(value, "status_code", None) in (None, HTTPStatus.OK)
+                ),
+            )
 
         self._raise_on_error(resp, model_name)
         return self._parse_response(resp, model_name, request)
 
     async def _embed_text(self, request: EmbeddingRequest, model_name: str) -> EmbeddingResponse:
         try:
-            from dashscope import TextEmbedding
+            import dashscope
         except ImportError as exc:
             raise ImportError(
                 "dashscope SDK not installed. Run `pip install dashscope` "
@@ -158,22 +193,32 @@ class DashScopeMultiModalEmbeddingAdapter(BaseEmbeddingAdapter):
             f"(model={model_name}, items={len(inputs)}, params={parameters})"
         )
 
-        # TextEmbedding.call POSTs to the DashScope text-embedding endpoint and
-        # accepts a flat list of strings for `input`. Response/usage/error shape
-        # matches MultiModalEmbedding, so we reuse the shared parsers below.
-        resp = await governed_external_call(
-            lambda: asyncio.to_thread(
-                TextEmbedding.call,
-                api_key=self.api_key,
-                model=model_name,
-                input=inputs,
-                **parameters,
-            ),
-            provider_id="dashscope",
-            model_id=model_name,
-            service_type="embedding",
-            source="dashscope-native-embedding",
-        )
+        AsyncClient = getattr(dashscope, "AsyncClient", None)
+        if AsyncClient is not None:
+            async with self._async_sdk_client(AsyncClient) as client:
+                resp = await client.embeddings.create(
+                    model=model_name,
+                    input=inputs,
+                    **parameters,
+                )
+        else:
+            TextEmbedding = getattr(dashscope, "TextEmbedding")
+            resp = await governed_external_call(
+                lambda: asyncio.to_thread(
+                    TextEmbedding.call,
+                    api_key=self.api_key,
+                    model=model_name,
+                    input=inputs,
+                    **parameters,
+                ),
+                provider_id="dashscope",
+                model_id=model_name,
+                service_type="embedding",
+                source="dashscope-native-embedding-invocation",
+                result_is_success=lambda value: (
+                    getattr(value, "status_code", None) in (None, HTTPStatus.OK)
+                ),
+            )
 
         self._raise_on_error(resp, model_name)
         return self._parse_response(resp, model_name, request)
@@ -195,16 +240,18 @@ class DashScopeMultiModalEmbeddingAdapter(BaseEmbeddingAdapter):
         self, resp: Any, model_name: str, request: EmbeddingRequest
     ) -> EmbeddingResponse:
         output = getattr(resp, "output", None)
-        if output is None:
+        raw = getattr(resp, "embeddings", None)
+        if raw is None and output is not None:
+            if isinstance(output, dict):
+                raw = output.get("embeddings") or []
+            else:
+                raw = getattr(output, "embeddings", None) or []
+        if output is None and raw is None:
             raise ValueError(
-                f"DashScope response missing `output` (request_id={getattr(resp, 'request_id', '')})"
+                f"DashScope response missing embeddings "
+                f"(request_id={getattr(resp, 'request_id', '')})"
             )
-
-        # `output` is dict-like in the SDK.
-        if isinstance(output, dict):
-            raw = output.get("embeddings") or []
-        else:
-            raw = getattr(output, "embeddings", None) or []
+        raw = raw or []
 
         embeddings: List[List[float]] = []
         for item in raw:
@@ -222,10 +269,18 @@ class DashScopeMultiModalEmbeddingAdapter(BaseEmbeddingAdapter):
             )
 
         usage = getattr(resp, "usage", {}) or {}
-        if not isinstance(usage, dict):
+        if hasattr(usage, "model_dump"):
+            usage = usage.model_dump(exclude_none=True)
+        elif not isinstance(usage, dict):
             usage = {
                 k: getattr(usage, k, None)
-                for k in ("input_tokens", "output_tokens", "total_tokens")
+                for k in (
+                    "input_tokens",
+                    "output_tokens",
+                    "total_tokens",
+                    "prompt_tokens",
+                    "completion_tokens",
+                )
                 if hasattr(usage, k)
             }
 

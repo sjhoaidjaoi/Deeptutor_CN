@@ -1,0 +1,118 @@
+{
+  "mode": "QUICK",
+  "model_mode": "OFFLINE",
+  "boundary": {
+    "windows_appcontainer": true,
+    "network_capabilities": [],
+    "network_disabled": true,
+    "probes": [
+      {
+        "host": "127.0.0.1",
+        "python_winerror": 10013,
+        "node_error": "EACCES",
+        "curl_exit": 7,
+        "connections_received": 0
+      },
+      {
+        "host": "::1",
+        "python_winerror": 10013,
+        "node_error": "EACCES",
+        "curl_exit": 7,
+        "connections_received": 0
+      }
+    ]
+  },
+  "steps": [
+    {
+      "name": "pip-check",
+      "exit_code": 0,
+      "timed_out": false,
+      "seconds": 2.51,
+      "log": "pip-check.log",
+      "summary_lines": [
+        "No broken requirements found."
+      ]
+    },
+    {
+      "name": "empty-message",
+      "exit_code": 0,
+      "timed_out": false,
+      "seconds": 9.64,
+      "log": "empty-message.log",
+      "summary_lines": [
+        "OFFLINE source: C:\\Users\\wangiii\\Desktop\\DeepTutor-CN\\.pytest_tmp\\r1-quick-kghcnevl\\src\\deeptutor\\__init__.py",
+        "27 passed in 7.61s"
+      ],
+      "collected": 27,
+      "nodes_executed": 27,
+      "phases": {
+        "setup": {
+          "passed": 27
+        },
+        "call": {
+          "passed": 27
+        },
+        "teardown": {
+          "passed": 27
+        }
+      },
+      "subtests": {},
+      "collection_errors": [],
+      "collection_skips": [],
+      "unique_final": {
+        "passed": 27,
+        "failed": 0,
+        "skipped": 0
+      }
+    },
+    {
+      "name": "api-routes",
+      "exit_code": 0,
+      "timed_out": false,
+      "seconds": 11.41,
+      "log": "api-routes.log",
+      "summary_lines": [
+        "OFFLINE source: C:\\Users\\wangiii\\Desktop\\DeepTutor-CN\\.pytest_tmp\\r1-quick-kghcnevl\\src\\deeptutor\\__init__.py",
+        "2 passed in 8.93s"
+      ],
+      "collected": 2,
+      "nodes_executed": 2,
+      "phases": {
+        "setup": {
+          "passed": 2
+        },
+        "call": {
+          "passed": 2
+        },
+        "teardown": {
+          "passed": 2
+        }
+      },
+      "subtests": {},
+      "collection_errors": [],
+      "collection_skips": [],
+      "unique_final": {
+        "passed": 2,
+        "failed": 0,
+        "skipped": 0
+      }
+    },
+    {
+      "name": "contracts",
+      "exit_code": 0,
+      "timed_out": false,
+      "seconds": 9.52,
+      "log": "contracts.log",
+      "summary_lines": []
+    },
+    {
+      "name": "typecheck",
+      "exit_code": 0,
+      "timed_out": false,
+      "seconds": 26.46,
+      "log": "typecheck.log",
+      "summary_lines": []
+    }
+  ],
+  "exit_code": 0
+}

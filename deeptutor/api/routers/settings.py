@@ -398,25 +398,36 @@ class NetworkSettingsUpdate(BaseModel):
 
 class ModelBudgetSettingsUpdate(BaseModel):
     enabled: bool
-    llm_max_calls: int | None = Field(default=None, ge=0, le=MODEL_BUDGET_LIMIT_MAX)
+    llm_max_calls: int | None = Field(
+        default=None, ge=0, le=MODEL_BUDGET_LIMIT_MAX, strict=True
+    )
     embedding_max_calls: int | None = Field(
-        default=None, ge=0, le=MODEL_BUDGET_LIMIT_MAX
+        default=None, ge=0, le=MODEL_BUDGET_LIMIT_MAX, strict=True
     )
-    task_max_calls: int | None = Field(default=None, ge=0, le=MODEL_BUDGET_LIMIT_MAX)
+    task_max_calls: int | None = Field(
+        default=None, ge=0, le=MODEL_BUDGET_LIMIT_MAX, strict=True
+    )
     session_max_calls: int | None = Field(
-        default=None, ge=0, le=MODEL_BUDGET_LIMIT_MAX
+        default=None, ge=0, le=MODEL_BUDGET_LIMIT_MAX, strict=True
     )
-    global_max_calls: int | None = Field(default=None, ge=0, le=MODEL_BUDGET_LIMIT_MAX)
+    global_max_calls: int | None = Field(
+        default=None, ge=0, le=MODEL_BUDGET_LIMIT_MAX, strict=True
+    )
     test_run_max_calls: int | None = Field(
-        default=None, ge=0, le=MODEL_BUDGET_LIMIT_MAX
+        default=None, ge=0, le=MODEL_BUDGET_LIMIT_MAX, strict=True
     )
-    live_max_calls: int | None = Field(default=0, ge=0, le=MODEL_BUDGET_LIMIT_MAX)
+    live_max_calls: int | None = Field(
+        default=0, ge=0, le=MODEL_BUDGET_LIMIT_MAX, strict=True
+    )
+    # Accepted for pre-R1 clients but ignored by the endpoint. Test identity
+    # and LIVE_TEST authorization come only from the server process.
     live_enabled: bool = False
     test_mode: bool = False
     reservation_ttl_seconds: int = Field(
         default=300,
         ge=MODEL_BUDGET_RESERVATION_TTL_RANGE[0],
         le=MODEL_BUDGET_RESERVATION_TTL_RANGE[1],
+        strict=True,
     )
 
 
@@ -1263,8 +1274,11 @@ async def get_model_budget_settings():
 async def update_model_budget_settings(payload: ModelBudgetSettingsUpdate):
     _require_settings_admin()
     service = get_runtime_settings_service()
+    values = payload.model_dump()
+    values.pop("test_mode", None)
+    values.pop("live_enabled", None)
     try:
-        service.save_model_budget(payload.model_dump())
+        service.save_model_budget(values)
     except ValueError as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
     return _model_budget_payload()

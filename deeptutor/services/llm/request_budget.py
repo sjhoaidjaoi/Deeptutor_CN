@@ -12,30 +12,37 @@ from __future__ import annotations
 from contextlib import asynccontextmanager, contextmanager, suppress
 from contextvars import ContextVar
 from dataclasses import dataclass, field, replace
+from enum import Enum
 import os
 from pathlib import Path
 import sqlite3
 import time
 from typing import Any, Iterator
+from urllib.parse import urlsplit
 import uuid
 
 import httpx
 
 from .exceptions import LLMError
 
-_ACTIVE_STATUSES = frozenset({"reserved", "sent", "streaming"})
-_COUNTED_STATUSES = frozenset(
-    {
-        "sent",
-        "success",
-        "completed",
-        "failed",
-        "cancelled_after_send",
-        "usage_unknown",
-        "streaming",
-        "reserved",
-    }
-)
+class ModelRuntimeMode(str, Enum):
+    NORMAL = "normal"
+    OFFLINE_TEST = "offline_test"
+    LIVE_TEST = "live_test"
+
+
+_TRUE_VALUES = frozenset({"1", "true", "yes", "on"})
+_MODE_ALIASES = {
+    "normal": ModelRuntimeMode.NORMAL,
+    "prod": ModelRuntimeMode.NORMAL,
+    "production": ModelRuntimeMode.NORMAL,
+    "offline": ModelRuntimeMode.OFFLINE_TEST,
+    "offline_test": ModelRuntimeMode.OFFLINE_TEST,
+    "test": ModelRuntimeMode.OFFLINE_TEST,
+    "live": ModelRuntimeMode.LIVE_TEST,
+    "live_test": ModelRuntimeMode.LIVE_TEST,
+}
+_METADATA_GET_SUFFIXES = ("/models",)
 
 
 class ModelBudgetExceeded(LLMError):
@@ -58,6 +65,32 @@ class ModelBudgetExceeded(LLMError):
         self.limit = limit
         self.used = used
         self.service_type = service_type
+
+
+class ModelBudgetReservationError(LLMError):
+    """A reservation no longer authorizes a network send."""
+
+    error_code = "model_budget_reservation_invalid"
+    retryable = False
+
+    def __init__(self, request_id: str, *, reason: str) -> None:
+        super().__init__(
+            f"Model request reservation {request_id or '(missing)'} cannot be "
+            f"used for sending: {reason}.",
+            details={"reason": reason, "request_id": request_id},
+        )
+        self.reason = reason
+        self.request_id = request_id
+
+
+class ModelBudgetContextMissing(LLMError):
+    """A governed model send was attempted outside a server-owned call scope."""
+
+    error_code = "model_budget_context_missing"
+    retryable = False
+
+    def __init__(self, message: str = "A governed model request has no call context.") -> None:
+        super().__init__(message)
 
 
 def budget_exceeded_from(exc: BaseException) -> ModelBudgetExceeded | None:
@@ -90,6 +123,7 @@ class BudgetConfig:
 @dataclass(frozen=True, slots=True)
 class ModelCallContext:
     request_id: str
+    logical_request_id: str = ""
     owner_id: str = "admin"
     user_id: str = ""
     session_id: str = ""
@@ -104,6 +138,8 @@ class ModelCallContext:
     retry: bool = False
     fallback: bool = False
     test_mode: bool = False
+    runtime_mode: str = ModelRuntimeMode.NORMAL.value
+    test_run_id: str = ""
 
 
 @dataclass(slots=True)
@@ -118,6 +154,15 @@ class Reservation:
     request_id: str
     context: ModelCallContext
     reserved_at: float
+    tracked: bool = True
+
+
+@dataclass(frozen=True, slots=True)
+class SendAuthorization:
+    request_id: str
+    authorized: bool
+    tracked: bool
+    reason: str = ""
 
 
 _current_context: ContextVar[ModelCallContext | None] = ContextVar(
@@ -126,6 +171,73 @@ _current_context: ContextVar[ModelCallContext | None] = ContextVar(
 _current_span: ContextVar[RequestSpan | None] = ContextVar(
     "model_budget_span", default=None
 )
+_current_test_run_id: ContextVar[str] = ContextVar(
+    "model_budget_test_run_id", default=""
+)
+
+
+def model_runtime_mode() -> ModelRuntimeMode:
+    """Resolve the execution mode from trusted process configuration."""
+    raw = os.getenv("DEEPTUTOR_MODEL_RUNTIME_MODE", "").strip().lower()
+    mode = _MODE_ALIASES.get(raw, ModelRuntimeMode.NORMAL)
+    if mode is ModelRuntimeMode.NORMAL and os.getenv(
+        "DEEPTUTOR_MODEL_BUDGET_TEST_MODE", ""
+    ).strip().lower() in _TRUE_VALUES:
+        # Compatibility for pre-R1 runners. The setting is never read from the
+        # user profile or a request payload.
+        return ModelRuntimeMode.OFFLINE_TEST
+    return mode
+
+
+def live_test_authorized() -> bool:
+    return (
+        model_runtime_mode() is ModelRuntimeMode.LIVE_TEST
+        and os.getenv("DEEPTUTOR_MODEL_LIVE_TEST_AUTHORIZED", "").strip().lower()
+        in _TRUE_VALUES
+    )
+
+
+def current_test_run_id() -> str:
+    return (
+        _current_test_run_id.get()
+        or os.getenv("DEEPTUTOR_MODEL_TEST_RUN_ID", "").strip()
+    )
+
+
+@contextmanager
+def model_test_run_scope(run_id: str) -> Iterator[str]:
+    """Scope model-call accounting to one independent test batch."""
+    token = _current_test_run_id.set(str(run_id or "").strip())
+    try:
+        yield _current_test_run_id.get()
+    finally:
+        _current_test_run_id.reset(token)
+
+
+def is_local_model_target(url: str | httpx.URL) -> bool:
+    """Whether a model URL is an isolated loopback test target."""
+    parsed = urlsplit(str(url))
+    host = (parsed.hostname or "").strip().lower().rstrip(".")
+    if not host:
+        return False
+    if host == "localhost" or host.endswith(".localhost"):
+        return True
+    try:
+        import ipaddress
+
+        address = ipaddress.ip_address(host)
+    except ValueError:
+        return False
+    return address.is_loopback
+
+
+def _is_exempt_metadata_request(request: httpx.Request) -> bool:
+    """Only model/metrics discovery GETs are exempt from call accounting."""
+    method = request.method.upper()
+    if method not in {"GET", "HEAD"}:
+        return False
+    path = request.url.path.rstrip("/").lower()
+    return any(path.endswith(suffix) for suffix in _METADATA_GET_SUFFIXES)
 
 
 def budget_path() -> Path:
@@ -136,10 +248,7 @@ def budget_path() -> Path:
 
 
 def load_budget_config() -> BudgetConfig:
-    from deeptutor.services.config.runtime_settings import (
-        get_runtime_settings_service,
-        load_model_budget_settings,
-    )
+    from deeptutor.services.config.runtime_settings import load_model_budget_settings
 
     raw = load_model_budget_settings()
     return BudgetConfig(
@@ -198,19 +307,15 @@ def build_model_call_context(
             background = bool(getattr(usage, "background", False))
     except Exception:
         pass
-    configured = load_budget_config()
-    effective_test_mode = (
-        configured.test_mode
-        if test_mode is None
-        else bool(test_mode)
-    ) or os.getenv("DEEPTUTOR_MODEL_BUDGET_TEST_MODE", "").strip().lower() in {
-        "1",
-        "true",
-        "yes",
-        "on",
-    }
+    runtime_mode = model_runtime_mode()
+    if test_mode is True and runtime_mode is ModelRuntimeMode.NORMAL:
+        # Internal test helpers may opt into isolation, but the public settings
+        # API and ordinary clients never reach this argument.
+        runtime_mode = ModelRuntimeMode.OFFLINE_TEST
+    logical_request_id = f"mreq_{uuid.uuid4().hex}"
     return ModelCallContext(
-        request_id=f"mreq_{uuid.uuid4().hex}",
+        request_id=logical_request_id,
+        logical_request_id=logical_request_id,
         owner_id=owner_id or "anonymous",
         user_id=user_id,
         session_id=session_id,
@@ -224,7 +329,9 @@ def build_model_call_context(
         background=background,
         retry=retry,
         fallback=fallback,
-        test_mode=effective_test_mode,
+        test_mode=runtime_mode is not ModelRuntimeMode.NORMAL,
+        runtime_mode=runtime_mode.value,
+        test_run_id=current_test_run_id(),
     )
 
 
@@ -247,15 +354,25 @@ def model_call_scope(
     fallback: bool = False,
     test_mode: bool | None = None,
 ) -> Iterator[RequestSpan]:
-    """Bind one logical model call; nested wrappers reuse the same span."""
+    """Bind one logical model call, creating a child for a different service."""
     existing = _current_span.get()
     if existing is not None:
-        if fallback and not existing.context.fallback:
-            existing.context = replace(existing.context, fallback=True)
-        if retry and not existing.context.retry:
-            existing.context = replace(existing.context, retry=True)
-        yield existing
-        return
+        same_service = existing.context.service_type == (
+            service_type or existing.context.service_type
+        )
+        provider_matches = (
+            not provider_id or provider_id == existing.context.provider_id
+        )
+        model_matches = not model_id or model_id == existing.context.model_id
+        if same_service and provider_matches and model_matches:
+            if fallback and not existing.context.fallback:
+                existing.context = replace(existing.context, fallback=True)
+            if retry and not existing.context.retry:
+                existing.context = replace(existing.context, retry=True)
+            if source and source != existing.context.source:
+                existing.context = replace(existing.context, source=source)
+            yield existing
+            return
 
     context = build_model_call_context(
         provider_id=provider_id,
@@ -265,6 +382,12 @@ def model_call_scope(
         retry=retry,
         fallback=fallback,
         test_mode=test_mode,
+        parent_request_id=(
+            existing.context.logical_request_id
+            or existing.context.request_id
+            if existing is not None
+            else ""
+        ),
     )
     span = RequestSpan(context=context)
     context_token = _current_context.set(context)
@@ -310,6 +433,8 @@ def _ensure_db(conn: sqlite3.Connection) -> None:
             retry INTEGER NOT NULL,
             fallback INTEGER NOT NULL,
             test_mode INTEGER NOT NULL,
+            runtime_mode TEXT NOT NULL DEFAULT 'normal',
+            test_run_id TEXT NOT NULL DEFAULT '',
             status TEXT NOT NULL,
             http_status INTEGER,
             rejection_reason TEXT,
@@ -320,10 +445,33 @@ def _ensure_db(conn: sqlite3.Connection) -> None:
             cache_read_input_tokens INTEGER,
             cache_creation_input_tokens INTEGER,
             reasoning_tokens INTEGER,
+            estimated_prompt_tokens INTEGER,
+            estimated_completion_tokens INTEGER,
+            estimated_total_tokens INTEGER,
             duration_seconds REAL,
             usage_source TEXT,
             estimated INTEGER
         )"""
+    )
+    existing = {
+        str(row[1]) for row in conn.execute("PRAGMA table_info(model_request_events)")
+    }
+    for column, ddl in (
+        ("logical_request_id", "TEXT"),
+        ("runtime_mode", "TEXT NOT NULL DEFAULT 'normal'"),
+        ("test_run_id", "TEXT NOT NULL DEFAULT ''"),
+        ("estimated_prompt_tokens", "INTEGER"),
+        ("estimated_completion_tokens", "INTEGER"),
+        ("estimated_total_tokens", "INTEGER"),
+    ):
+        if column not in existing:
+            conn.execute(
+                f"ALTER TABLE model_request_events ADD COLUMN {column} {ddl}"  # nosec B608
+            )
+    conn.execute(
+        "UPDATE model_request_events "
+        "SET logical_request_id = request_id "
+        "WHERE logical_request_id IS NULL OR logical_request_id = ''"
     )
     conn.execute(
         "CREATE INDEX IF NOT EXISTS idx_model_requests_time "
@@ -333,54 +481,35 @@ def _ensure_db(conn: sqlite3.Connection) -> None:
         "CREATE INDEX IF NOT EXISTS idx_model_requests_scope "
         "ON model_request_events(owner_id, session_id, task_id, service_type, status)"
     )
+    conn.execute(
+        "CREATE INDEX IF NOT EXISTS idx_model_requests_run "
+        "ON model_request_events(test_run_id, sent_at, status)"
+    )
 
 
 def _connect(path: Path) -> sqlite3.Connection:
     path.parent.mkdir(parents=True, exist_ok=True)
     conn = sqlite3.connect(path, timeout=30, isolation_level=None)
     conn.row_factory = sqlite3.Row
-    conn.execute("PRAGMA journal_mode=WAL")
     conn.execute("PRAGMA busy_timeout=30000")
+    # Concurrent first-use processes can briefly contend for the one-time WAL
+    # conversion. The busy timeout protects normal transactions; WAL is an
+    # optimization and must not turn a valid request into a hard failure.
+    with suppress(sqlite3.OperationalError):
+        conn.execute("PRAGMA journal_mode=WAL")
     return conn
 
 
-def _limit_for(
-    config: BudgetConfig,
-    context: ModelCallContext,
-) -> tuple[str, int | None]:
-    service_limit = (
-        config.embedding_max_calls
-        if context.service_type == "embedding"
-        else config.llm_max_calls
-    )
-    checks: list[tuple[str, int | None]] = [
-        ("service", service_limit),
-        ("task", config.task_max_calls),
-        ("session", config.session_max_calls),
-        ("global", config.global_max_calls),
-        (
-            "test_run",
-            config.test_run_max_calls if context.test_mode else None,
-        ),
-        (
-            "live",
-            config.live_max_calls if not context.test_mode else None,
-        ),
-    ]
-    # The returned limit is used only to explain the first exhausted scope.
-    for name, value in checks:
-        if value is not None:
-            return name, value
-    return "global", None
-
-
 def _count_sql(scope: str, context: ModelCallContext) -> tuple[str, tuple[Any, ...]]:
-    placeholders = ",".join("?" for _ in _COUNTED_STATUSES)
+    # `sent_at` is immutable evidence that bytes may have crossed the wire.
+    # Status is mutable business metadata and must never decide consumption.
+    # An active reservation continues to hold capacity until it is sent,
+    # cancelled, or reclaimed after expiry.
     base = (
         "SELECT COUNT(*) FROM model_request_events "
-        f"WHERE status IN ({placeholders})"
+        "WHERE (sent_at IS NOT NULL OR status = 'reserved')"
     )
-    args: list[Any] = list(_COUNTED_STATUSES)
+    args: list[Any] = []
     clauses: list[str] = []
     if scope != "global":
         clauses.append("owner_id = ?")
@@ -399,11 +528,15 @@ def _count_sql(scope: str, context: ModelCallContext) -> tuple[str, tuple[Any, .
         clauses.append("session_id = ?")
         args.append(context.session_id)
     elif scope == "test_run":
-        clauses.append("test_mode = 1")
+        if not context.test_run_id:
+            return base + " AND 0", tuple(args)
+        clauses.append("test_run_id = ?")
+        args.append(context.test_run_id)
     elif scope == "global":
         pass
     elif scope == "live":
-        clauses.append("test_mode = 0")
+        clauses.append("runtime_mode = ?")
+        args.append(ModelRuntimeMode.LIVE_TEST.value)
     return base + (" AND " + " AND ".join(clauses) if clauses else ""), tuple(args)
 
 
@@ -437,8 +570,12 @@ def _record_rejection(
 def _event_values(context: ModelCallContext, now: float) -> dict[str, Any]:
     return {
         "request_id": context.request_id,
-        "logical_request_id": context.request_id,
-        "parent_request_id": context.parent_request_id,
+        "logical_request_id": context.logical_request_id or context.request_id,
+        "parent_request_id": (
+            context.parent_request_id
+            or context.logical_request_id
+            or context.request_id
+        ),
         "reserved_at": now,
         "sent_at": None,
         "finished_at": None,
@@ -455,6 +592,8 @@ def _event_values(context: ModelCallContext, now: float) -> dict[str, Any]:
         "retry": int(context.retry),
         "fallback": int(context.fallback),
         "test_mode": int(context.test_mode),
+        "runtime_mode": context.runtime_mode,
+        "test_run_id": context.test_run_id,
         "status": "reserved",
         "http_status": None,
         "rejection_reason": None,
@@ -465,6 +604,9 @@ def _event_values(context: ModelCallContext, now: float) -> dict[str, Any]:
         "cache_read_input_tokens": None,
         "cache_creation_input_tokens": None,
         "reasoning_tokens": None,
+        "estimated_prompt_tokens": None,
+        "estimated_completion_tokens": None,
+        "estimated_total_tokens": None,
         "duration_seconds": None,
         "usage_source": None,
         "estimated": None,
@@ -477,6 +619,45 @@ def _insert_event(conn: sqlite3.Connection, values: dict[str, Any]) -> None:
         f"INSERT INTO model_request_events ({','.join(columns)}) "
         f"VALUES ({','.join('?' for _ in columns)})",
         tuple(values[column] for column in columns),
+    )
+
+
+def _enforce_live_test_policy(config: BudgetConfig) -> None:
+    mode = model_runtime_mode()
+    if mode is not ModelRuntimeMode.LIVE_TEST:
+        return
+    if not live_test_authorized():
+        raise ModelBudgetExceeded(
+            "LIVE_TEST model calls require explicit server-side authorization.",
+            reason="live_test_not_authorized",
+            limit=int(config.live_max_calls or 0),
+            used=0,
+            service_type="llm",
+        )
+    if config.live_max_calls is None:
+        raise ModelBudgetExceeded(
+            "LIVE_TEST requires a finite non-zero live_max_calls limit.",
+            reason="live_test_budget_required",
+            limit=0,
+            used=0,
+            service_type="llm",
+        )
+
+
+def _reclaim_expired(
+    conn: sqlite3.Connection,
+    *,
+    now: float,
+    ttl_seconds: int,
+) -> None:
+    conn.execute(
+        """UPDATE model_request_events
+           SET status = 'cancelled_before_send', finished_at = ?,
+               error_code = 'reservation_expired'
+           WHERE status = 'reserved'
+             AND sent_at IS NULL
+             AND reserved_at < ?""",
+        (now, now - ttl_seconds),
     )
 
 
@@ -495,40 +676,72 @@ def reserve_request(
         or build_model_call_context()
     )
     config = load_budget_config()
-    if not config.enabled:
+    mode = ModelRuntimeMode(base_context.runtime_mode)
+    _enforce_live_test_policy(config)
+    tracking_enabled = config.enabled or mode is ModelRuntimeMode.LIVE_TEST
+    if not tracking_enabled:
         request_id = f"mreq_{uuid.uuid4().hex}"
-        return Reservation(request_id, replace(base_context, request_id=request_id), time.time())
-    if not base_context.test_mode and not config.live_enabled:
-        config = replace(config, live_max_calls=0)
+        return Reservation(
+            request_id,
+            replace(
+                base_context,
+                request_id=request_id,
+                logical_request_id=base_context.logical_request_id
+                or base_context.request_id,
+            ),
+            time.time(),
+            tracked=False,
+        )
 
-    attempt_context = replace(base_context, request_id=f"mreq_{uuid.uuid4().hex}")
+    attempt_context = replace(
+        base_context,
+        request_id=f"mreq_{uuid.uuid4().hex}",
+        logical_request_id=base_context.logical_request_id or base_context.request_id,
+        parent_request_id=(
+            base_context.parent_request_id
+            or base_context.logical_request_id
+            or base_context.request_id
+        ),
+        runtime_mode=mode.value,
+        test_mode=mode is not ModelRuntimeMode.NORMAL,
+        test_run_id=base_context.test_run_id or current_test_run_id(),
+    )
     now = time.time()
     path = budget_path()
     conn = _connect(path)
     try:
         conn.execute("BEGIN IMMEDIATE")
         _ensure_db(conn)
-        # A crashed process must not hold a slot forever.
-        expiry = now - config.reservation_ttl_seconds
-        conn.execute(
-            """UPDATE model_request_events
-               SET status = 'cancelled_before_send', finished_at = ?,
-                   error_code = 'reservation_expired'
-               WHERE status = 'reserved' AND reserved_at < ?""",
-            (now, expiry),
+        _reclaim_expired(
+            conn,
+            now=now,
+            ttl_seconds=config.reservation_ttl_seconds,
         )
         checks = [
-            ("service", config.embedding_max_calls if base_context.service_type == "embedding" else config.llm_max_calls),
+            (
+                "service",
+                config.embedding_max_calls
+                if base_context.service_type == "embedding"
+                else config.llm_max_calls,
+            ),
             ("task", config.task_max_calls),
             ("session", config.session_max_calls),
             ("global", config.global_max_calls),
-            ("test_run", config.test_run_max_calls if base_context.test_mode else None),
-            ("live", config.live_max_calls if not base_context.test_mode else None),
+            (
+                "test_run",
+                config.test_run_max_calls if attempt_context.test_run_id else None,
+            ),
+            (
+                "live",
+                config.live_max_calls
+                if mode is ModelRuntimeMode.LIVE_TEST
+                else None,
+            ),
         ]
         for scope, limit in checks:
             if limit is None:
                 continue
-            used = _count_requested_scope(conn, scope, base_context)
+            used = _count_requested_scope(conn, scope, attempt_context)
             if used >= limit:
                 reason = f"{scope}_budget_exhausted"
                 _record_rejection(conn, attempt_context, reason=reason, now=now)
@@ -560,8 +773,12 @@ def reserve_request(
         active_span.attempt_ids.append(attempt_context.request_id)
         active_span.last_request_id = attempt_context.request_id
     if meter is not None:
-        meter.budget_request_ids = list(active_span.attempt_ids if active_span else [attempt_context.request_id])
-    return Reservation(attempt_context.request_id, attempt_context, now)
+        meter.budget_request_ids = list(
+            active_span.attempt_ids
+            if active_span
+            else [attempt_context.request_id]
+        )
+    return Reservation(attempt_context.request_id, attempt_context, now, tracked=True)
 
 
 def update_request(
@@ -607,20 +824,96 @@ def update_request(
         conn.close()
 
 
-def mark_request_sent(request_id: str) -> None:
+def mark_request_sent(
+    request_id: str,
+    *,
+    tracked: bool | None = None,
+) -> SendAuthorization:
+    """Atomically convert one live reservation into immutable send evidence.
+
+    The update is conditional on the row still being ``reserved``, unsent and
+    unexpired. A caller must not perform the network operation unless this
+    function returns an authorized result.
+    """
+    if not request_id:
+        raise ModelBudgetReservationError("", reason="missing_request_id")
+    config = load_budget_config()
+    mode = model_runtime_mode()
+    _enforce_live_test_policy(config)
+    tracking_enabled = (
+        config.enabled or mode is ModelRuntimeMode.LIVE_TEST
+        if tracked is None
+        else tracked
+    )
+    if not tracking_enabled:
+        return SendAuthorization(
+            request_id=request_id,
+            authorized=True,
+            tracked=False,
+            reason="budget_disabled",
+        )
     path = budget_path()
     if not path.exists():
-        return
+        raise ModelBudgetReservationError(request_id, reason="database_missing")
+    now = time.time()
     conn = _connect(path)
     try:
-        conn.execute(
+        conn.execute("BEGIN IMMEDIATE")
+        _ensure_db(conn)
+        row = conn.execute(
+            """SELECT status, sent_at, reserved_at, error_code
+               FROM model_request_events WHERE request_id = ?""",
+            (request_id,),
+        ).fetchone()
+        if row is None:
+            conn.execute("ROLLBACK")
+            raise ModelBudgetReservationError(request_id, reason="reservation_missing")
+        if row["sent_at"] is not None or row["status"] == "sent":
+            conn.execute("ROLLBACK")
+            raise ModelBudgetReservationError(request_id, reason="already_sent")
+        if row["status"] != "reserved":
+            reason = (
+                "reservation_expired"
+                if row["error_code"] == "reservation_expired"
+                else (
+                    "reservation_cancelled"
+                    if row["status"] == "cancelled_before_send"
+                    else f"illegal_status:{row['status']}"
+                )
+            )
+            conn.execute("ROLLBACK")
+            raise ModelBudgetReservationError(request_id, reason=reason)
+        if float(row["reserved_at"]) < now - config.reservation_ttl_seconds:
+            conn.execute(
+                """UPDATE model_request_events
+                   SET status = 'cancelled_before_send', finished_at = ?,
+                       error_code = 'reservation_expired'
+                   WHERE request_id = ? AND sent_at IS NULL""",
+                (now, request_id),
+            )
+            conn.execute("COMMIT")
+            raise ModelBudgetReservationError(request_id, reason="reservation_expired")
+        cursor = conn.execute(
             """UPDATE model_request_events
-               SET status = 'sent', sent_at = COALESCE(sent_at, ?)
-               WHERE request_id = ?""",
-            (time.time(), request_id),
+               SET status = 'sent', sent_at = ?
+               WHERE request_id = ? AND status = 'reserved'
+                 AND sent_at IS NULL AND reserved_at >= ?""",
+            (now, request_id, now - config.reservation_ttl_seconds),
         )
+        if cursor.rowcount != 1:
+            conn.execute("ROLLBACK")
+            raise ModelBudgetReservationError(
+                request_id,
+                reason="authorization_conflict",
+            )
+        conn.execute("COMMIT")
     finally:
         conn.close()
+    return SendAuthorization(
+        request_id=request_id,
+        authorized=True,
+        tracked=True,
+    )
 
 
 def cancel_request(
@@ -629,12 +922,39 @@ def cancel_request(
     sent: bool = False,
     reason: str = "cancelled",
 ) -> None:
-    update_request(
-        request_id,
-        status="cancelled_after_send" if sent else "cancelled_before_send",
-        error_code=reason,
-        finished=True,
-    )
+    if not request_id:
+        return
+    path = budget_path()
+    if not path.exists():
+        return
+    now = time.time()
+    conn = _connect(path)
+    try:
+        conn.execute("BEGIN IMMEDIATE")
+        _ensure_db(conn)
+        conn.execute(
+            """UPDATE model_request_events
+               SET status = CASE
+                       WHEN sent_at IS NOT NULL OR status = 'sent'
+                       THEN 'cancelled_after_send'
+                       ELSE 'cancelled_before_send'
+                   END,
+                   finished_at = COALESCE(finished_at, ?),
+                   error_code = COALESCE(error_code, ?)
+               WHERE request_id = ?
+                 AND status NOT IN (
+                     'success', 'usage_unknown', 'usage_estimated',
+                     'cancelled_before_send', 'cancelled_after_send'
+                 )""",
+            (now, reason, request_id),
+        )
+        conn.execute("COMMIT")
+    except BaseException:
+        with suppress(Exception):
+            conn.execute("ROLLBACK")
+        raise
+    finally:
+        conn.close()
 
 
 def settle_usage(
@@ -649,43 +969,114 @@ def settle_usage(
     path = budget_path()
     if not path.exists():
         return
-    usage_known = any(
+    measured = any(
         record.get(key) is not None
         for key in ("prompt_tokens", "completion_tokens", "total_tokens")
-    ) and not bool(record.get("estimated"))
-    if status in {"completed", "success", "sent"}:
-        resolved_status = "success" if usage_known else "usage_unknown"
+    )
+    estimated = bool(record.get("estimated")) and measured
+    usage_known = measured and not estimated
+    if status in {"completed", "success", "sent", "streaming"}:
+        resolved_status = (
+            "success"
+            if usage_known
+            else ("usage_estimated" if estimated else "usage_unknown")
+        )
     else:
         resolved_status = status
+    token_values = (
+        (
+            record.get("prompt_tokens"),
+            record.get("completion_tokens"),
+            record.get("total_tokens"),
+        )
+        if usage_known
+        else (None, None, None)
+    )
+    estimated_values = (
+        (
+            record.get("prompt_tokens"),
+            record.get("completion_tokens"),
+            record.get("total_tokens"),
+        )
+        if estimated
+        else (None, None, None)
+    )
+    usage_source = (
+        "provider"
+        if usage_known
+        else ("estimated" if estimated else "unknown")
+    )
     conn = _connect(path)
     try:
         conn.execute("BEGIN IMMEDIATE")
         _ensure_db(conn)
         conn.execute(
             """UPDATE model_request_events SET
-               status = ?, finished_at = COALESCE(finished_at, ?),
-               prompt_tokens = COALESCE(?, prompt_tokens),
-               completion_tokens = COALESCE(?, completion_tokens),
-               total_tokens = COALESCE(?, total_tokens),
+               status = CASE
+                   WHEN ? = 'usage_unknown'
+                        AND status IN ('success', 'usage_estimated')
+                   THEN status
+                   ELSE ?
+               END,
+               finished_at = COALESCE(finished_at, ?),
+               prompt_tokens = CASE
+                   WHEN ? = 1 AND prompt_tokens IS NULL THEN ?
+                   ELSE prompt_tokens END,
+               completion_tokens = CASE
+                   WHEN ? = 1 AND completion_tokens IS NULL THEN ?
+                   ELSE completion_tokens END,
+               total_tokens = CASE
+                   WHEN ? = 1 AND total_tokens IS NULL THEN ?
+                   ELSE total_tokens END,
+               estimated_prompt_tokens = CASE
+                   WHEN ? = 1 AND COALESCE(usage_source, '') != 'provider'
+                        AND estimated_prompt_tokens IS NULL THEN ?
+                   ELSE estimated_prompt_tokens END,
+               estimated_completion_tokens = CASE
+                   WHEN ? = 1 AND COALESCE(usage_source, '') != 'provider'
+                        AND estimated_completion_tokens IS NULL THEN ?
+                   ELSE estimated_completion_tokens END,
+               estimated_total_tokens = CASE
+                   WHEN ? = 1 AND COALESCE(usage_source, '') != 'provider'
+                        AND estimated_total_tokens IS NULL THEN ?
+                   ELSE estimated_total_tokens END,
                cache_read_input_tokens = COALESCE(?, cache_read_input_tokens),
                cache_creation_input_tokens = COALESCE(?, cache_creation_input_tokens),
                reasoning_tokens = COALESCE(?, reasoning_tokens),
                duration_seconds = COALESCE(?, duration_seconds),
-               usage_source = COALESCE(?, usage_source),
-               estimated = COALESCE(?, estimated)
+               usage_source = CASE
+                   WHEN usage_source = 'provider' THEN 'provider'
+                   WHEN ? = 'provider' THEN 'provider'
+                   ELSE COALESCE(usage_source, ?)
+               END,
+               estimated = CASE
+                   WHEN usage_source = 'provider' THEN 0
+                   ELSE COALESCE(estimated, ?)
+               END
                WHERE request_id = ?""",
             (
                 resolved_status,
+                resolved_status,
                 time.time(),
-                record.get("prompt_tokens"),
-                record.get("completion_tokens"),
-                record.get("total_tokens"),
+                1 if usage_known else 0,
+                token_values[0],
+                1 if usage_known else 0,
+                token_values[1],
+                1 if usage_known else 0,
+                token_values[2],
+                1 if estimated else 0,
+                estimated_values[0],
+                1 if estimated else 0,
+                estimated_values[1],
+                1 if estimated else 0,
+                estimated_values[2],
                 record.get("cache_read_input_tokens"),
                 record.get("cache_creation_input_tokens"),
                 record.get("reasoning_tokens"),
                 record.get("duration_seconds"),
-                record.get("usage_source") or ("estimated" if record.get("estimated") else "provider"),
-                int(bool(record.get("estimated"))),
+                usage_source,
+                usage_source,
+                int(estimated),
                 request_id,
             ),
         )
@@ -727,94 +1118,83 @@ def budget_status(
 ) -> dict[str, Any]:
     context = context or build_model_call_context()
     config = load_budget_config()
+    mode = ModelRuntimeMode(context.runtime_mode)
+    authorized = live_test_authorized()
     path = budget_path()
     scopes: dict[str, Any] = {}
+    limits = {
+        "llm": config.llm_max_calls,
+        "embedding": config.embedding_max_calls,
+        "task": config.task_max_calls,
+        "session": config.session_max_calls,
+        "global": config.global_max_calls,
+        "test_run": config.test_run_max_calls if context.test_run_id else None,
+        "live": config.live_max_calls if mode is ModelRuntimeMode.LIVE_TEST else None,
+    }
+    usage_counts = {scope: 0 for scope in limits}
     if path.exists():
         conn = _connect(path)
         try:
             _ensure_db(conn)
-            for scope, limit in (
-                (
-                    "llm",
-                    config.llm_max_calls,
-                ),
-                (
-                    "embedding",
-                    config.embedding_max_calls,
-                ),
-                ("task", config.task_max_calls),
-                ("session", config.session_max_calls),
-                ("global", config.global_max_calls),
-                (
-                    "test_run",
-                    config.test_run_max_calls if context.test_mode else None,
-                ),
-                (
-                    "live",
-                    config.live_max_calls if not context.test_mode else None,
-                ),
-            ):
+            _reclaim_expired(
+                conn,
+                now=time.time(),
+                ttl_seconds=config.reservation_ttl_seconds,
+            )
+            for scope in limits:
                 count_scope = "service" if scope in {"llm", "embedding"} else scope
                 scoped_context = (
                     replace(context, service_type=scope)
                     if scope in {"llm", "embedding"}
                     else context
                 )
-                used = _count_requested_scope(conn, count_scope, scoped_context)
-                scopes[scope] = {
-                    "limit": limit,
-                    "used": used,
-                    "remaining": None if limit is None else max(0, limit - used),
-                    "exhausted": limit is not None and used >= limit,
-                }
+                usage_counts[scope] = _count_requested_scope(
+                    conn,
+                    count_scope,
+                    scoped_context,
+                )
         finally:
             conn.close()
-    else:
-        for scope in ("llm", "embedding", "task", "session", "global", "test_run", "live"):
-            scopes[scope] = {
-                "limit": None,
-                "used": 0,
-                "remaining": None,
-                "exhausted": False,
-            }
+    for scope, limit in limits.items():
+        used = usage_counts[scope]
+        enforced = (
+            mode is ModelRuntimeMode.LIVE_TEST
+            if scope == "live"
+            else config.enabled
+        )
+        scopes[scope] = {
+            "limit": limit,
+            "used": used,
+            "remaining": None if limit is None else max(0, limit - used),
+            "exhausted": limit is not None and used >= limit,
+            "enforced": enforced,
+        }
+    mode_blocked = False
+    mode_reason = ""
+    if mode is ModelRuntimeMode.LIVE_TEST:
+        if not authorized:
+            mode_blocked = True
+            mode_reason = "live_test_not_authorized"
+        elif config.live_max_calls is None:
+            mode_blocked = True
+            mode_reason = "live_test_budget_required"
     return {
-        "enabled": config.enabled,
+        "enabled": config.enabled or mode is ModelRuntimeMode.LIVE_TEST,
+        "configured_enabled": config.enabled,
+        "runtime_mode": mode.value,
+        "live_test_authorized": authorized,
+        "mode_blocked": mode_blocked,
+        "mode_blocked_reason": mode_reason,
         "test_mode": context.test_mode,
-        "live_enabled": config.live_enabled,
+        "test_run_id": context.test_run_id,
         "scope": {
             "owner_id": context.owner_id,
             "session_id": context.session_id,
             "task_id": context.task_id,
+            "global": "current account usage.sqlite3 (not the whole deployment)",
         },
         "scopes": scopes,
     }
-
-
-def _governed_request_sync(
-    request: httpx.Request,
-    send: Any,
-    *,
-    span: RequestSpan | None,
-) -> httpx.Response:
-    reservation = reserve_request(span=span)
-    try:
-        mark_request_sent(reservation.request_id)
-        response = send(request)
-        update_request(
-            reservation.request_id,
-            status="success" if response.status_code < 400 else "failed",
-            http_status=response.status_code,
-            error_code=None if response.status_code < 400 else f"http_{response.status_code}",
-            finished=True,
-        )
-        return response
-    except BaseException as exc:
-        cancel_request(
-            reservation.request_id,
-            sent=True,
-            reason=type(exc).__name__,
-        )
-        raise
 
 
 class GovernedAsyncTransport(httpx.AsyncBaseTransport):
@@ -824,12 +1204,34 @@ class GovernedAsyncTransport(httpx.AsyncBaseTransport):
         self._transport = transport
 
     async def handle_async_request(self, request: httpx.Request) -> httpx.Response:
+        if _is_exempt_metadata_request(request):
+            return await self._transport.handle_async_request(request)
         context = _current_context.get()
-        if context is None or request.method.upper() == "GET":
+        mode = ModelRuntimeMode(
+            context.runtime_mode if context is not None else model_runtime_mode().value
+        )
+        if (
+            mode is ModelRuntimeMode.OFFLINE_TEST
+            and not is_local_model_target(request.url)
+        ):
+            raise ModelBudgetExceeded(
+                "OFFLINE_TEST refused a non-loopback model target.",
+                reason="offline_external_model_blocked",
+                limit=0,
+                used=0,
+                service_type=context.service_type if context is not None else "model",
+            )
+        config = load_budget_config()
+        if context is None:
+            if config.enabled or mode is not ModelRuntimeMode.NORMAL:
+                raise ModelBudgetContextMissing()
             return await self._transport.handle_async_request(request)
         reservation = reserve_request()
         try:
-            mark_request_sent(reservation.request_id)
+            mark_request_sent(
+                reservation.request_id,
+                tracked=reservation.tracked,
+            )
             response = await self._transport.handle_async_request(request)
             update_request(
                 reservation.request_id,
@@ -860,10 +1262,29 @@ def governed_async_client(
     **kwargs: Any,
 ) -> httpx.AsyncClient:
     client = httpx.AsyncClient(timeout=timeout, verify=verify, **kwargs)
+    _govern_client_transports(client)
+    return client
+
+
+def _govern_client_transports(client: httpx.AsyncClient) -> None:
+    """Wrap the root transport and every mounted proxy/custom transport.
+
+    HTTPX 0.28.1 chooses a transport from ``_mounts`` after URL matching.
+    Wrapping only ``client._transport`` leaves explicit proxies, environment
+    proxies and custom mounts outside the send boundary. These are the private
+    fields covered by the installed-version regression tests; public proxy and
+    ``trust_env`` behavior remains unchanged.
+    """
     transport = getattr(client, "_transport", None)
     if transport is not None and not isinstance(transport, GovernedAsyncTransport):
         client._transport = GovernedAsyncTransport(transport)
-    return client
+    mounts = getattr(client, "_mounts", None)
+    if isinstance(mounts, dict):
+        for pattern, mounted in list(mounts.items()):
+            if mounted is not None and not isinstance(
+                mounted, GovernedAsyncTransport
+            ):
+                mounts[pattern] = GovernedAsyncTransport(mounted)
 
 
 def governed_openai_http_client_kwargs(
@@ -886,12 +1307,23 @@ async def governed_external_call(
     model_id: str,
     service_type: str = "llm",
     source: str = "external-runtime",
+    result_is_success: Any = None,
 ) -> Any:
     """Guard a provider SDK/subprocess whose internal sends are opaque.
 
-    This counts the one observable invocation. Providers with native transports
-    use ``GovernedAsyncTransport`` instead and get one reservation per send.
+    This counts one observable invocation. It is invocation-level governance:
+    hidden retries or sends inside the SDK are not observable. Providers with
+    native transports use ``GovernedAsyncTransport`` and get one reservation
+    per actual HTTP send.
     """
+    if model_runtime_mode() is ModelRuntimeMode.OFFLINE_TEST:
+        raise ModelBudgetExceeded(
+            "OFFLINE_TEST does not permit opaque external SDK or CLI invocation.",
+            reason="offline_external_model_blocked",
+            limit=0,
+            used=0,
+            service_type=service_type,
+        )
     with model_call_scope(
         provider_id=provider_id,
         model_id=model_id,
@@ -900,9 +1332,22 @@ async def governed_external_call(
     ):
         reservation = reserve_request()
         try:
-            mark_request_sent(reservation.request_id)
+            mark_request_sent(
+                reservation.request_id,
+                tracked=reservation.tracked,
+            )
             result = await call()
-            update_request(reservation.request_id, status="success", finished=True)
+            successful = (
+                True
+                if result_is_success is None
+                else bool(result_is_success(result))
+            )
+            update_request(
+                reservation.request_id,
+                status="success" if successful else "failed",
+                error_code=None if successful else "provider_result_error",
+                finished=True,
+            )
             return result
         except BaseException as exc:
             cancel_request(
@@ -923,6 +1368,14 @@ async def governed_external_context(
     source: str = "external-runtime",
 ):
     """Guard an SDK context manager whose HTTP stack cannot be injected."""
+    if model_runtime_mode() is ModelRuntimeMode.OFFLINE_TEST:
+        raise ModelBudgetExceeded(
+            "OFFLINE_TEST does not permit opaque external SDK or CLI invocation.",
+            reason="offline_external_model_blocked",
+            limit=0,
+            used=0,
+            service_type=service_type,
+        )
     with model_call_scope(
         provider_id=provider_id,
         model_id=model_id,
@@ -931,7 +1384,10 @@ async def governed_external_context(
     ):
         reservation = reserve_request()
         try:
-            mark_request_sent(reservation.request_id)
+            mark_request_sent(
+                reservation.request_id,
+                tracked=reservation.tracked,
+            )
             async with factory() as value:
                 yield value
             update_request(reservation.request_id, status="success", finished=True)
@@ -948,8 +1404,12 @@ __all__ = [
     "BudgetConfig",
     "GovernedAsyncTransport",
     "ModelBudgetExceeded",
+    "ModelBudgetContextMissing",
+    "ModelBudgetReservationError",
     "ModelCallContext",
+    "ModelRuntimeMode",
     "RequestSpan",
+    "SendAuthorization",
     "budget_path",
     "budget_exceeded_from",
     "budget_status",
@@ -957,14 +1417,18 @@ __all__ = [
     "cancel_request",
     "current_model_call_context",
     "current_request_span",
+    "current_test_run_id",
     "governed_async_client",
     "governed_external_call",
     "governed_external_context",
     "governed_openai_http_client_kwargs",
     "load_budget_config",
+    "live_test_authorized",
     "mark_request_sent",
     "mark_span_retry",
     "model_call_scope",
+    "model_runtime_mode",
+    "model_test_run_scope",
     "request_records",
     "reserve_request",
     "settle_usage",

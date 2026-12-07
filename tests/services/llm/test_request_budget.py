@@ -5,6 +5,7 @@ from contextlib import contextmanager
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import json
 import threading
+import time
 
 import pytest
 
@@ -91,6 +92,8 @@ def local_model_server(*, status: int = 200):
 def budget(monkeypatch, tmp_path):
     monkeypatch.setenv("NO_PROXY", "127.0.0.1,localhost")
     monkeypatch.setenv("no_proxy", "127.0.0.1,localhost")
+    monkeypatch.setenv("DEEPTUTOR_MODEL_RUNTIME_MODE", "offline_test")
+    monkeypatch.setenv("DEEPTUTOR_MODEL_TEST_RUN_ID", "pytest-request-budget")
     monkeypatch.setattr(
         request_budget,
         "load_budget_config",
@@ -285,3 +288,43 @@ def test_invalid_budget_configuration_is_rejected(tmp_path):
         service.save_model_budget({"enabled": True, "llm_max_calls": -1})
     with pytest.raises(ValueError):
         service.save_model_budget({"enabled": True, "embedding_max_calls": "many"})
+
+
+def test_sent_interrupted_request_keeps_its_budget_slot(budget, monkeypatch):
+    """Final business status is mutable; the send fact must stay consumed."""
+    set_limits(monkeypatch, llm_max_calls=1, global_max_calls=10)
+    with request_budget.model_call_scope(
+        provider_id="openai",
+        model_id="m",
+        service_type="llm",
+    ):
+        first = request_budget.reserve_request()
+        request_budget.mark_request_sent(first.request_id)
+        request_budget.settle_usage(first.request_id, {}, status="interrupted")
+
+        with pytest.raises(request_budget.ModelBudgetExceeded):
+            request_budget.reserve_request()
+
+
+def test_expired_reservation_cannot_be_authorized_for_send(budget, monkeypatch):
+    """Reclamation and send authorization must be one atomic state decision."""
+    set_limits(monkeypatch, llm_max_calls=1, global_max_calls=10)
+    with request_budget.model_call_scope(
+        provider_id="openai",
+        model_id="m",
+        service_type="llm",
+    ):
+        old = request_budget.reserve_request()
+        conn = request_budget._connect(budget)
+        try:
+            conn.execute(
+                "UPDATE model_request_events SET reserved_at = ? WHERE request_id = ?",
+                (time.time() - 60, old.request_id),
+            )
+        finally:
+            conn.close()
+
+        current = request_budget.reserve_request()
+        with pytest.raises(request_budget.ModelBudgetReservationError):
+            request_budget.mark_request_sent(old.request_id)
+        request_budget.mark_request_sent(current.request_id)

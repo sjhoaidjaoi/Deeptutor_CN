@@ -114,6 +114,12 @@ class ConfigTestRunner:
         return True
 
     def _run_sync(self, run: TestRun, catalog: dict[str, Any]) -> None:
+        from deeptutor.services.llm.request_budget import model_test_run_scope
+
+        with model_test_run_scope(run.id):
+            self._run_sync_scoped(run, catalog)
+
+    def _run_sync_scoped(self, run: TestRun, catalog: dict[str, Any]) -> None:
         try:
             service = run.service
             profile = get_model_catalog_service().get_active_profile(catalog, service)
