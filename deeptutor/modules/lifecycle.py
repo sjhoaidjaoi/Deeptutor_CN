@@ -268,6 +268,9 @@ def _pip(argv: list[str]) -> str:
             text=True,
             start_new_session=os.name != "nt",
         )
+        from deeptutor.runtime.process import bind_process_tree
+
+        bind_process_tree(process)
         try:
             stdout, stderr = process.communicate(timeout=900)
         except BaseException:
@@ -276,6 +279,10 @@ def _pip(argv: list[str]) -> str:
             kill_process_tree(process.pid)
             process.communicate()
             raise
+        else:
+            from deeptutor.runtime.process import release_process_tree
+
+            release_process_tree(process.pid)
     except OSError as exc:
         raise ModuleLifecycleError(str(exc)) from exc
     if process.returncode:

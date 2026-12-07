@@ -41,6 +41,10 @@ from deeptutor.services.subagent.types import (
 )
 
 _FIXTURE = Path(__file__).resolve().parents[1] / "fixtures" / "acp_fake_host.py"
+# The uv venv launcher on Windows keeps a parent process alive with the same
+# inherited pipe handles. ACP EOF semantics must be tested against the actual
+# interpreter process, not that launcher wrapper.
+_FIXTURE_PYTHON = getattr(sys, "_base_executable", sys.executable)
 _QUESTION = "Is four the answer?"
 
 # Every test here is async (detect/consult are coroutines); run them all on the
@@ -431,7 +435,7 @@ class _RealProcessAgent:
 
 
 def _host_argv(scenario: str) -> list[str]:
-    return [sys.executable, str(_FIXTURE), scenario]
+    return [_FIXTURE_PYTHON, str(_FIXTURE), scenario]
 
 
 async def _consult_memory(scenario: str, monkeypatch, **kwargs):

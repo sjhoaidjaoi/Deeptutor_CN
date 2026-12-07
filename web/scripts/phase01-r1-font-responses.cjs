@@ -35,7 +35,18 @@ function responses(build) {
   return output;
 }
 
-module.exports = responses(".next-deeptutor") || responses(".next");
+const cachedBuilds = [".next-deeptutor", ".next"];
+const distRoot = path.join(web, "dist");
+if (existsSync(distRoot)) {
+  cachedBuilds.push(
+    ...readdirSync(distRoot, { withFileTypes: true })
+      .filter((entry) => entry.isDirectory())
+      .map((entry) => path.join("dist", entry.name))
+      .sort()
+      .reverse(),
+  );
+}
+module.exports = cachedBuilds.map(responses).find(Boolean);
 if (!module.exports) {
   throw new Error("Offline production build requires a local build cache with both Geist and Lora font assets");
 }

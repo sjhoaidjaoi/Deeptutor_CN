@@ -91,6 +91,16 @@ def run(args):
                     phases[when][label] = phases[when].get(label, 0) + 1
             summary.update(collected=len(cases["collected"]), nodes_executed=len(cases["cases"]),
                            phases=phases, subtests=cases["subtests"], collection_errors=cases["collection_errors"])
+            summary["collection_skips"] = cases.get("collection_skips", [])
+            final_statuses = {"passed": 0, "failed": 0, "skipped": 0}
+            for row in cases["cases"].values():
+                if any(phase.get("outcome") == "failed" for phase in row.values()):
+                    final_statuses["failed"] += 1
+                elif any(phase.get("outcome") == "skipped" for phase in row.values()):
+                    final_statuses["skipped"] += 1
+                else:
+                    final_statuses["passed"] += 1
+            summary["unique_final"] = final_statuses
         result["steps"].append(summary)
         output.write_text(json.dumps(result, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
         print(json.dumps(summary, ensure_ascii=False), flush=True)

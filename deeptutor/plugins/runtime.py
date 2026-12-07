@@ -145,6 +145,9 @@ class _WorkerClient:
             start_new_session=os.name != "nt",
             limit=1024 * 1024,
         )
+        from deeptutor.runtime.process import bind_process_tree
+
+        bind_process_tree(process)
         stderr = bytearray()
 
         async def drain_errors():
@@ -748,6 +751,9 @@ def _run_worker(argv, *, input, env, cwd):
         cwd=cwd,
         start_new_session=os.name != "nt",
     )
+    from deeptutor.runtime.process import bind_process_tree
+
+    bind_process_tree(process)
     buffers = {"stdout": bytearray(), "stderr": bytearray()}
     overflow = threading.Event()
 
@@ -805,6 +811,9 @@ def _run_worker(argv, *, input, env, cwd):
             stop()
     if overflow.is_set() or any(thread.is_alive() for thread in threads):
         raise PluginRuntimeError("Plugin worker exceeded its output/process budget.")
+    from deeptutor.runtime.process import release_process_tree
+
+    release_process_tree(process.pid)
     return SimpleNamespace(
         returncode=process.returncode,
         stdout=buffers["stdout"].decode("utf-8", "replace"),

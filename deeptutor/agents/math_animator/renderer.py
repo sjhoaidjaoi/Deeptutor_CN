@@ -174,6 +174,9 @@ class ManimRenderService:
             stderr=subprocess.PIPE,
             start_new_session=os.name != "nt",
         )
+        from deeptutor.runtime.process import bind_process_tree
+
+        bind_process_tree(process)
 
         _SENTINEL = None
         queue: asyncio.Queue[tuple[str, str] | None] = asyncio.Queue()
@@ -213,6 +216,9 @@ class ManimRenderService:
             await asyncio.to_thread(kill_process_tree, process.pid)
             await asyncio.to_thread(process.wait)
             raise
+        from deeptutor.runtime.process import release_process_tree
+
+        release_process_tree(process.pid)
         await self._emit_progress(f"Manim process finished with exit code {return_code}.", raw=True)
         if return_code != 0:
             detail = trim_error_message(

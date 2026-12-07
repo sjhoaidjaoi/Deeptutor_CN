@@ -10,6 +10,143 @@ import time
 from typing import Literal
 
 
+_WINDOWS_JOBS: dict[int, int] = {}
+
+
+def bind_process_tree(process: object) -> bool:
+    """Bind a just-started Windows process to an owned kill-on-close Job.
+
+    A PID-only snapshot cannot identify grandchildren after Windows reparents
+    them on parent exit. The Job retains that ownership in the kernel. Callers
+    should invoke this immediately after ``Popen`` returns and before waiting.
+    """
+    if sys.platform != "win32":
+        return False
+    pid = getattr(process, "pid", None)
+    if type(pid) is not int or pid <= 0:
+        return False
+    existing = _WINDOWS_JOBS.pop(pid, None)
+    if existing:
+        _close_windows_handle(existing)
+    try:
+        import ctypes
+        from ctypes import wintypes
+
+        win_dll = getattr(ctypes, "WinDLL", None)
+        if win_dll is None:
+            return False
+        kernel32 = win_dll("kernel32", use_last_error=True)
+        kernel32.CreateJobObjectW.argtypes = (ctypes.c_void_p, wintypes.LPCWSTR)
+        kernel32.CreateJobObjectW.restype = ctypes.c_void_p
+        kernel32.SetInformationJobObject.argtypes = (
+            ctypes.c_void_p,
+            ctypes.c_int,
+            ctypes.c_void_p,
+            wintypes.DWORD,
+        )
+        kernel32.SetInformationJobObject.restype = wintypes.BOOL
+        kernel32.OpenProcess.argtypes = (
+            wintypes.DWORD,
+            wintypes.BOOL,
+            wintypes.DWORD,
+        )
+        kernel32.OpenProcess.restype = ctypes.c_void_p
+        kernel32.AssignProcessToJobObject.argtypes = (ctypes.c_void_p, ctypes.c_void_p)
+        kernel32.AssignProcessToJobObject.restype = wintypes.BOOL
+        kernel32.CloseHandle.argtypes = (ctypes.c_void_p,)
+        kernel32.CloseHandle.restype = wintypes.BOOL
+
+        class IoCounters(ctypes.Structure):
+            _fields_ = [
+                ("ReadOperationCount", ctypes.c_ulonglong),
+                ("WriteOperationCount", ctypes.c_ulonglong),
+                ("OtherOperationCount", ctypes.c_ulonglong),
+                ("ReadTransferCount", ctypes.c_ulonglong),
+                ("WriteTransferCount", ctypes.c_ulonglong),
+                ("OtherTransferCount", ctypes.c_ulonglong),
+            ]
+
+        class BasicLimitInformation(ctypes.Structure):
+            _fields_ = [
+                ("PerProcessUserTimeLimit", ctypes.c_longlong),
+                ("PerJobUserTimeLimit", ctypes.c_longlong),
+                ("LimitFlags", wintypes.DWORD),
+                ("MinimumWorkingSetSize", ctypes.c_size_t),
+                ("MaximumWorkingSetSize", ctypes.c_size_t),
+                ("ActiveProcessLimit", wintypes.DWORD),
+                ("Affinity", ctypes.c_size_t),
+                ("PriorityClass", wintypes.DWORD),
+                ("SchedulingClass", wintypes.DWORD),
+            ]
+
+        class ExtendedLimitInformation(ctypes.Structure):
+            _fields_ = [
+                ("BasicLimitInformation", BasicLimitInformation),
+                ("IoInfo", IoCounters),
+                ("ProcessMemoryLimit", ctypes.c_size_t),
+                ("JobMemoryLimit", ctypes.c_size_t),
+                ("PeakProcessMemoryUsed", ctypes.c_size_t),
+                ("PeakJobMemoryUsed", ctypes.c_size_t),
+            ]
+
+        job = kernel32.CreateJobObjectW(None, None)
+        if not job:
+            return False
+        try:
+            limits = ExtendedLimitInformation()
+            limits.BasicLimitInformation.LimitFlags = 0x00002000  # KILL_ON_JOB_CLOSE
+            if not kernel32.SetInformationJobObject(
+                job, 9, ctypes.byref(limits), ctypes.sizeof(limits)
+            ):
+                return False
+            process_set_quota = 0x0100
+            process_terminate = 0x0001
+            process_handle = kernel32.OpenProcess(
+                process_set_quota | process_terminate, False, pid
+            )
+            if not process_handle:
+                return False
+            try:
+                if not kernel32.AssignProcessToJobObject(job, process_handle):
+                    return False
+            finally:
+                kernel32.CloseHandle(process_handle)
+            _WINDOWS_JOBS[pid] = int(job)
+            return True
+        finally:
+            if pid not in _WINDOWS_JOBS:
+                kernel32.CloseHandle(job)
+    except (AttributeError, ImportError, OSError, ValueError):
+        return False
+
+
+def _close_windows_handle(handle: int) -> None:
+    try:
+        import ctypes
+        from ctypes import wintypes
+
+        win_dll = getattr(ctypes, "WinDLL", None)
+        if win_dll is None:
+            return
+        kernel32 = win_dll("kernel32", use_last_error=True)
+        kernel32.CloseHandle.argtypes = (ctypes.c_void_p,)
+        kernel32.CloseHandle.restype = wintypes.BOOL
+        kernel32.CloseHandle(handle)
+    except (AttributeError, ImportError, OSError):
+        return
+
+
+def release_process_tree(pid: int) -> None:
+    """Release a completed process's Job handle without touching live processes."""
+    if sys.platform != "win32" or type(pid) is not int:
+        return
+    job = _WINDOWS_JOBS.get(pid)
+    if not job or _windows_probe_liveness(pid) != "dead":
+        return
+    _WINDOWS_JOBS.pop(pid, None)
+    _close_windows_handle(job)
+
+
 def kill_process_tree(pid: int) -> None:
     """Kill an owned child (started in a new POSIX session) and its helpers.
 
@@ -31,29 +168,195 @@ def kill_process_tree(pid: int) -> None:
                     raise
                 time.sleep(0.01)
         return
-    # Fixed Windows utility and argument list; no shell or caller-supplied executable.
-    result = subprocess.run(  # nosec B607
-        ["taskkill", "/PID", str(pid), "/T", "/F"],
-        stdout=subprocess.DEVNULL,
-        stderr=subprocess.DEVNULL,
-        timeout=10,
-        check=False,
-        creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
-    )
-    if result.returncode not in (0, 128):
-        # A restricted token can be allowed to terminate its direct child but
-        # not enumerate the whole tree through taskkill. Fall back to the
-        # owned process itself, then verify that it is actually gone. Never
-        # report cleanup success based only on a failed utility's exit code.
+    if type(pid) is not int or pid <= 0 or pid > 0xFFFFFFFF:
+        return
+    descendants = _windows_tree_depths(pid)
+    job = _WINDOWS_JOBS.pop(pid, None)
+    if job:
         try:
-            os.kill(pid, signal.SIGTERM)
-        except OSError:
-            pass
-        for _ in range(40):
-            if not _is_windows_process_alive(pid):
+            import ctypes
+            from ctypes import wintypes
+
+            win_dll = getattr(ctypes, "WinDLL", None)
+            if win_dll is not None:
+                kernel32 = win_dll("kernel32", use_last_error=True)
+                kernel32.TerminateJobObject.argtypes = (ctypes.c_void_p, wintypes.UINT)
+                kernel32.TerminateJobObject.restype = wintypes.BOOL
+                kernel32.TerminateJobObject(job, 1)
+        finally:
+            # KILL_ON_JOB_CLOSE also covers a failed terminate call.
+            _close_windows_handle(job)
+    # Fixed Windows utility and argument list; no shell or caller-supplied executable.
+    taskkill_result: int | str
+    try:
+        result = subprocess.run(  # nosec B607
+            ["taskkill", "/PID", str(pid), "/T", "/F"],
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL,
+            timeout=10,
+            check=False,
+            creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
+        )
+        taskkill_result = result.returncode
+    except (OSError, subprocess.TimeoutExpired) as exc:
+        taskkill_result = type(exc).__name__
+
+    # taskkill can return success without terminating every descendant when the
+    # caller runs under a restricted token. It also reports "not found" when the
+    # direct parent has exited while its children still hold inherited handles.
+    # Keep the pre-kill tree, take one post-kill snapshot, and verify every PID.
+    for target, depth in _windows_tree_depths(pid).items():
+        descendants[target] = max(depth, descendants.get(target, depth))
+    targets = set(descendants)
+    survivors = [
+        target
+        for target in targets
+        if _windows_probe_liveness(target) == "alive"
+    ]
+    if _windows_probe_liveness(pid) == "alive":
+        survivors.append(pid)
+    if not survivors:
+        return
+
+    # Terminate leaves first so they cannot create replacements while their
+    # parents are still running. The root is always last.
+    for target in sorted(survivors, key=lambda item: descendants.get(item, 0), reverse=True):
+        _terminate_windows_pid(target)
+    deadline = time.monotonic() + 3
+    while time.monotonic() < deadline:
+        remaining = [
+            target
+            for target in set(survivors) | {pid}
+            if _windows_probe_liveness(target) != "dead"
+        ]
+        if not remaining:
+            return
+        time.sleep(0.02)
+    raise RuntimeError(
+        f"Could not terminate process tree {pid}: taskkill={taskkill_result}, "
+        f"remaining={remaining}"
+    )
+
+
+def _windows_process_table() -> dict[int, int]:
+    """Return ``pid -> parent pid`` without requiring psutil."""
+    try:
+        import ctypes
+        from ctypes import wintypes
+
+        win_dll = getattr(ctypes, "WinDLL", None)
+        if win_dll is None:
+            return {}
+        kernel32 = win_dll("kernel32", use_last_error=True)
+        kernel32.CreateToolhelp32Snapshot.argtypes = (wintypes.DWORD, wintypes.DWORD)
+        kernel32.CreateToolhelp32Snapshot.restype = ctypes.c_void_p
+        kernel32.Process32FirstW.argtypes = (
+            ctypes.c_void_p,
+            ctypes.c_void_p,
+        )
+        kernel32.Process32FirstW.restype = wintypes.BOOL
+        kernel32.Process32NextW.argtypes = (
+            ctypes.c_void_p,
+            ctypes.c_void_p,
+        )
+        kernel32.Process32NextW.restype = wintypes.BOOL
+        kernel32.CloseHandle.argtypes = (ctypes.c_void_p,)
+        kernel32.CloseHandle.restype = wintypes.BOOL
+
+        class ProcessEntry32W(ctypes.Structure):
+            _fields_ = [
+                ("dwSize", wintypes.DWORD),
+                ("cntUsage", wintypes.DWORD),
+                ("th32ProcessID", wintypes.DWORD),
+                ("th32DefaultHeapID", ctypes.c_size_t),
+                ("th32ModuleID", wintypes.DWORD),
+                ("cntThreads", wintypes.DWORD),
+                ("th32ParentProcessID", wintypes.DWORD),
+                ("pcPriClassBase", wintypes.LONG),
+                ("dwFlags", wintypes.DWORD),
+                ("szExeFile", wintypes.WCHAR * 260),
+            ]
+
+        snapshot = kernel32.CreateToolhelp32Snapshot(0x00000002, 0)
+        invalid_handle = ctypes.c_void_p(-1).value
+        if not snapshot or snapshot == invalid_handle:
+            return {}
+        table: dict[int, int] = {}
+        try:
+            entry = ProcessEntry32W()
+            entry.dwSize = ctypes.sizeof(entry)
+            found = kernel32.Process32FirstW(snapshot, ctypes.byref(entry))
+            while found:
+                table[int(entry.th32ProcessID)] = int(entry.th32ParentProcessID)
+                found = kernel32.Process32NextW(snapshot, ctypes.byref(entry))
+        finally:
+            kernel32.CloseHandle(snapshot)
+        return table
+    except (AttributeError, ImportError, OSError):
+        return {}
+
+
+def _windows_descendant_pids(pid: int) -> set[int]:
+    """Find descendants even after their direct parent has exited."""
+    return set(_windows_tree_depths(pid))
+
+
+def _windows_tree_depths(pid: int) -> dict[int, int]:
+    """Map descendants to their depth below ``pid`` using a process snapshot."""
+    table = _windows_process_table()
+    if not table:
+        return {}
+    children: dict[int, list[int]] = {}
+    for child, parent in table.items():
+        children.setdefault(parent, []).append(child)
+    descendants: dict[int, int] = {}
+    pending = [(child, 1) for child in children.get(pid, ())]
+    while pending:
+        child, depth = pending.pop()
+        if child in descendants or child == pid:
+            continue
+        descendants[child] = depth
+        pending.extend((grandchild, depth + 1) for grandchild in children.get(child, ()))
+    return descendants
+
+
+def _terminate_windows_pid(pid: int) -> None:
+    try:
+        import ctypes
+        from ctypes import wintypes
+
+        win_dll = getattr(ctypes, "WinDLL", None)
+        if win_dll is None:
+            return
+        kernel32 = win_dll("kernel32", use_last_error=True)
+        kernel32.OpenProcess.argtypes = (
+            wintypes.DWORD,
+            wintypes.BOOL,
+            wintypes.DWORD,
+        )
+        kernel32.OpenProcess.restype = ctypes.c_void_p
+        kernel32.TerminateProcess.argtypes = (ctypes.c_void_p, wintypes.UINT)
+        kernel32.TerminateProcess.restype = wintypes.BOOL
+        kernel32.CloseHandle.argtypes = (ctypes.c_void_p,)
+        kernel32.CloseHandle.restype = wintypes.BOOL
+
+        process_terminate = 0x0001
+        handle = kernel32.OpenProcess(process_terminate, False, pid)
+        if not handle:
+            error = ctypes.get_last_error()
+            if _windows_probe_liveness(pid) == "dead":
                 return
-            time.sleep(0.05)
-        raise RuntimeError(f"Could not terminate process tree {pid}: {result.returncode}")
+            raise RuntimeError(f"Could not open process tree member {pid}: {error}")
+        try:
+            if not kernel32.TerminateProcess(handle, 1):
+                error = ctypes.get_last_error()
+                if _windows_probe_liveness(pid) == "dead":
+                    return
+                raise RuntimeError(f"Could not terminate process tree member {pid}: {error}")
+        finally:
+            kernel32.CloseHandle(handle)
+    except (AttributeError, ImportError, OSError) as exc:
+        raise RuntimeError(f"Windows process termination failed for {pid}") from exc
 
 
 def _is_windows_process_alive(pid: int) -> bool:
@@ -168,4 +471,10 @@ def probe_process_liveness(pid: int) -> Literal["alive", "dead", "unknown"]:
     return "alive"
 
 
-__all__ = ["is_process_alive", "kill_process_tree", "probe_process_liveness"]
+__all__ = [
+    "bind_process_tree",
+    "is_process_alive",
+    "kill_process_tree",
+    "probe_process_liveness",
+    "release_process_tree",
+]

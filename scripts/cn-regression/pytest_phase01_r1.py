@@ -15,6 +15,7 @@ class Evidence:
         self.collected = []
         self.results = {}
         self.collection_errors = []
+        self.collection_skips = []
         self.subtests = Counter()
 
     def pytest_sessionstart(self, session):
@@ -31,6 +32,15 @@ class Evidence:
     def pytest_collectreport(self, report):
         if report.failed:
             self.collection_errors.append(report.nodeid)
+        elif report.skipped:
+            reason = report.longrepr
+            if isinstance(reason, tuple) and len(reason) == 3:
+                source, line, text = reason
+                reason = f"{Path(source).name}:{line}: {text}"
+            self.collection_skips.append({
+                "nodeid": report.nodeid,
+                "reason": str(reason),
+            })
 
     def pytest_runtest_logreport(self, report):
         if getattr(report, "context", None) is not None:
@@ -49,6 +59,7 @@ class Evidence:
         self.output.write_text(json.dumps({
             "exit_code": int(exitstatus), "module_path": str(self.import_path),
             "collection_errors": self.collection_errors,
+            "collection_skips": self.collection_skips,
             "collected": self.collected, "cases": self.results, "subtests": self.subtests,
         }, ensure_ascii=False), encoding="utf-8")
 
