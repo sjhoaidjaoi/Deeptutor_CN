@@ -4,6 +4,11 @@ param(
 )
 
 $ErrorActionPreference = "Stop"
+$utf8 = New-Object System.Text.UTF8Encoding($false)
+[Console]::OutputEncoding = $utf8
+$OutputEncoding = $utf8
+$env:PYTHONUTF8 = "1"
+$env:PYTHONIOENCODING = "utf-8"
 $repo = Split-Path -Parent (Split-Path -Parent $PSScriptRoot)
 $python = Join-Path $repo ".venv\Scripts\python.exe"
 $preflight = Join-Path $PSScriptRoot "r3_preflight.py"
@@ -22,7 +27,16 @@ New-Item -ItemType Directory -Force -Path $output, $runRoot | Out-Null
 & $python $preflight --scratch $runRoot --json (Join-Path $output "environment-preflight.json") --require-offline
 if ($LASTEXITCODE -ne 0) {
     Write-Host "R3 preflight is BLOCKED. No security tests were started." -ForegroundColor Yellow
-    $preflightData = Get-Content -LiteralPath (Join-Path $output "environment-preflight.json") -Raw | ConvertFrom-Json
+    $preflightPath = Join-Path $output "environment-preflight.json"
+    try {
+        $preflightText = Get-Content -LiteralPath $preflightPath -Raw -Encoding UTF8
+        $preflightData = $preflightText | ConvertFrom-Json
+    }
+    catch {
+        Write-Host "Unable to parse the UTF-8 environment preflight JSON; keeping BLOCKED." -ForegroundColor Yellow
+        Write-Host "Preflight file: $preflightPath" -ForegroundColor Yellow
+        exit 3
+    }
     if ($preflightData.symlink_preflight_status -ne "PASS") {
         Write-Host "Required: enable Developer Mode so the real file, directory, and long-path symlink checks pass." -ForegroundColor Yellow
     }

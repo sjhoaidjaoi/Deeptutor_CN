@@ -183,27 +183,241 @@ def _loopback_probe() -> dict[str, object]:
     return records
 
 
+def _is_external_address(value: object) -> bool:
+    text = str(value or "").split("%", 1)[0]
+    try:
+        address = ipaddress.ip_address(text)
+    except ValueError:
+        return False
+    return not (
+        address.is_loopback
+        or address.is_link_local
+        or address.is_unspecified
+    )
+
+
+def _classify_network_state(payload: dict[str, object]) -> dict[str, object]:
+    """Classify live network paths without trusting stale Get-NetIPConfiguration."""
+    if payload.get("query_status") != "PASS":
+        return {
+            **payload,
+            "query_status": str(payload.get("query_status") or "UNKNOWN"),
+            "network_state_confirmed": False,
+            "active_external_interfaces": [],
+            "external_interfaces_absent": False,
+            "classification_reason": "network_query_failed",
+        }
+
+    adapters = payload.get("adapters") or []
+    interfaces = payload.get("ip_interfaces") or []
+    routes = payload.get("routes") or []
+    configs = payload.get("ip_configs") or []
+    if not all(isinstance(rows, list) for rows in (adapters, interfaces, routes, configs)):
+        return {
+            **payload,
+            "network_state_confirmed": False,
+            "active_external_interfaces": [],
+            "external_interfaces_absent": False,
+            "classification_reason": "invalid_network_payload",
+        }
+
+    adapter_by_index = {
+        int(item["interface_index"]): item
+        for item in adapters
+        if isinstance(item, dict) and "interface_index" in item
+    }
+    interface_by_index: dict[int, list[dict[str, object]]] = {}
+    uncertain: list[str] = []
+    for item in interfaces:
+        if not isinstance(item, dict) or "interface_index" not in item:
+            uncertain.append("ip_interface_missing_index")
+            continue
+        interface_by_index.setdefault(int(item["interface_index"]), []).append(item)
+
+    config_by_index = {
+        int(item["interface_index"]): item
+        for item in configs
+        if isinstance(item, dict) and "interface_index" in item
+    }
+    for index, rows in interface_by_index.items():
+        if index == 1:
+            continue
+        if index not in adapter_by_index and any(
+            str(item.get("connection_state") or "").lower() == "connected"
+            for item in rows
+        ):
+            uncertain.append(f"connected_ip_interface_without_adapter:{index}")
+
+    active: dict[int, dict[str, object]] = {}
+    for index, adapter in adapter_by_index.items():
+        status = str(adapter.get("status") or "").lower()
+        media = str(adapter.get("media_connection_state") or "").lower()
+        admin = str(adapter.get("admin_status") or "").lower()
+        if index == 1 or "loopback" in str(adapter.get("name") or "").lower():
+            continue
+        connected = status == "up" and media == "connected" and admin in {"up", ""}
+        if status == "up" and media not in {"connected", "disconnected"}:
+            uncertain.append(f"adapter_{index}_media_state_unknown:{media}")
+        if connected:
+            config = config_by_index.get(index, {})
+            addresses = [
+                address
+                for key in ("ipv4", "ipv6")
+                for address in (config.get(key) or [])
+                if _is_external_address(address)
+            ]
+            interface_states = interface_by_index.get(index, [])
+            if not interface_states or not any(
+                str(item.get("connection_state") or "").lower() == "connected"
+                for item in interface_states
+            ):
+                uncertain.append(f"adapter_{index}_ip_interface_not_confirmed")
+            active[index] = {
+                "name": str(adapter.get("name") or config.get("name") or index),
+                "interface_index": index,
+                "addresses": addresses,
+                "reasons": ["adapter_up_and_media_connected"],
+                "virtual": bool(adapter.get("virtual")),
+            }
+
+    for route in routes:
+        if not isinstance(route, dict):
+            uncertain.append("invalid_route")
+            continue
+        state = str(route.get("state") or "").lower()
+        if state not in {"alive", "0"}:
+            if state not in {"dead", "invalid", "1", "2"}:
+                uncertain.append(f"route_state_unknown:{state}")
+            continue
+        index = int(route.get("interface_index") or 0)
+        next_hop = str(route.get("next_hop") or "")
+        if index == 1 or not next_hop or not _is_external_address(next_hop):
+            continue
+        adapter = adapter_by_index.get(index)
+        if adapter is None:
+            uncertain.append(f"route_{index}_adapter_missing")
+            continue
+        status = str(adapter.get("status") or "").lower()
+        media = str(adapter.get("media_connection_state") or "").lower()
+        if status != "up" or media != "connected":
+            uncertain.append(f"route_{index}_adapter_not_connected")
+            continue
+        record = active.setdefault(
+            index,
+            {
+                "name": str(adapter.get("name") or route.get("name") or index),
+                "interface_index": index,
+                "addresses": [],
+                "reasons": [],
+                "virtual": bool(adapter.get("virtual")),
+            },
+        )
+        reasons = record["reasons"]
+        assert isinstance(reasons, list)
+        if "alive_external_default_route" not in reasons:
+            reasons.append("alive_external_default_route")
+
+    up_adapters = [
+        item
+        for item in adapters
+        if isinstance(item, dict) and str(item.get("status") or "").lower() == "up"
+    ]
+    default_gateway_configs = [
+        item
+        for item in configs
+        if isinstance(item, dict)
+        and (
+            any(_is_external_address(value) for value in (item.get("ipv4_gateway") or []))
+            or any(_is_external_address(value) for value in (item.get("ipv6_gateway") or []))
+        )
+    ]
+    return {
+        **payload,
+        "query_status": "PASS",
+        "up_adapters": up_adapters,
+        "default_gateway_configs": default_gateway_configs,
+        "network_state_confirmed": not uncertain,
+        "active_external_interfaces": list(active.values()),
+        "external_interfaces_absent": not active and not uncertain,
+        "uncertain_observations": uncertain,
+        "classification_reason": (
+            "no_active_external_path"
+            if not active and not uncertain
+            else "active_or_uncertain_external_path"
+        ),
+    }
+
+
 def _adapter_state() -> dict[str, object]:
     script = r"""
-$adapters = @(Get-NetAdapter -ErrorAction SilentlyContinue | Where-Object Status -eq 'Up' | ForEach-Object {
-  [pscustomobject]@{ name=$_.Name; description=$_.InterfaceDescription; status=$_.Status }
-})
-$configs = @(Get-NetIPConfiguration -ErrorAction SilentlyContinue | ForEach-Object {
+$utf8 = New-Object System.Text.UTF8Encoding($false)
+[Console]::OutputEncoding = $utf8
+$OutputEncoding = $utf8
+try {
+  $adapters = @(Get-NetAdapter -ErrorAction Stop | ForEach-Object {
+    [pscustomobject]@{
+      name=$_.Name
+      description=$_.InterfaceDescription
+      interface_index=[int]$_.InterfaceIndex
+      status=[string]$_.Status
+      media_connection_state=[string]$_.MediaConnectionState
+      admin_status=[string]$_.AdminStatus
+      hardware=[bool]$_.HardwareInterface
+      virtual=[bool]$_.Virtual
+    }
+  })
+  $ipInterfaces = @(Get-NetIPInterface -ErrorAction Stop | ForEach-Object {
+    [pscustomobject]@{
+      name=$_.InterfaceAlias
+      interface_index=[int]$_.InterfaceIndex
+      address_family=[string]$_.AddressFamily
+      connection_state=[string]$_.ConnectionState
+      admin_status=[string]$_.AdminStatus
+      interface_metric=[int]$_.InterfaceMetric
+    }
+  })
+  $routes = @(Get-NetRoute -ErrorAction Stop | Where-Object {
+    $_.DestinationPrefix -eq '0.0.0.0/0' -or $_.DestinationPrefix -eq '::/0'
+  } | ForEach-Object {
+    [pscustomobject]@{
+      name=$_.InterfaceAlias
+      interface_index=[int]$_.InterfaceIndex
+      destination_prefix=[string]$_.DestinationPrefix
+      next_hop=[string]$_.NextHop
+      state=[string]$_.State
+      route_metric=[int]$_.RouteMetric
+      interface_metric=[int]$_.InterfaceMetric
+    }
+  })
+  $configs = @(Get-NetIPConfiguration -ErrorAction Stop | ForEach-Object {
+    [pscustomobject]@{
+      name=$_.InterfaceAlias
+      interface_index=[int]$_.InterfaceIndex
+      ipv4=@($_.IPv4Address | ForEach-Object { [string]$_.IPAddress })
+      ipv6=@($_.IPv6Address | ForEach-Object { [string]$_.IPAddress })
+      ipv4_gateway=@($_.IPv4DefaultGateway | ForEach-Object { [string]$_.NextHop })
+      ipv6_gateway=@($_.IPv6DefaultGateway | ForEach-Object { [string]$_.NextHop })
+    }
+  })
   [pscustomobject]@{
-    name=$_.InterfaceAlias
-    ipv4=@($_.IPv4Address.IPAddress)
-    ipv6=@($_.IPv6Address.IPAddress)
-    ipv4_gateway=$_.IPv4DefaultGateway.NextHop
-    ipv6_gateway=$_.IPv6DefaultGateway.NextHop
-  }
-})
-$gateways = @($configs | Where-Object { $_.ipv4_gateway -or $_.ipv6_gateway })
-[pscustomobject]@{ adapters=$adapters; configs=$configs; gateways=$gateways } | ConvertTo-Json -Depth 5 -Compress
+    query_status='PASS'
+    adapters=$adapters
+    ip_interfaces=$ipInterfaces
+    routes=$routes
+    ip_configs=$configs
+  } | ConvertTo-Json -Depth 8 -Compress
+} catch {
+  [pscustomobject]@{
+    query_status='ERROR'
+    error=('{0}: {1}' -f $_.Exception.GetType().FullName, $_.Exception.Message)
+  } | ConvertTo-Json -Depth 4 -Compress
+}
 """
     completed = subprocess.run(
         ["powershell.exe", "-NoProfile", "-NonInteractive", "-Command", script],
         capture_output=True,
-        text=True,
+        encoding="utf-8",
+        errors="strict",
         timeout=30,
         check=False,
     )
@@ -211,43 +425,24 @@ $gateways = @($configs | Where-Object { $_.ipv4_gateway -or $_.ipv6_gateway })
         return {
             "query_status": "UNKNOWN",
             "error": completed.stderr[-2000:],
+            "network_state_confirmed": False,
+            "active_external_interfaces": [],
+            "external_interfaces_absent": False,
+            "classification_reason": "powershell_query_failed",
         }
     try:
         payload = json.loads(completed.stdout)
     except json.JSONDecodeError as exc:
-        return {"query_status": "UNKNOWN", "error": str(exc)}
-    adapters = payload.get("adapters") or []
-    configs = payload.get("configs") or []
-    gateways = payload.get("gateways") or []
-    def external_address(value: object) -> bool:
-        text = str(value or "").split("%", 1)[0]
-        try:
-            address = ipaddress.ip_address(text)
-        except ValueError:
-            return False
-        return not (
-            address.is_loopback
-            or address.is_link_local
-            or address.is_unspecified
-        )
-
-    active_external = [
-        item
-        for item in configs
-        if any(
-            external_address(address)
-            for key in ("ipv4", "ipv6")
-            for address in (item.get(key) or [])
-        )
-    ]
-    return {
-        "query_status": "PASS",
-        "up_adapters": adapters,
-        "ip_configs": configs,
-        "default_gateway_configs": gateways,
-        "active_external_interfaces": active_external,
-        "external_interfaces_absent": not active_external,
-    }
+        return {
+            "query_status": "UNKNOWN",
+            "error": f"{type(exc).__name__}: {exc}",
+            "raw_stdout_excerpt": completed.stdout[-2000:],
+            "network_state_confirmed": False,
+            "active_external_interfaces": [],
+            "external_interfaces_absent": False,
+            "classification_reason": "powershell_json_invalid",
+        }
+    return _classify_network_state(payload)
 
 
 def _external_probe(timeout: float = 0.75) -> dict[str, object]:
