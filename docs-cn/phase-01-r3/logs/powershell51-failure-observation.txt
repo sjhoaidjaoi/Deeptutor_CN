@@ -1,0 +1,23 @@
+Captured Phase 01-R3 manual offline verification failure
+Command:
+powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\cn-regression\run-final-security.ps1
+
+Observed state:
+- Developer Mode and all real/long-path symlink checks: PASS
+- IPv4 and IPv6 loopback: PASS
+- network_adapters.query_status: PASS
+- up_adapters: []
+- WLAN retained historical IP/gateway configuration
+- active_external_interfaces incorrectly contained WLAN
+- external probes failed with WinError 10065 / 10051
+- provider_environment_names_present: []
+- offline_ready: false
+- Security tests were not started
+
+PowerShell failure:
+- scripts/cn-regression/run-final-security.ps1 line 25
+- Get-Content -Raw | ConvertFrom-Json
+- Chinese adapter and error text was garbled
+- ConvertFrom-Json reported malformed JSON near the localized text
+
+This file preserves the failed-run observations used for the targeted R3 script repair.

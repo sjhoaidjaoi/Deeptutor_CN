@@ -1,6 +1,6 @@
 {
   "phase": "01-R3",
-  "recorded_at": "2026-12-07T18:24:34.901355+08:00",
+  "recorded_at": "2026-12-07T20:16:49.724163+08:00",
   "host": "Windows-11-10.0.26300-SP0",
   "token": {
     "platform": "windows",
@@ -37,75 +37,257 @@
   },
   "network_adapters": {
     "query_status": "PASS",
-    "up_adapters": [
+    "adapters": [
       {
         "name": "WLAN",
         "description": "MediaTek Wi-Fi 7 MT7925 Wireless LAN Card",
-        "status": "Up"
+        "interface_index": 20,
+        "status": "Up",
+        "media_connection_state": "Connected",
+        "admin_status": "Up",
+        "hardware": true,
+        "virtual": false
+      },
+      {
+        "name": "WLAN 4",
+        "description": "MediaTek Wi-Fi 7 MT7925 Wireless LAN Card",
+        "interface_index": 16,
+        "status": "Not Present",
+        "media_connection_state": "Unknown",
+        "admin_status": "Down",
+        "hardware": true,
+        "virtual": false
+      },
+      {
+        "name": "以太网",
+        "description": "Realtek PCIe GbE Family Controller",
+        "interface_index": 14,
+        "status": "Disconnected",
+        "media_connection_state": "Disconnected",
+        "admin_status": "Up",
+        "hardware": true,
+        "virtual": false
+      },
+      {
+        "name": "WLAN 3",
+        "description": "MediaTek Wi-Fi 7 MT7925 Wireless LAN Card",
+        "interface_index": 11,
+        "status": "Not Present",
+        "media_connection_state": "Unknown",
+        "admin_status": "Down",
+        "hardware": true,
+        "virtual": false
+      },
+      {
+        "name": "蓝牙网络连接",
+        "description": "Bluetooth Device (Personal Area Network)",
+        "interface_index": 7,
+        "status": "Disconnected",
+        "media_connection_state": "Disconnected",
+        "admin_status": "Up",
+        "hardware": false,
+        "virtual": true
+      }
+    ],
+    "ip_interfaces": [
+      {
+        "name": "WLAN 5",
+        "interface_index": 8,
+        "address_family": "IPv6",
+        "connection_state": "Disconnected",
+        "admin_status": "",
+        "interface_metric": 25
+      },
+      {
+        "name": "蓝牙网络连接",
+        "interface_index": 7,
+        "address_family": "IPv6",
+        "connection_state": "Disconnected",
+        "admin_status": "",
+        "interface_metric": 65
+      },
+      {
+        "name": "WLAN 2",
+        "interface_index": 3,
+        "address_family": "IPv6",
+        "connection_state": "Disconnected",
+        "admin_status": "",
+        "interface_metric": 25
+      },
+      {
+        "name": "WLAN",
+        "interface_index": 20,
+        "address_family": "IPv6",
+        "connection_state": "Connected",
+        "admin_status": "",
+        "interface_metric": 30
+      },
+      {
+        "name": "以太网",
+        "interface_index": 14,
+        "address_family": "IPv6",
+        "connection_state": "Disconnected",
+        "admin_status": "",
+        "interface_metric": 5
+      },
+      {
+        "name": "Loopback Pseudo-Interface 1",
+        "interface_index": 1,
+        "address_family": "IPv6",
+        "connection_state": "Connected",
+        "admin_status": "",
+        "interface_metric": 75
+      },
+      {
+        "name": "WLAN 5",
+        "interface_index": 8,
+        "address_family": "IPv4",
+        "connection_state": "Disconnected",
+        "admin_status": "",
+        "interface_metric": 25
+      },
+      {
+        "name": "蓝牙网络连接",
+        "interface_index": 7,
+        "address_family": "IPv4",
+        "connection_state": "Disconnected",
+        "admin_status": "",
+        "interface_metric": 65
+      },
+      {
+        "name": "WLAN 2",
+        "interface_index": 3,
+        "address_family": "IPv4",
+        "connection_state": "Disconnected",
+        "admin_status": "",
+        "interface_metric": 25
+      },
+      {
+        "name": "WLAN",
+        "interface_index": 20,
+        "address_family": "IPv4",
+        "connection_state": "Connected",
+        "admin_status": "",
+        "interface_metric": 30
+      },
+      {
+        "name": "以太网",
+        "interface_index": 14,
+        "address_family": "IPv4",
+        "connection_state": "Disconnected",
+        "admin_status": "",
+        "interface_metric": 5
+      },
+      {
+        "name": "Loopback Pseudo-Interface 1",
+        "interface_index": 1,
+        "address_family": "IPv4",
+        "connection_state": "Connected",
+        "admin_status": "",
+        "interface_metric": 75
+      }
+    ],
+    "routes": [
+      {
+        "name": "WLAN",
+        "interface_index": 20,
+        "destination_prefix": "0.0.0.0/0",
+        "next_hop": "192.168.1.1",
+        "state": "Alive",
+        "route_metric": 0,
+        "interface_metric": 30
       }
     ],
     "ip_configs": [
       {
         "name": "WLAN",
+        "interface_index": 20,
         "ipv4": [
           "192.168.1.163"
         ],
-        "ipv6": [
-          null
+        "ipv6": [],
+        "ipv4_gateway": [
+          "192.168.1.1"
         ],
-        "ipv4_gateway": "192.168.1.1",
-        "ipv6_gateway": null
+        "ipv6_gateway": [
+          ""
+        ]
       },
       {
         "name": "蓝牙网络连接",
+        "interface_index": 7,
         "ipv4": [
           "169.254.61.113"
         ],
-        "ipv6": [
-          null
+        "ipv6": [],
+        "ipv4_gateway": [
+          ""
         ],
-        "ipv4_gateway": null,
-        "ipv6_gateway": null
+        "ipv6_gateway": [
+          ""
+        ]
       },
       {
         "name": "以太网",
+        "interface_index": 14,
         "ipv4": [
           "169.254.188.205"
         ],
-        "ipv6": [
-          null
+        "ipv6": [],
+        "ipv4_gateway": [
+          ""
         ],
-        "ipv4_gateway": null,
-        "ipv6_gateway": null
+        "ipv6_gateway": [
+          ""
+        ]
+      }
+    ],
+    "up_adapters": [
+      {
+        "name": "WLAN",
+        "description": "MediaTek Wi-Fi 7 MT7925 Wireless LAN Card",
+        "interface_index": 20,
+        "status": "Up",
+        "media_connection_state": "Connected",
+        "admin_status": "Up",
+        "hardware": true,
+        "virtual": false
       }
     ],
     "default_gateway_configs": [
       {
         "name": "WLAN",
+        "interface_index": 20,
         "ipv4": [
           "192.168.1.163"
         ],
-        "ipv6": [
-          null
+        "ipv6": [],
+        "ipv4_gateway": [
+          "192.168.1.1"
         ],
-        "ipv4_gateway": "192.168.1.1",
-        "ipv6_gateway": null
+        "ipv6_gateway": [
+          ""
+        ]
       }
     ],
+    "network_state_confirmed": true,
     "active_external_interfaces": [
       {
         "name": "WLAN",
-        "ipv4": [
+        "interface_index": 20,
+        "addresses": [
           "192.168.1.163"
         ],
-        "ipv6": [
-          null
+        "reasons": [
+          "adapter_up_and_media_connected",
+          "alive_external_default_route"
         ],
-        "ipv4_gateway": "192.168.1.1",
-        "ipv6_gateway": null
+        "virtual": false
       }
     ],
-    "external_interfaces_absent": false
+    "external_interfaces_absent": false,
+    "uncertain_observations": [],
+    "classification_reason": "active_or_uncertain_external_path"
   },
   "external_probe": {
     "provider_contacted": false,
@@ -136,7 +318,7 @@
   },
   "provider_environment_names_present": [],
   "offline_ready": false,
-  "scratch": "C:\\Users\\wangiii\\Desktop\\DeepTutor-CN\\.pytest_tmp\\r3-final-684de66e0d34478badc293f2b3dddea4\\r3-preflight-9nkh5ms7",
+  "scratch": "C:\\Users\\wangiii\\Desktop\\DeepTutor-CN\\.pytest_tmp\\r3-final-d1bb620286e94502b4eed85e9e3f2cf4\\r3-preflight-ta5rjicq",
   "status": "BLOCKED",
   "symlink_preflight_status": "PASS",
   "offline_preflight_status": "BLOCKED"

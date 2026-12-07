@@ -26,6 +26,8 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\cn-regression\run-
 
 - Developer Mode 已开启并实际生效。
 - 15/15 符号链接安全节点通过。
+- PowerShell 5.1 UTF-8 编码链与中文 JSON 解析通过。
+- 残留 IP/网关与活动网络接口已区分；11 个网络状态向量通过。
 - unknown 状态 fail closed。
 - PID 复用不再触发绑定 Job 后的 PID kill。
 - CREATE_SUSPENDED 消除绑定前执行竞态。

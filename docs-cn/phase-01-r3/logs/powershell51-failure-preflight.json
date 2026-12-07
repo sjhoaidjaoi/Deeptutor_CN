@@ -1,0 +1,103 @@
+{
+  "phase": "01-R3",
+  "recorded_at": "2026-12-07T20:09:19.762133+08:00",
+  "host": "Windows-11-10.0.26300-SP0",
+  "token": {
+    "platform": "windows",
+    "appcontainer": false,
+    "integrity_sid": "S-1-16-8192"
+  },
+  "symlink": {
+    "developer_mode_registry": {
+      "AllowDevelopmentWithoutDevLicense": 1,
+      "AllowAllTrustedApps": null
+    },
+    "status": "PASS",
+    "file_symlink": true,
+    "file_target_preserved": true,
+    "directory_symlink": true,
+    "directory_target_preserved": true,
+    "long_path_file_symlink": true,
+    "long_path_file_target_preserved": true,
+    "long_path_directory_symlink": true,
+    "long_path_directory_target_preserved": true,
+    "long_file_path_length": 481,
+    "long_directory_path_length": 482
+  },
+  "loopback": {
+    "127.0.0.1": "PASS",
+    "::1": "PASS"
+  },
+  "network_adapters": {
+    "query_status": "PASS",
+    "up_adapters": [],
+    "ip_configs": [
+      {
+        "name": "WLAN",
+        "ipv4": ["192.168.1.163"],
+        "ipv6": [null],
+        "ipv4_gateway": "192.168.1.1",
+        "ipv6_gateway": null
+      },
+      {
+        "name": "蓝牙网络连接",
+        "ipv4": ["169.254.61.113"],
+        "ipv6": [null],
+        "ipv4_gateway": null,
+        "ipv6_gateway": null
+      },
+      {
+        "name": "以太网",
+        "ipv4": ["169.254.188.205"],
+        "ipv6": [null],
+        "ipv4_gateway": null,
+        "ipv6_gateway": null
+      }
+    ],
+    "default_gateway_configs": [
+      {
+        "name": "WLAN",
+        "ipv4_gateway": "192.168.1.1"
+      }
+    ],
+    "active_external_interfaces": [
+      {
+        "name": "WLAN",
+        "ipv4": ["192.168.1.163"],
+        "ipv4_gateway": "192.168.1.1"
+      }
+    ],
+    "external_interfaces_absent": false
+  },
+  "external_probe": {
+    "provider_contacted": false,
+    "targets_connected": [],
+    "all_external_probes_blocked": true,
+    "observations": [
+      {
+        "host": "192.0.2.1",
+        "result": "BLOCKED_OR_UNREACHABLE",
+        "error": "OSError: [WinError 10065] 套接字操作尝试一个无法连接的主机。"
+      },
+      {
+        "host": "198.51.100.1",
+        "result": "BLOCKED_OR_UNREACHABLE",
+        "error": "OSError: [WinError 10065] 套接字操作尝试一个无法连接的主机。"
+      },
+      {
+        "host": "203.0.113.1",
+        "result": "BLOCKED_OR_UNREACHABLE",
+        "error": "OSError: [WinError 10065] 套接字操作尝试一个无法连接的主机。"
+      },
+      {
+        "host": "2001:db8::1",
+        "result": "BLOCKED_OR_UNREACHABLE",
+        "error": "OSError: [WinError 10051] 向一个无法连接的网络尝试了一个套接字操作。"
+      }
+    ]
+  },
+  "provider_environment_names_present": [],
+  "offline_ready": false,
+  "symlink_preflight_status": "PASS",
+  "offline_preflight_status": "BLOCKED"
+}

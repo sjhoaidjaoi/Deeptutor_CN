@@ -4,6 +4,8 @@
 
 Developer Mode 已生效，全部 15 个真实符号链接安全断言通过；进程边界、独立构建和定向回归均通过。唯一未满足的是 OS 级离线条件：当前 Wi-Fi 仍连接并有默认网关。外部 TEST-NET 探测虽均未连通，但按任务要求不能仅凭超时宣称离线，因此 `OFFLINE_ISOLATION_STATUS` 与 `PHASE_01_R3_STATUS` 保持 BLOCKED。
 
+PowerShell 5.1 失败已完成定向修复：JSON 全链路使用明确 UTF-8；网络判定不再独立信任 `Get-NetIPConfiguration`，而是按 InterfaceIndex 联合适配器、IP Interface、活动默认路由与接口状态。11 个确定性网络状态测试通过，PowerShell 5.1 与 7 的 BLOCKED 路径均正确返回退出码 3。
+
 ## 正式状态
 
 | 状态项 | 值 | 依据 |
@@ -16,7 +18,7 @@ Developer Mode 已生效，全部 15 个真实符号链接安全断言通过；�
 | `ZERO_PAID_CALL_STATUS` | PASS | 无 Provider 环境变量、无 LIVE、无真实外部模型请求。 |
 | `TARGETED_REGRESSION_STATUS` | PASS | 安全套件 26/26；受影响后端组合 71/71。 |
 | `SECURITY_STATUS` | BLOCKED | 符号链接和进程边界已通过，但统一离线前提尚未满足。 |
-| `GIT_STATUS` | PASS | R3 代码提交 `e021d8be`；未 push。 |
+| `GIT_STATUS` | PASS | R3 代码提交 `e021d8be`，脚本修复提交 `3083f108`；未 push。 |
 | `PHASE_01_R3_STATUS` | BLOCKED | 只剩人工断开外部网络并在普通 PowerShell 运行一条命令。 |
 
 ## 符号链接
@@ -68,6 +70,19 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\cn-regression\run-
 ```
 
 脚本会先检查真实符号链接和断网状态；不满足条件时以退出码 3 停止，绝不自动断网或修改系统安全设置。满足条件时执行全部 15 个安全节点和 11 个进程边界节点，写入结构化结果及原始 pytest 日志。
+
+## PowerShell 5.1 定向修复
+
+| 验证 | 结果 |
+| --- | --- |
+| Python JSON 写入 UTF-8 | PASS |
+| PowerShell 5.1 `Get-Content -Raw -Encoding UTF8` | PASS |
+| 中文网卡名称与中文异常 JSON 往返 | PASS |
+| 原命令 BLOCKED 分支 | 退出码 3，无 ConvertFrom-Json 异常 |
+| PowerShell 7 BLOCKED 分支 | 退出码 3 |
+| 网络判定确定性测试 | 11/11 passed |
+
+修复后的网络判定不会把“已断开 WLAN 的残留 IP/网关配置”单独视为联网；只有确认的活动适配器/连接态 IP Interface、Alive 外部默认路由，或无法确认的状态才会阻止离线验收。
 
 ## 未执行项
 

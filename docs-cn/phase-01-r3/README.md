@@ -13,3 +13,8 @@
 - [r3-code.diff](r3-code.diff)：R3 完整 Git diff。
 - [r2-to-r3-production.diff](r2-to-r3-production.diff)：R2 到 R3 生产源码差异。
 - [logs/](logs/)：原始 pytest 与构建日志。
+- [logs/network-preflight-regression.log](logs/network-preflight-regression.log)：11 个网络状态与 UTF-8 回归。
+- [logs/powershell51-blocked-regression.log](logs/powershell51-blocked-regression.log)：PowerShell 5.1 修复后 BLOCKED 原始输出。
+- [logs/powershell7-blocked-regression.log](logs/powershell7-blocked-regression.log)：PowerShell 7 修复后 BLOCKED 原始输出。
+- [logs/powershell51-failure-observation.txt](logs/powershell51-failure-observation.txt)：本次失败现象保留。
+- [r3-script-fix.diff](r3-script-fix.diff)：本次 PowerShell 5.1 与网络判定定向修复。

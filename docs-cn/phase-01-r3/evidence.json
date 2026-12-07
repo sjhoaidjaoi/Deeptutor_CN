@@ -8,6 +8,7 @@
   "phase01_r2_code_commit": "d842cd2483a76a14f42a9c84c12f0330bab7e3ad",
   "phase01_r2_docs_commit": "89af49cd730e1b74c8d4f04f845bbf410e4b6a8f",
   "phase01_r3_code_commit": "e021d8be",
+  "phase01_r3_script_fix_commit": "3083f108",
   "pushed": false,
   "phase02_started": false,
   "developer_mode": {
@@ -72,6 +73,21 @@
     "external_rerank": 0,
     "other_paid": 0,
     "live_enabled": false
+  },
+  "preflight_script_repair": {
+    "status": "PASS",
+    "utf8_python_write": true,
+    "powershell51_utf8_read": true,
+    "powershell51_blocked_exit_code": 3,
+    "powershell51_convert_json_exception": false,
+    "powershell7_blocked_exit_code": 3,
+    "powershell51_log": "logs/powershell51-blocked-regression.log",
+    "powershell7_log": "logs/powershell7-blocked-regression.log",
+    "network_vector_tests": {
+      "passed": 11,
+      "failed": 0,
+      "log": "logs/network-preflight-regression.log"
+    }
   },
   "status": {
     "SYMLINK_PREFLIGHT_STATUS": "PASS",
