@@ -1,0 +1,88 @@
+{
+  "phase": "01-R3",
+  "recorded_at": "2026-12-07T18:25:00+08:00",
+  "branch": "develop-cn",
+  "baseline_commit": "921d8be2f9984a933c9aeb67b20c0f9d2188c23d",
+  "phase01_commit": "48a8718517638170cfd54a5c685ad0c7c84786c6",
+  "phase01_r1_head": "3802776e541962090785a476937c2b765fb505d7",
+  "phase01_r2_code_commit": "d842cd2483a76a14f42a9c84c12f0330bab7e3ad",
+  "phase01_r2_docs_commit": "89af49cd730e1b74c8d4f04f845bbf410e4b6a8f",
+  "phase01_r3_code_commit": "e021d8be",
+  "pushed": false,
+  "phase02_started": false,
+  "developer_mode": {
+    "AllowDevelopmentWithoutDevLicense": 1,
+    "symlink_preflight": "PASS",
+    "long_path_file_length": 481,
+    "long_path_directory_length": 482
+  },
+  "symlink_tests": {
+    "status": "PASS",
+    "requested": 15,
+    "executed": 15,
+    "passed": 15,
+    "failed": 0,
+    "skipped": 0,
+    "result": "symlink-test-results.json",
+    "log": "logs/symlink/residual-python.log"
+  },
+  "security_suite": {
+    "status": "PASS",
+    "requested": 26,
+    "executed": 26,
+    "passed": 26,
+    "failed": 0,
+    "result": "targeted-results.json",
+    "log": "logs/final-security.log"
+  },
+  "affected_regression": {
+    "status": "PASS",
+    "passed": 71,
+    "failed": 0,
+    "log": "logs/process-boundary-and-affected.log"
+  },
+  "process_boundary": {
+    "status": "PASS",
+    "unknown_fails_closed": true,
+    "bound_job_avoids_pid_taskkill": true,
+    "create_suspended_before_binding": true,
+    "binding_failure_fails_closed": true
+  },
+  "build_isolation": {
+    "status": "PASS",
+    "production_sha256": "59ad6f46dfe90810cb85541419728b59abc8e84bef40d281a211de889c578722",
+    "production_unchanged": true,
+    "production_files": 5983,
+    "production_bytes": 1699692472,
+    "result": "build-isolation-results.json"
+  },
+  "offline": {
+    "status": "BLOCKED",
+    "active_interface": "WLAN",
+    "ipv4": "192.168.1.163",
+    "default_gateway": "192.168.1.1",
+    "external_probe_connected": false,
+    "provider_environment_names_present": [],
+    "local_loopback_ipv4": "PASS",
+    "local_loopback_ipv6": "PASS"
+  },
+  "zero_paid_calls": {
+    "llm": 0,
+    "embedding": 0,
+    "external_rerank": 0,
+    "other_paid": 0,
+    "live_enabled": false
+  },
+  "status": {
+    "SYMLINK_PREFLIGHT_STATUS": "PASS",
+    "SYMLINK_SECURITY_STATUS": "PASS",
+    "PROCESS_BOUNDARY_STATUS": "PASS",
+    "BUILD_ISOLATION_STATUS": "PASS",
+    "OFFLINE_ISOLATION_STATUS": "BLOCKED",
+    "ZERO_PAID_CALL_STATUS": "PASS",
+    "TARGETED_REGRESSION_STATUS": "PASS",
+    "SECURITY_STATUS": "BLOCKED",
+    "GIT_STATUS": "PASS",
+    "PHASE_01_R3_STATUS": "BLOCKED"
+  }
+}

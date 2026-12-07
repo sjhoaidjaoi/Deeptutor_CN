@@ -1,0 +1,11 @@
+# Phase 01-R3 原始日志
+
+| 文件 | 内容 |
+| --- | --- |
+| `symlink/residual-python.log` | 15 个原始符号链接安全节点。 |
+| `final-security.log` | 15 symlink + 11 process 统一安全套件。 |
+| `final-security-command.log` | 安全套件结构化输出。 |
+| `process-boundary-and-affected.log` | 71 个受影响模块定向回归。 |
+| `build-isolation.log` | 独立生产构建原始输出。 |
+
+所有测试使用合成目录和本地进程。日志不包含真实 Provider key、用户数据库或私有知识库内容。

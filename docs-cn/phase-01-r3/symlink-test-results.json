@@ -1,0 +1,28 @@
+{
+  "phase": "01-R3",
+  "source": "docs-cn/phase-01-r3/targeted-results.json",
+  "node_count": 15,
+  "executed": 15,
+  "status_counts": {
+    "passed": 15
+  },
+  "missing": [],
+  "log": "docs-cn\\phase-01-r3\\logs\\final-security.log",
+  "statuses": {
+    "tests/api/test_output_files.py::test_symlink_outside_user_root_is_rejected": "passed",
+    "tests/api/test_output_files.py::test_absolute_parent_and_symlink_escapes_are_rejected": "passed",
+    "tests/api/test_render_storage.py::test_symlinks_never_delete_the_target[media]": "passed",
+    "tests/api/test_render_storage.py::test_symlinks_never_delete_the_target[child]": "passed",
+    "tests/api/test_render_storage.py::test_symlinks_never_delete_the_target[artifact-parent]": "passed",
+    "tests/api/test_render_storage.py::test_chat_output_actions_reject_symlinked_paths": "passed",
+    "tests/plugins/test_frontend.py::test_frontend_asset_resolution_rejects_symlinks": "passed",
+    "tests/services/rag/test_exercise_scope.py::ExerciseScopeTests::test_scope_cannot_read_outside_raw": "passed",
+    "tests/services/rag/test_lightrag_ingress.py::test_bundle_payload_rejects_a_symlinked_parent": "passed",
+    "tests/services/rag/test_lightrag_ingress.py::test_source_and_assets_reject_links": "passed",
+    "tests/services/rag/test_source_visual_grounding.py::test_source_access_is_bounded_to_managed_kb": "passed",
+    "tests/services/sandbox/test_sandbox.py::test_bwrap_mounts_only_the_uv_python_runtime_roots": "passed",
+    "tests/services/sandbox/test_sandbox.py::test_runner_server_rejects_workdir_outside_allowed_roots": "passed",
+    "tests/services/skill/test_skill_hub.py::test_install_tree_skips_disallowed_files_and_rejects_symlinks": "passed",
+    "tests/services/workspace/test_data_migration.py::test_export_checksums_and_symlink_exclusion": "passed"
+  }
+}

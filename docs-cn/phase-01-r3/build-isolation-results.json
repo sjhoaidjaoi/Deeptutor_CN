@@ -1,0 +1,28 @@
+{
+  "phase": "01-R3",
+  "recorded_at": "2026-12-07T18:22:55.048540+08:00",
+  "exit_code": 0,
+  "seconds": 117.401,
+  "isolated_dist": ".next-r3-build-r3-build-env-r5mptsd2",
+  "isolated_artifacts": {
+    "build_id": true,
+    "standalone_server": true,
+    "static_dir": true
+  },
+  "production_before": {
+    "exists": true,
+    "sha256": "59ad6f46dfe90810cb85541419728b59abc8e84bef40d281a211de889c578722",
+    "files": 5983,
+    "bytes": 1699692472
+  },
+  "production_after": {
+    "exists": true,
+    "sha256": "59ad6f46dfe90810cb85541419728b59abc8e84bef40d281a211de889c578722",
+    "files": 5983,
+    "bytes": 1699692472
+  },
+  "production_unchanged": true,
+  "production_dist_used_as_build_target": false,
+  "log": "docs-cn\\phase-01-r3\\logs\\build-isolation.log",
+  "passed": true
+}

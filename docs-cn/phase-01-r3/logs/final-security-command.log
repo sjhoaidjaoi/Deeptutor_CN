@@ -1,0 +1,9 @@
+{
+  "exit_code": 0,
+  "requested": 26,
+  "status_counts": {
+    "passed": 26
+  },
+  "missing": 0,
+  "log": "docs-cn\\phase-01-r3\\logs\\final-security.log"
+}
