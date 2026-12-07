@@ -22,6 +22,18 @@ from deeptutor.multi_user.paths import owner_secrets_dir
 _SECRETS_SUBDIR = ("private", "video-learning-invidious")
 
 
+def _os_path(path: Path) -> str:
+    """Use Win32 extended paths for secret names that exceed the legacy limit."""
+    if os.name != "nt":
+        return str(path)
+    absolute = os.path.abspath(path)
+    if absolute.startswith("\\\\?\\"):
+        return absolute
+    if absolute.startswith("\\\\"):
+        return "\\\\?\\UNC\\" + absolute.lstrip("\\")
+    return "\\\\?\\" + absolute
+
+
 @dataclass(frozen=True, slots=True)
 class PendingFlow:
     owner_id: str
@@ -60,7 +72,8 @@ def flow_path(owner_id: str, state: str) -> Path:
 
 def read_json(path: Path) -> dict[str, Any]:
     try:
-        payload = json.loads(path.read_text(encoding="utf-8"))
+        with open(_os_path(path), encoding="utf-8") as handle:
+            payload = json.load(handle)
     except (OSError, UnicodeError, json.JSONDecodeError):
         return {}
     return payload if isinstance(payload, dict) else {}
@@ -70,7 +83,7 @@ def write_private_json(path: Path, payload: dict[str, Any]) -> None:
     temporary = path.with_name(f".{path.name}.{secrets.token_hex(8)}.tmp")
     try:
         descriptor = os.open(
-            temporary,
+            _os_path(temporary),
             os.O_WRONLY | os.O_CREAT | os.O_EXCL,
             stat.S_IRUSR | stat.S_IWUSR,
         )
@@ -78,9 +91,12 @@ def write_private_json(path: Path, payload: dict[str, Any]) -> None:
             handle.write(json.dumps(payload, ensure_ascii=False, indent=2))
             handle.flush()
             os.fsync(handle.fileno())
-        os.replace(temporary, path)
+        os.replace(_os_path(temporary), _os_path(path))
     finally:
-        temporary.unlink(missing_ok=True)
+        try:
+            os.unlink(_os_path(temporary))
+        except FileNotFoundError:
+            pass
 
 
 def pending_flow(path: Path) -> PendingFlow | None:
@@ -112,7 +128,10 @@ def purge_expired(owner_id: str, now: float | None = None) -> None:
     for path in pending_dir(owner_id).glob("*.json"):
         flow = pending_flow(path)
         if flow is None or flow.owner_id != owner_id or flow.expires_at <= current:
-            path.unlink(missing_ok=True)
+            try:
+                os.unlink(_os_path(path))
+            except FileNotFoundError:
+                pass
 
 
 def replace_pending_flow(*, state: str, flow: PendingFlow) -> None:
@@ -124,7 +143,10 @@ def replace_pending_flow(*, state: str, flow: PendingFlow) -> None:
             or existing.owner_id != flow.owner_id
             or existing.api_base_url == flow.api_base_url
         ):
-            path.unlink(missing_ok=True)
+            try:
+                os.unlink(_os_path(path))
+            except FileNotFoundError:
+                pass
     write_private_json(
         flow_path(flow.owner_id, state),
         {"version": 1, **asdict(flow)},
@@ -139,13 +161,16 @@ def consume_pending_flow(owner_id: str, state: str) -> PendingFlow | None:
     try:
         # Same-filesystem rename is the one-time claim. It works across Uvicorn
         # workers and across restarts, unlike a process-local dictionary.
-        source.rename(claim)
+        os.rename(_os_path(source), _os_path(claim))
     except FileNotFoundError:
         return None
     try:
         flow = pending_flow(claim)
     finally:
-        claim.unlink(missing_ok=True)
+        try:
+            os.unlink(_os_path(claim))
+        except FileNotFoundError:
+            pass
     if flow is None or flow.owner_id != owner_id or flow.expires_at <= time.time():
         return None
     return flow
@@ -160,7 +185,10 @@ def write_account(owner_id: str, payload: dict[str, Any]) -> None:
 
 
 def forget_account(owner_id: str) -> None:
-    account_path(owner_id).unlink(missing_ok=True)
+    try:
+        os.unlink(_os_path(account_path(owner_id)))
+    except FileNotFoundError:
+        pass
 
 
 __all__ = [

@@ -6,6 +6,7 @@ import io
 import os
 from pathlib import Path
 import shutil
+import sys
 import tempfile
 import zipfile
 
@@ -516,7 +517,10 @@ def test_command_provider_fetch(tmp_path: Path, svc: SkillService) -> None:
 
 
 def test_command_provider_failure_cleans_up() -> None:
-    provider = CommandProvider("myhub", fetch_cmd="false")
+    provider = CommandProvider(
+        "myhub",
+        fetch_cmd=f'"{sys.executable}" -c "import sys; sys.exit(1)"',
+    )
     with pytest.raises(HubError):
         provider.fetch("demo")
 

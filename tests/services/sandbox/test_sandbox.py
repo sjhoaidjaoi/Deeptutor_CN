@@ -87,11 +87,12 @@ def test_bwrap_mounts_only_the_active_virtualenv_read_only(tmp_path) -> None:
     workspace = tmp_path / "workspace"
     venv = workspace / ".venv"
     (venv / "bin").mkdir(parents=True)
+    host_path = os.pathsep.join(["/custom/bin", "/usr/bin"])
 
     argv = BwrapBackend(venv_path=venv)._build_argv(
         ExecRequest(
             command="python -c 'import pptx'",
-            env={"PATH": "/custom/bin:/usr/bin", "VIRTUAL_ENV": "/untrusted"},
+            env={"PATH": host_path, "VIRTUAL_ENV": "/untrusted"},
         )
     )
     resolved_venv = str(venv.resolve())
@@ -103,7 +104,7 @@ def test_bwrap_mounts_only_the_active_virtualenv_read_only(tmp_path) -> None:
     assert (resolved_venv, resolved_venv) in ro_binds
     assert (str(workspace.resolve()), str(workspace.resolve())) not in ro_binds
     assert env["VIRTUAL_ENV"] == resolved_venv
-    assert env["PATH"] == f"{resolved_venv}/bin:/custom/bin:/usr/bin"
+    assert env["PATH"].split(os.pathsep) == [str(venv.resolve() / "bin"), "/custom/bin", "/usr/bin"]
 
 
 def test_bwrap_mounts_only_the_uv_python_runtime_roots(

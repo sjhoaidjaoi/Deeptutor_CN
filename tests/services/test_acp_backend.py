@@ -833,6 +833,8 @@ async def test_real_agent_with_closed_stdout_is_reaped(monkeypatch):
     from deeptutor.services.subagent import acp
 
     monkeypatch.setattr(acp, "_SHUTDOWN_GRACE_SECONDS", 0.02)
-    result, _ = await asyncio.wait_for(_consult_default_spawn("closed_stdout", monkeypatch), 2)
+    # AppContainer process creation plus Python startup can exceed two seconds;
+    # keep the test bounded while avoiding timing out before the EOF is pumped.
+    result, _ = await asyncio.wait_for(_consult_default_spawn("closed_stdout", monkeypatch), 10)
     assert not result.success
     assert "closed its output" in result.error

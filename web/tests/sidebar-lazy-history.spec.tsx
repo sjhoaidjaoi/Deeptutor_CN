@@ -50,6 +50,7 @@ it("loads conversation history while navigation remains usable, then preserves s
   const { container } = render(
     <SidebarShell
       showSessions
+      activeSessionId="session-1"
       sessions={[
         {
           id: "session-1",
@@ -73,7 +74,7 @@ it("loads conversation history while navigation remains usable, then preserves s
     "/co-writer",
   );
 
-  const history = await screen.findByText("Retained session");
+  const history = await screen.findByText("Retained session", {}, { timeout: 5_000 });
   const scroller = history.closest(".overflow-y-auto");
   expect(scroller).toContainElement(
     screen.getByRole("link", { name: "Co-Writer" }),
@@ -81,13 +82,12 @@ it("loads conversation history while navigation remains usable, then preserves s
   expect(scroller).not.toContainElement(
     screen.getByRole("tab", { name: "navigation.home" }),
   );
-  // Settings lives in the header's workspace menu, outside the history scroller.
-  fireEvent.click(screen.getByRole("button", { name: /General workspace/ }));
-  expect(scroller).not.toContainElement(
-    screen.getByRole("menuitem", { name: "Settings" }),
-  );
+  // Settings is a separate link in the sidebar footer.
+  const settings = screen.getByRole("link", { name: "Settings" });
+  expect(settings).toHaveAttribute("href", "/settings");
+  expect(scroller).not.toContainElement(settings);
 
-  fireEvent.click(await screen.findByText("Retained session"));
+  fireEvent.click(history);
   expect(onSelect).toHaveBeenCalledWith("session-1");
   expect(fixture.close).toHaveBeenCalled();
   expect(container.querySelector('[aria-busy="true"]')).not.toBeInTheDocument();

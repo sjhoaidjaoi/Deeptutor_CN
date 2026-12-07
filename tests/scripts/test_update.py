@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import importlib.util
+import os
 from pathlib import Path
 import subprocess
 import sys
@@ -18,16 +19,29 @@ def _load_update_module():
     return module
 
 
+def _git_arg(value: str) -> str:
+    """Git does not accept Win32 extended-length paths on its command line."""
+    if os.name == "nt" and value.startswith("\\\\?\\"):
+        return value[4:]
+    return value
+
+
 def _run(args: list[str], cwd: Path) -> subprocess.CompletedProcess[str]:
-    return subprocess.run(
-        args,
+    completed = subprocess.run(
+        [_git_arg(arg) for arg in args],
         cwd=cwd,
-        check=True,
+        check=False,
         capture_output=True,
         encoding="utf-8",
         errors="replace",
         text=True,
     )
+    if completed.returncode != 0:
+        raise RuntimeError(
+            f"{' '.join(args)} failed ({completed.returncode}): "
+            f"{completed.stderr or completed.stdout}"
+        )
+    return completed
 
 
 def _git(cwd: Path, *args: str) -> str:

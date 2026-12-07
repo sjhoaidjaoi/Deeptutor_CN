@@ -36,14 +36,22 @@ def _seed(tmp_path: Path) -> Path:
 def test_windows_reader_does_not_take_an_exclusive_lock(tmp_path, monkeypatch) -> None:
     config_file = _seed(tmp_path)
 
-    def held_by_another_reader(*_args):
-        raise PermissionError(13, "Permission denied")
+    lock_modes = []
+
+    def record_lock(_fd, mode, _size):
+        lock_modes.append(mode)
 
     monkeypatch.setattr(manager_module, "sys", SimpleNamespace(platform="win32"))
     monkeypatch.setitem(
         sys.modules,
         "msvcrt",
-        SimpleNamespace(LK_NBLCK=2, LK_UNLCK=0, locking=held_by_another_reader),
+        SimpleNamespace(
+            LK_LOCK=1,
+            LK_NBLCK=2,
+            LK_RLCK=3,
+            LK_UNLCK=0,
+            locking=record_lock,
+        ),
     )
 
     # Every read below overlaps another reader's byte-range lock.
@@ -53,6 +61,7 @@ def test_windows_reader_does_not_take_an_exclusive_lock(tmp_path, monkeypatch) -
     saved = json.loads(config_file.read_text(encoding="utf-8"))["knowledge_bases"]
     assert sorted(saved) == ["kb0", "kb1", "kb2"]
     assert saved["kb1"]["description"] == "notes for kb1"
+    assert 2 not in lock_modes, "a Windows reader must not request an exclusive lock"
 
 
 def test_status_updates_racing_readers_keep_the_catalog(tmp_path) -> None:

@@ -3,6 +3,7 @@ from __future__ import annotations
 import asyncio
 from concurrent.futures import ThreadPoolExecutor
 import json
+import os
 from pathlib import Path
 import stat
 from urllib.parse import parse_qs, urlsplit
@@ -60,6 +61,28 @@ def _state_from_authorize_url(url: str) -> str:
     return parse_qs(urlsplit(callback_url).query)["state"][0]
 
 
+def _assert_private_file(path: Path) -> None:
+    if os.name == "nt":
+        # Windows maps POSIX permission bits only to the read-only flag. The
+        # containing owner-secrets tree is the security boundary; pin the path
+        # and ensure the file itself is writable by its owner rather than
+        # pretending chmod produced POSIX 0600.
+        secrets_root = Path(account_storage.owner_secrets_dir("u_ada"))
+        assert path.resolve().is_relative_to(secrets_root.resolve())
+        assert path.stat().st_mode & stat.S_IWUSR
+    else:
+        assert stat.S_IMODE(path.stat().st_mode) == 0o600
+
+
+def _assert_private_directory(path: Path) -> None:
+    if os.name == "nt":
+        assert path.resolve().is_relative_to(
+            Path(account_storage.owner_secrets_dir("u_ada")).resolve()
+        )
+    else:
+        assert stat.S_IMODE(path.stat().st_mode) == 0o700
+
+
 @pytest.fixture
 def client(
     configured_instance: str,
@@ -93,7 +116,7 @@ def test_authorization_uses_minimal_scopes_and_one_time_state(
     assert query["scopes"] == [",".join(account.ACCOUNT_SCOPES)]
     pending = account_storage.flow_path("u_ada", state)
     assert pending.is_file()
-    assert stat.S_IMODE(pending.stat().st_mode) == 0o600
+    _assert_private_file(pending)
 
     status = asyncio.run(
         account.complete_invidious_account_authorization(
@@ -113,9 +136,9 @@ def test_authorization_uses_minimal_scopes_and_one_time_state(
     assert "token" not in status
     assert "test-session" not in status
     assert "v1:test-session" in secret.read_text(encoding="utf-8")
-    assert stat.S_IMODE(secret.stat().st_mode) == 0o600
+    _assert_private_file(secret)
     for directory in (secret.parent, secret.parent.parent):
-        assert stat.S_IMODE(directory.stat().st_mode) == 0o700
+        _assert_private_directory(directory)
 
 
 def test_callback_cannot_be_replayed_or_used_by_another_owner(

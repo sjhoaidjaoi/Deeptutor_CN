@@ -503,12 +503,12 @@ async def test_fetch_codebuddy_models_uses_account_catalog(monkeypatch) -> None:
                 b"",
             )
 
-    async def fake_subprocess(*args, **kwargs):
-        captured["args"] = args
+    async def fake_subprocess(command_line, **kwargs):
+        captured["command_line"] = command_line
         captured["env"] = kwargs["env"]
         return FakeProcess()
 
-    monkeypatch.setattr(asyncio, "create_subprocess_exec", fake_subprocess)
+    monkeypatch.setattr(asyncio, "create_subprocess_shell", fake_subprocess)
     monkeypatch.setattr(
         shutil,
         "which",
@@ -523,6 +523,7 @@ async def test_fetch_codebuddy_models_uses_account_catalog(monkeypatch) -> None:
     assert await fetch_codebuddy_models("secret") == ["hy3", "glm-5.2"]
     assert isinstance(captured["env"], dict)
     assert captured["env"]["CODEBUDDY_API_KEY"] == "secret"
+    assert "codebuddy.cmd" in captured["command_line"]
 
 
 @pytest.mark.asyncio
@@ -539,13 +540,13 @@ async def test_fetch_codebuddy_models_runs_the_windows_shim_directly(monkeypatch
         async def communicate(self):
             return (b"supported models for your account:\n  - hy3\n", b"")
 
-    async def fake_subprocess(*args, **kwargs):
-        captured["args"] = args
+    async def fake_subprocess(command_line, **kwargs):
+        captured["command_line"] = command_line
         captured["kwargs"] = kwargs
         return FakeProcess()
 
     shim = r"C:\Users\John Smith\AppData\Roaming\npm\codebuddy.cmd"
-    monkeypatch.setattr(asyncio, "create_subprocess_exec", fake_subprocess)
+    monkeypatch.setattr(asyncio, "create_subprocess_shell", fake_subprocess)
     monkeypatch.setattr(shutil, "which", lambda name: shim if name == "codebuddy" else None)
     monkeypatch.setitem(sys.modules, "codebuddy_agent_sdk", SimpleNamespace(query=lambda: None))
     monkeypatch.setattr(subprocess, "CREATE_NO_WINDOW", 0x08000000, raising=False)
@@ -553,7 +554,7 @@ async def test_fetch_codebuddy_models_runs_the_windows_shim_directly(monkeypatch
     monkeypatch.setattr(module.os, "name", "nt")
 
     assert await fetch_codebuddy_models() == ["hy3"]
-    assert captured["args"][0] == shim
+    assert captured["command_line"].startswith(f'"{shim}"')
     assert captured["kwargs"]["creationflags"] == 0x08000000 | 0x00000200
 
 

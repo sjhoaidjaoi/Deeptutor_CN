@@ -96,6 +96,20 @@ _ID_LENGTH = 16
 MAX_READ_CHARS = 60_000
 
 
+def _replace_entry(source: Path, target: Path) -> None:
+    """Replace a file or directory, tolerating transient Windows share locks."""
+    delay = 0.05
+    for attempt in range(6):
+        try:
+            os.replace(source, target)
+            return
+        except PermissionError:
+            if attempt == 5:
+                raise
+            time.sleep(delay)
+            delay = min(delay * 2, 0.8)
+
+
 def _normalise_selector_text(value: str) -> str:
     return re.sub(r"\s+", " ", value).strip()
 
@@ -432,12 +446,12 @@ class ReadingStore:
             # error; readers never observe a half-written unit set.
             try:
                 if material_dir.exists():
-                    os.replace(material_dir, backup_dir)
+                    _replace_entry(material_dir, backup_dir)
                 try:
-                    os.replace(stage_dir, material_dir)
+                    _replace_entry(stage_dir, material_dir)
                 except Exception:
                     if backup_dir.exists() and not material_dir.exists():
-                        os.replace(backup_dir, material_dir)
+                        _replace_entry(backup_dir, material_dir)
                     raise
             finally:
                 shutil.rmtree(stage_dir, ignore_errors=True)
@@ -597,12 +611,12 @@ class ReadingStore:
 
             try:
                 if material_dir.exists():
-                    os.replace(material_dir, backup_dir)
+                    _replace_entry(material_dir, backup_dir)
                 try:
-                    os.replace(stage_dir, material_dir)
+                    _replace_entry(stage_dir, material_dir)
                 except Exception:
                     if backup_dir.exists() and not material_dir.exists():
-                        os.replace(backup_dir, material_dir)
+                        _replace_entry(backup_dir, material_dir)
                     raise
             finally:
                 shutil.rmtree(stage_dir, ignore_errors=True)
@@ -760,12 +774,12 @@ class ReadingStore:
                 self._reanchor_annotations(stage_dir, manifest.revision)
             try:
                 if material_dir.exists():
-                    os.replace(material_dir, backup_dir)
+                    _replace_entry(material_dir, backup_dir)
                 try:
-                    os.replace(stage_dir, material_dir)
+                    _replace_entry(stage_dir, material_dir)
                 except Exception:
                     if backup_dir.exists() and not material_dir.exists():
-                        os.replace(backup_dir, material_dir)
+                        _replace_entry(backup_dir, material_dir)
                     raise
             finally:
                 shutil.rmtree(stage_dir, ignore_errors=True)
@@ -1173,11 +1187,11 @@ class ReadingStore:
             return
         staged_dir = self.root / f".{material_id}.{uuid.uuid4().hex[:8]}.deleting"
         with self._locked(material_id):
-            os.replace(material_dir, staged_dir)
+            _replace_entry(material_dir, staged_dir)
             try:
                 yield True
             except BaseException:
-                os.replace(staged_dir, material_dir)
+                _replace_entry(staged_dir, material_dir)
                 raise
             else:
                 shutil.rmtree(staged_dir, ignore_errors=True)
@@ -1592,6 +1606,8 @@ def _safe_filename(name: str, *, fallback: str) -> str:
 def _guess_mime(filename: str) -> str:
     import mimetypes
 
+    if Path(filename).suffix.lower() == ".epub":
+        return "application/epub+zip"
     mime, _ = mimetypes.guess_type(filename)
     return mime or "application/octet-stream"
 

@@ -26,6 +26,7 @@ import time
 import uuid
 
 from deeptutor.services.file_io import atomic_write_text
+from deeptutor.utils.sqlite_paths import readonly_uri
 
 logger = logging.getLogger(__name__)
 
@@ -71,8 +72,7 @@ def _checkpoint_database(path: Path) -> None:
 def _row_counts(path: Path) -> dict[str, int]:
     if not path.exists():
         return {}
-    uri = f"file:{path.resolve().as_posix()}?mode=ro"
-    conn = sqlite3.connect(uri, uri=True)
+    conn = sqlite3.connect(readonly_uri(path), uri=True)
     try:
         existing = {
             str(row[0])
@@ -119,15 +119,21 @@ def _process_lock(root: Path):
 
     root.mkdir(parents=True, exist_ok=True)
     lock_path = root / _LOCK_NAME
-    with lock_path.open("a+b") as handle:
+    # Keep this unbuffered: a buffered flush on a byte-range-locked file is
+    # rejected by some restricted Windows tokens even though the write itself
+    # succeeded, which made concurrent first-run migration fail spuriously.
+    with lock_path.open("a+b", buffering=0) as handle:
         if sys.platform == "win32":  # pragma: no cover - exercised by Windows builds
             import msvcrt
 
-            if handle.tell() == 0:
-                handle.write(b"\0")
-                handle.flush()
             handle.seek(0)
+            # Lock before initializing the sentinel byte. Otherwise concurrent
+            # first starts all observe an empty file and race to extend it.
             msvcrt.locking(handle.fileno(), msvcrt.LK_LOCK, 1)
+            if handle.seek(0, os.SEEK_END) == 0:
+                handle.seek(0)
+                handle.write(b"\0")
+            handle.seek(0)
             try:
                 yield
             finally:

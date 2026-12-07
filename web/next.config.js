@@ -44,7 +44,14 @@ function localNetworkHosts() {
   return hosts;
 }
 
-const SETTINGS_DIR = path.resolve(__dirname, "..", "data", "user", "settings");
+const OFFLINE_REGRESSION = process.env.DEEPTUTOR_REGRESSION_MODE === "OFFLINE";
+if (OFFLINE_REGRESSION && !process.env.DEEPTUTOR_HOME) {
+  throw new Error("Offline regression requires an isolated DEEPTUTOR_HOME");
+}
+const SETTINGS_DIR = path.resolve(
+  OFFLINE_REGRESSION ? process.env.DEEPTUTOR_HOME : path.join(__dirname, ".."),
+  "data", "user", "settings",
+);
 const SYSTEM_SETTINGS = readJsonFile(path.join(SETTINGS_DIR, "system.json"));
 const AUTH_SETTINGS = readJsonFile(path.join(SETTINGS_DIR, "auth.json"));
 const BACKEND_PORT = firstNonEmpty(

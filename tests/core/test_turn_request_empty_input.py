@@ -46,6 +46,25 @@ def test_blank_prompt_with_attachment_remains_valid() -> None:
     assert request.attachments[0].filename == "notes.pdf"
 
 
+@pytest.mark.parametrize("attachment", [
+    {"type": "file"},
+    {"type": "file", "url": " \t", "base64": "\n", "id": "fixture"},
+    {"type": "image", "filename": "empty.png"},
+    {"type": " ", "url": "/files/attachments/example"},
+])
+def test_attachment_without_usable_descriptor_does_not_bypass_empty_check(attachment) -> None:
+    with pytest.raises(ValidationError, match="message text or an attachment"):
+        TurnRequest.model_validate({"content": "", "attachments": [attachment]})
+
+
+@pytest.mark.parametrize("attachment", [
+    {"type": "image", "base64": "ZmFrZQ=="},
+    {"type": "file", "id": "fixture-file", "filename": "notes.pdf"},
+])
+def test_blank_prompt_accepts_inline_or_stored_attachment(attachment) -> None:
+    assert TurnRequest.model_validate({"content": "", "attachments": [attachment]}).attachments
+
+
 def test_blank_prompt_for_structured_note_generation_remains_valid() -> None:
     request = TurnRequest(
         content="",

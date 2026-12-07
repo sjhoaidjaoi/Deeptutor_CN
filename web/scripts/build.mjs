@@ -91,6 +91,7 @@ if (isEntry) {
   const distDir = process.env.DEEPTUTOR_NEXT_DIST_DIR || ".next";
   const buildTsconfigPath = prepareBuildTsconfig(snapshots, distDir);
   const isVercel = process.env.VERCEL === "1";
+  const offlineRegression = process.env.DEEPTUTOR_REGRESSION_MODE === "OFFLINE";
   let result;
   try {
     copyPdfjsAssets();
@@ -110,6 +111,14 @@ if (isEntry) {
         stdio: "inherit",
         env: {
           ...process.env,
+          ...(offlineRegression
+            ? {
+                NEXT_FONT_GOOGLE_MOCKED_RESPONSES: path.join(webRoot, "scripts", "phase01-r1-font-responses.cjs"),
+                // Parallel filesystem jobs intermittently hit EPERM in the
+                // Windows AppContainer's isolated output directory.
+                UV_THREADPOOL_SIZE: "1",
+              }
+            : {}),
           ...(buildTsconfigPath
             ? { DEEPTUTOR_NEXT_TSCONFIG: path.basename(buildTsconfigPath) }
             : {}),

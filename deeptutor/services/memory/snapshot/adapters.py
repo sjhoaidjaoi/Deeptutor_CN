@@ -26,6 +26,7 @@ from deeptutor.multi_user.paths import get_account_path_service
 from deeptutor.services.memory.paths import Surface
 from deeptutor.services.memory.snapshot.entity import Entity, EntityStamp
 from deeptutor.services.path_service import get_path_service
+from deeptutor.utils.sqlite_paths import readonly_uri
 from deeptutor.services.workspace.context import WorkspacePathService, WorkspaceScope
 from deeptutor.services.workspace.models import WorkspaceError
 
@@ -512,7 +513,7 @@ def read_chat_entities() -> list[Entity]:
         if not db_path.exists():
             continue
         try:
-            with closing(sqlite3.connect(f"file:{db_path}?mode=ro", uri=True)) as conn:
+            with closing(sqlite3.connect(readonly_uri(db_path), uri=True)) as conn:
                 conn.row_factory = sqlite3.Row
                 sessions = conn.execute(
                     "SELECT id, title, created_at, updated_at FROM sessions ORDER BY updated_at DESC"
@@ -564,7 +565,7 @@ def read_quiz_entities() -> list[Entity]:
         if not db_path.exists():
             continue
         try:
-            with closing(sqlite3.connect(f"file:{db_path}?mode=ro", uri=True)) as conn:
+            with closing(sqlite3.connect(readonly_uri(db_path), uri=True)) as conn:
                 conn.row_factory = sqlite3.Row
                 rows = conn.execute(
                     "SELECT id, session_id, turn_id, question_id, question, "
@@ -644,7 +645,7 @@ def probe_chat_entities() -> list[EntityStamp]:
         if not db_path.exists():
             continue
         try:
-            with closing(sqlite3.connect(f"file:{db_path}?mode=ro", uri=True)) as conn:
+            with closing(sqlite3.connect(readonly_uri(db_path), uri=True)) as conn:
                 conn.row_factory = sqlite3.Row
                 last_msg_id: dict[str, int] = {
                     row["session_id"]: row["id"]

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import os
 from pathlib import Path, PurePosixPath
+import re
 
 
 def logicalize_workspace_text(value: str, workspace_root: str | Path | None) -> str:
@@ -18,6 +19,14 @@ def logicalize_workspace_text(value: str, workspace_root: str | Path | None) -> 
     prefixes.update({prefix.replace("\\", "/") for prefix in tuple(prefixes)})
     prefixes.update({prefix.replace("/", "\\") for prefix in tuple(prefixes)})
     for prefix in sorted(prefixes, key=len, reverse=True):
+        if os.name == "nt":
+            # Preserve spaces in a quoted filename and stop at its closing
+            # quote. Leave escapes in unrelated output untouched.
+            text = re.sub(
+                rf"(?P<quote>['\"]){re.escape(prefix)}[/\\](?P<path>[^\r\n]*?)(?P=quote)",
+                lambda match: match["quote"] + match["path"].replace("\\", "/") + match["quote"],
+                text,
+            )
         text = text.replace(prefix + "/", "")
         text = text.replace(prefix + "\\", "")
         text = text.replace(prefix, ".")

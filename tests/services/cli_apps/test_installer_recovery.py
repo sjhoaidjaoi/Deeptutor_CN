@@ -18,12 +18,16 @@ import pytest
 import deeptutor.services.cli_apps.installer as installer
 from deeptutor.services.cli_apps.installer import InstallOutcome, install_app
 from deeptutor.services.cli_apps.models import AppRuntime
-from deeptutor.services.cli_apps.paths import runtime_dir
+from deeptutor.services.cli_apps.paths import executable_path, runtime_dir
 from deeptutor.services.cli_apps.state import load_installed
 from tests.services.cli_apps.test_installer import _entry, _Recorder
 
 ORIGINAL = "#!/bin/sh\necho original\n"
 PARTIAL = "#!/bin/sh\necho partial\n"
+
+
+def _in_backup(executable: Path, backup: Path) -> Path:
+    return backup / executable.parent.name / executable.name
 
 
 def test_a_rollback_that_cannot_clear_the_partial_env_still_fails_cleanly(
@@ -32,7 +36,9 @@ def test_a_rollback_that_cannot_clear_the_partial_env_still_fails_cleanly(
     entry = _entry()
     venv = runtime_dir("demo", AppRuntime.PYTHON)
     backup = venv.with_name(f"{venv.name}.old")
-    executable = venv / "bin" / "cli-anything-demo"
+    executable = executable_path(
+        "demo", AppRuntime.PYTHON, "cli-anything-demo"
+    )
 
     monkeypatch.setattr(installer, "_run", _Recorder())
     assert asyncio.run(install_app(entry)).ok
@@ -63,7 +69,8 @@ def test_a_rollback_that_cannot_clear_the_partial_env_still_fails_cleanly(
     assert outcome.code == "cli.install_failed"
     assert "for recovery" in outcome.message
     assert load_installed() == old_state
-    assert (backup / "bin" / "cli-anything-demo").read_text(encoding="utf-8") == ORIGINAL
+    backup_executable = _in_backup(executable, backup)
+    assert backup_executable.read_text(encoding="utf-8") == ORIGINAL
     assert executable.read_text(encoding="utf-8") == PARTIAL
 
 
@@ -73,7 +80,9 @@ def test_a_blocked_restore_reports_both_failures_and_keeps_the_backup(
     entry = _entry()
     venv = runtime_dir("demo", AppRuntime.PYTHON)
     backup = venv.with_name(f"{venv.name}.old")
-    executable = venv / "bin" / "cli-anything-demo"
+    executable = executable_path(
+        "demo", AppRuntime.PYTHON, "cli-anything-demo"
+    )
 
     monkeypatch.setattr(installer, "_run", _Recorder())
     assert asyncio.run(install_app(entry)).ok
@@ -104,7 +113,8 @@ def test_a_blocked_restore_reports_both_failures_and_keeps_the_backup(
     assert "simulated restore blocked" in outcome.message
     assert "for recovery" in outcome.message
     assert load_installed() == old_state
-    assert (backup / "bin" / "cli-anything-demo").read_text(encoding="utf-8") == ORIGINAL
+    backup_executable = _in_backup(executable, backup)
+    assert backup_executable.read_text(encoding="utf-8") == ORIGINAL
     assert not venv.exists()
 
 
@@ -114,7 +124,9 @@ def test_a_stale_backup_with_a_partial_env_is_refused_not_overwritten(
     entry = _entry()
     venv = runtime_dir("demo", AppRuntime.PYTHON)
     backup = venv.with_name(f"{venv.name}.old")
-    executable = venv / "bin" / "cli-anything-demo"
+    executable = executable_path(
+        "demo", AppRuntime.PYTHON, "cli-anything-demo"
+    )
 
     monkeypatch.setattr(installer, "_run", _Recorder())
     assert asyncio.run(install_app(entry)).ok
@@ -132,7 +144,8 @@ def test_a_stale_backup_with_a_partial_env_is_refused_not_overwritten(
     assert isinstance(outcome, InstallOutcome)
     assert not outcome.ok
     assert run.calls == []
-    assert (backup / "bin" / "cli-anything-demo").read_text(encoding="utf-8") == ORIGINAL
+    backup_executable = _in_backup(executable, backup)
+    assert backup_executable.read_text(encoding="utf-8") == ORIGINAL
     assert executable.read_text(encoding="utf-8") == PARTIAL
     assert load_installed() == state
 
@@ -148,7 +161,10 @@ def test_a_stale_backup_without_a_current_env_is_refused_too(
 
     monkeypatch.setattr(installer, "_run", _Recorder())
     assert asyncio.run(install_app(entry)).ok
-    (venv / "bin" / "cli-anything-demo").write_text(ORIGINAL, encoding="utf-8")
+    executable = executable_path(
+        "demo", AppRuntime.PYTHON, "cli-anything-demo"
+    )
+    executable.write_text(ORIGINAL, encoding="utf-8")
     venv.rename(backup)
     state = load_installed()
 
@@ -162,7 +178,8 @@ def test_a_stale_backup_without_a_current_env_is_refused_too(
     assert outcome.code == "cli.install_failed"
     assert run.calls == []
     assert not venv.exists()
-    assert (backup / "bin" / "cli-anything-demo").read_text(encoding="utf-8") == ORIGINAL
+    backup_executable = _in_backup(executable, backup)
+    assert backup_executable.read_text(encoding="utf-8") == ORIGINAL
     assert load_installed() == state
 
 
@@ -172,7 +189,9 @@ def test_a_move_aside_that_fails_leaves_the_working_install_alone(
     entry = _entry()
     venv = runtime_dir("demo", AppRuntime.PYTHON)
     backup = venv.with_name(f"{venv.name}.old")
-    executable = venv / "bin" / "cli-anything-demo"
+    executable = executable_path(
+        "demo", AppRuntime.PYTHON, "cli-anything-demo"
+    )
 
     monkeypatch.setattr(installer, "_run", _Recorder())
     assert asyncio.run(install_app(entry)).ok

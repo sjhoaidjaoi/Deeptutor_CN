@@ -1,8 +1,10 @@
 from __future__ import annotations
 
 import asyncio
+from contextlib import closing
 import errno
 import json
+import os
 from pathlib import Path
 import sqlite3
 import time
@@ -79,27 +81,66 @@ async def test_resend_does_not_recreate_a_recycled_conversation(tmp_path):
     assert len(await store.list_deleted_sessions()) == 1
 
 
-def test_sqlite_store_migrates_legacy_chat_history_db(tmp_path: Path) -> None:
+@pytest.fixture
+def legacy_chat_db(tmp_path, monkeypatch):
     service = PathService.get_instance()
-    original_root = service._project_root
-    original_user_dir = service._user_data_dir
+    monkeypatch.setattr(service, "_project_root", tmp_path)
+    monkeypatch.setattr(service, "_user_data_dir", tmp_path / "data" / "user")
+    legacy_db = tmp_path / "data" / "chat_history.db"
+    SQLiteSessionStore(legacy_db)
+    with closing(sqlite3.connect(legacy_db)) as conn, conn:
+        conn.execute("INSERT INTO sessions (id, title, created_at, updated_at) VALUES (?, ?, ?, ?)",
+                     ("legacy-session", "Legacy title", 1, 2))
+        conn.execute("INSERT INTO messages (id, session_id, role, content, created_at) VALUES (?, ?, ?, ?, ?)",
+                     (7, "legacy-session", "user", "Legacy content", 1))
+    return legacy_db, tmp_path / "data" / "user" / "chat_history.db"
 
-    try:
-        service._project_root = tmp_path
-        service._user_data_dir = tmp_path / "data" / "user"
-        legacy_db = tmp_path / "data" / "chat_history.db"
-        legacy_db.parent.mkdir(parents=True, exist_ok=True)
-        with sqlite3.connect(legacy_db) as conn:
-            conn.execute("CREATE TABLE legacy (id INTEGER PRIMARY KEY)")
-            conn.commit()
 
-        store = SQLiteSessionStore()
-
-        assert store.db_path.exists()
+def test_sqlite_store_migrates_legacy_chat_history_db(legacy_chat_db) -> None:
+    legacy_db, new_db = legacy_chat_db
+    for _ in range(2):  # Reopening the store must not repeat the migration.
+        assert SQLiteSessionStore().db_path == new_db
         assert not legacy_db.exists()
-    finally:
-        service._project_root = original_root
-        service._user_data_dir = original_user_dir
+        with closing(sqlite3.connect(new_db)) as conn:
+            assert conn.execute("SELECT id, title, created_at, updated_at FROM sessions").fetchall() == [
+                ("legacy-session", "Legacy title", 1, 2),
+            ]
+            assert conn.execute("SELECT id, session_id, role, content FROM messages").fetchall() == [
+                (7, "legacy-session", "user", "Legacy content"),
+            ]
+
+
+def test_sqlite_legacy_migration_can_retry_after_replace_failure(legacy_chat_db, monkeypatch):
+    legacy_db, new_db = legacy_chat_db
+    original = legacy_db.read_bytes()
+
+    def blocked_replace(source, target):
+        assert (source, target) == (legacy_db, new_db)
+        raise PermissionError(errno.EACCES, "simulated sharing violation", source)
+
+    with monkeypatch.context() as patch:
+        patch.setattr(os, "replace", blocked_replace)
+        with pytest.raises(OSError, match="legacy chat history"):
+            SQLiteSessionStore()
+    assert legacy_db.read_bytes() == original
+    assert not new_db.exists()
+    assert SQLiteSessionStore().db_path == new_db
+
+
+def test_sqlite_legacy_migration_does_not_separate_live_wal(legacy_chat_db):
+    legacy_db, new_db = legacy_chat_db
+    with closing(sqlite3.connect(legacy_db)) as conn, conn:
+        conn.execute("UPDATE messages SET content = 'Committed WAL content' WHERE id = 7")
+        conn.commit()
+        assert legacy_db.with_suffix(".db-wal").stat().st_size > 0
+        with pytest.raises(OSError, match="legacy chat history"):
+            SQLiteSessionStore()
+        assert legacy_db.is_file()
+        assert not new_db.exists()
+        assert conn.execute("SELECT content FROM messages WHERE id = 7").fetchone() == ("Committed WAL content",)
+    assert SQLiteSessionStore().db_path == new_db
+    with closing(sqlite3.connect(new_db)) as conn:
+        assert conn.execute("SELECT content FROM messages WHERE id = 7").fetchone() == ("Committed WAL content",)
 
 
 def test_store_migrates_legacy_notebook_review_columns(tmp_path: Path) -> None:

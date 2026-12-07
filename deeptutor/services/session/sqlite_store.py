@@ -253,9 +253,9 @@ class SQLiteSessionStore:
         path_service = get_path_service()
         self.db_path = db_path or path_service.get_chat_history_db()
         ensure_private_directory(self.db_path.parent)
-        self._migrate_legacy_db(path_service)
         self._lock = asyncio.Lock()
         with _migration_lock(self.db_path):
+            self._migrate_legacy_db(path_service)
             self._initialize()
         ensure_private_file(self.db_path)
 
@@ -268,12 +268,16 @@ class SQLiteSessionStore:
         legacy_path = path_service.project_root / "data" / "chat_history.db"
         if self.db_path.exists() or not legacy_path.exists() or legacy_path == self.db_path:
             return
+        # Moving the main file alone can strand committed WAL data or hot
+        # rollback state. Wait for the legacy database to close cleanly.
+        for suffix in ("-wal", "-journal"):
+            if legacy_path.with_name(legacy_path.name + suffix).exists():
+                raise OSError(f"Cannot migrate legacy chat history while {suffix} exists: {legacy_path}")
         try:
             os.replace(legacy_path, self.db_path)
-        except OSError:
-            # Fall back to leaving the legacy DB in place if an OS-level move
-            # is not possible; the new DB path will be initialized empty.
-            pass
+        except OSError as exc:
+            # An empty destination would suppress all future migration retries.
+            raise OSError(exc.errno, "Cannot move legacy chat history", legacy_path) from exc
 
     def _initialize(self) -> None:
         with self._connect() as conn:

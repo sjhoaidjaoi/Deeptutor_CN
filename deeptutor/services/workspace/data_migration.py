@@ -26,6 +26,7 @@ from deeptutor.services.path_service import get_path_service
 from deeptutor.services.workspace.activity import data_activity
 from deeptutor.services.workspace.context import workspace_context
 from deeptutor.services.workspace.models import WorkspaceError
+from deeptutor.utils.sqlite_paths import readonly_uri
 
 logger = logging.getLogger(__name__)
 
@@ -136,7 +137,7 @@ def _empty_scaffold(root: Path) -> bool:
             database = handle.read(16) == b"SQLite format 3\x00"
         if not database:
             return False
-        with closing(sqlite3.connect(f"file:{path}?mode=ro", uri=True)) as conn, conn:
+        with closing(sqlite3.connect(readonly_uri(path), uri=True)) as conn, conn:
             for (name,) in conn.execute(
                 "SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%'"
             ).fetchall():
@@ -163,7 +164,7 @@ def _snapshot(source: Path, target: Path, *, included: set[str] | None = None) -
             database = handle.read(16) == b"SQLite format 3\x00"
         if database:
             with (
-                closing(sqlite3.connect(f"file:{path}?mode=ro", uri=True)) as original,
+                closing(sqlite3.connect(readonly_uri(path), uri=True)) as original,
                 closing(sqlite3.connect(destination)) as copy,
                 copy,
             ):
@@ -185,7 +186,7 @@ def _sqlite_sessions(paths) -> list[dict]:
     db = paths.get_chat_history_db()
     if not db.exists():
         return []
-    with closing(sqlite3.connect(f"file:{db}?mode=ro", uri=True)) as conn, conn:
+    with closing(sqlite3.connect(readonly_uri(db), uri=True)) as conn, conn:
         conn.row_factory = sqlite3.Row
         return [dict(row) for row in conn.execute("SELECT id,title,preferences_json FROM sessions")]
 

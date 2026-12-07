@@ -1,0 +1,424 @@
+{
+  "recorded_at": "2026-12-07T14:09:08+08:00",
+  "mode": "OFFLINE",
+  "source_run": "C:\\Users\\wangiii\\Desktop\\DeepTutor-CN\\.pytest_tmp\\r1-full-a_j_2gd0",
+  "full_result": {
+    "passed": 15255,
+    "skipped": 244,
+    "collected": 15554,
+    "failed": 57,
+    "errors": 0,
+    "deselected": 1,
+    "timed_out": 0
+  },
+  "known_remaining_after_post_full_fix": 56,
+  "category_counts": {
+    "WINDOWS_SYMLINK_PRIVILEGE": 15,
+    "OFFLINE_LOOPBACK_DENIED": 27,
+    "APPCONTAINER_PIPE_EOF": 1,
+    "APPCONTAINER_PROCESS_START": 10,
+    "GIT_MSYS_NAMESPACE": 3,
+    "LEARNING_LOCK_RACE_FIXED_AFTER_FULL": 1
+  },
+  "rows": [
+    {
+      "node_id": "tests/api/test_lifespan_environment_lease.py::test_lifespan_releases_environment_after_migration_failure",
+      "category": "APPCONTAINER_PROCESS_START",
+      "observed_error": "Child process exited with 0xC0000142, produced no readiness line, or ACP EOF was not observed before timeout.",
+      "baseline_comparison": "Not part of original 90 or not compared in this pass.",
+      "impact": "Multi-process import/recovery path was not dynamically verified."
+    },
+    {
+      "node_id": "tests/api/test_output_files.py::test_symlink_outside_user_root_is_rejected",
+      "category": "WINDOWS_SYMLINK_PRIVILEGE",
+      "observed_error": "WinError 1314: the restricted token lacks symbolic-link privilege during fixture setup.",
+      "baseline_comparison": "Original matrix already reproduced this environment failure where applicable.",
+      "impact": "Path escape or deletion protection was not exercised."
+    },
+    {
+      "node_id": "tests/api/test_output_files.py::test_absolute_parent_and_symlink_escapes_are_rejected",
+      "category": "WINDOWS_SYMLINK_PRIVILEGE",
+      "observed_error": "WinError 1314: the restricted token lacks symbolic-link privilege during fixture setup.",
+      "baseline_comparison": "Original matrix already reproduced this environment failure where applicable.",
+      "impact": "Path escape or deletion protection was not exercised."
+    },
+    {
+      "node_id": "tests/api/test_render_storage.py::test_symlinks_never_delete_the_target[media]",
+      "category": "WINDOWS_SYMLINK_PRIVILEGE",
+      "observed_error": "WinError 1314: the restricted token lacks symbolic-link privilege during fixture setup.",
+      "baseline_comparison": "Original matrix already reproduced this environment failure where applicable.",
+      "impact": "Path escape or deletion protection was not exercised."
+    },
+    {
+      "node_id": "tests/api/test_render_storage.py::test_symlinks_never_delete_the_target[child]",
+      "category": "WINDOWS_SYMLINK_PRIVILEGE",
+      "observed_error": "WinError 1314: the restricted token lacks symbolic-link privilege during fixture setup.",
+      "baseline_comparison": "Original matrix already reproduced this environment failure where applicable.",
+      "impact": "Path escape or deletion protection was not exercised."
+    },
+    {
+      "node_id": "tests/api/test_render_storage.py::test_symlinks_never_delete_the_target[artifact-parent]",
+      "category": "WINDOWS_SYMLINK_PRIVILEGE",
+      "observed_error": "WinError 1314: the restricted token lacks symbolic-link privilege during fixture setup.",
+      "baseline_comparison": "Original matrix already reproduced this environment failure where applicable.",
+      "impact": "Path escape or deletion protection was not exercised."
+    },
+    {
+      "node_id": "tests/api/test_render_storage.py::test_chat_output_actions_reject_symlinked_paths",
+      "category": "WINDOWS_SYMLINK_PRIVILEGE",
+      "observed_error": "WinError 1314: the restricted token lacks symbolic-link privilege during fixture setup.",
+      "baseline_comparison": "Original matrix already reproduced this environment failure where applicable.",
+      "impact": "Path escape or deletion protection was not exercised."
+    },
+    {
+      "node_id": "tests/modules/test_isolated_features.py::test_feature_without_unrelated_modules[core]",
+      "category": "APPCONTAINER_PROCESS_START",
+      "observed_error": "Child process exited with 0xC0000142, produced no readiness line, or ACP EOF was not observed before timeout.",
+      "baseline_comparison": "Not part of original 90 or not compared in this pass.",
+      "impact": "Multi-process import/recovery path was not dynamically verified."
+    },
+    {
+      "node_id": "tests/modules/test_isolated_features.py::test_feature_without_unrelated_modules[questions]",
+      "category": "APPCONTAINER_PROCESS_START",
+      "observed_error": "Child process exited with 0xC0000142, produced no readiness line, or ACP EOF was not observed before timeout.",
+      "baseline_comparison": "Not part of original 90 or not compared in this pass.",
+      "impact": "Multi-process import/recovery path was not dynamically verified."
+    },
+    {
+      "node_id": "tests/modules/test_isolated_features.py::test_feature_without_unrelated_modules[research]",
+      "category": "APPCONTAINER_PROCESS_START",
+      "observed_error": "Child process exited with 0xC0000142, produced no readiness line, or ACP EOF was not observed before timeout.",
+      "baseline_comparison": "Not part of original 90 or not compared in this pass.",
+      "impact": "Multi-process import/recovery path was not dynamically verified."
+    },
+    {
+      "node_id": "tests/plugins/test_frontend.py::test_frontend_asset_resolution_rejects_symlinks",
+      "category": "WINDOWS_SYMLINK_PRIVILEGE",
+      "observed_error": "WinError 1314: the restricted token lacks symbolic-link privilege during fixture setup.",
+      "baseline_comparison": "Original matrix already reproduced this environment failure where applicable.",
+      "impact": "Path escape or deletion protection was not exercised."
+    },
+    {
+      "node_id": "tests/runtime/coordination/test_journal_recovery.py::test_other_process_turn_survives_server_recovery_then_recovers_after_exit[queued]",
+      "category": "APPCONTAINER_PROCESS_START",
+      "observed_error": "Child process exited with 0xC0000142, produced no readiness line, or ACP EOF was not observed before timeout.",
+      "baseline_comparison": "Not part of original 90 or not compared in this pass.",
+      "impact": "Multi-process import/recovery path was not dynamically verified."
+    },
+    {
+      "node_id": "tests/runtime/coordination/test_journal_recovery.py::test_other_process_turn_survives_server_recovery_then_recovers_after_exit[running]",
+      "category": "APPCONTAINER_PROCESS_START",
+      "observed_error": "Child process exited with 0xC0000142, produced no readiness line, or ACP EOF was not observed before timeout.",
+      "baseline_comparison": "Not part of original 90 or not compared in this pass.",
+      "impact": "Multi-process import/recovery path was not dynamically verified."
+    },
+    {
+      "node_id": "tests/runtime/coordination/test_journal_recovery.py::test_other_process_turn_survives_server_recovery_then_recovers_after_exit[waiting_input]",
+      "category": "APPCONTAINER_PROCESS_START",
+      "observed_error": "Child process exited with 0xC0000142, produced no readiness line, or ACP EOF was not observed before timeout.",
+      "baseline_comparison": "Not part of original 90 or not compared in this pass.",
+      "impact": "Multi-process import/recovery path was not dynamically verified."
+    },
+    {
+      "node_id": "tests/runtime/test_launcher.py::test_loopback_health_checks_ignore_configured_proxy",
+      "category": "OFFLINE_LOOPBACK_DENIED",
+      "observed_error": "Local loopback listener or client was denied by the network-disabled AppContainer.",
+      "baseline_comparison": "Not part of original 90 or not compared in this pass.",
+      "impact": "Local fake-service verification could not execute; no external model request was attempted."
+    },
+    {
+      "node_id": "tests/runtime/test_launcher_import_origin.py::test_backend_imports_launcher_installation_despite_stale_runtime_home[1]",
+      "category": "APPCONTAINER_PROCESS_START",
+      "observed_error": "Child process exited with 0xC0000142, produced no readiness line, or ACP EOF was not observed before timeout.",
+      "baseline_comparison": "Not part of original 90 or not compared in this pass.",
+      "impact": "Multi-process import/recovery path was not dynamically verified."
+    },
+    {
+      "node_id": "tests/runtime/test_launcher_import_origin.py::test_backend_imports_launcher_installation_despite_stale_runtime_home[2]",
+      "category": "APPCONTAINER_PROCESS_START",
+      "observed_error": "Child process exited with 0xC0000142, produced no readiness line, or ACP EOF was not observed before timeout.",
+      "baseline_comparison": "Not part of original 90 or not compared in this pass.",
+      "impact": "Multi-process import/recovery path was not dynamically verified."
+    },
+    {
+      "node_id": "tests/scripts/test_update.py::test_update_fast_forwards_the_current_non_main_branch",
+      "category": "GIT_MSYS_NAMESPACE",
+      "observed_error": "Git sh.exe failed NtCreateDirectoryObject with 0xC0000022; local push could not proceed.",
+      "baseline_comparison": "Not part of original 90 or not compared in this pass.",
+      "impact": "Update-script temporary-remote behavior was not exercised."
+    },
+    {
+      "node_id": "tests/scripts/test_update.py::test_update_refuses_tracked_local_changes",
+      "category": "GIT_MSYS_NAMESPACE",
+      "observed_error": "Git sh.exe failed NtCreateDirectoryObject with 0xC0000022; local push could not proceed.",
+      "baseline_comparison": "Not part of original 90 or not compared in this pass.",
+      "impact": "Update-script temporary-remote behavior was not exercised."
+    },
+    {
+      "node_id": "tests/scripts/test_update.py::test_update_refuses_diverged_branches",
+      "category": "GIT_MSYS_NAMESPACE",
+      "observed_error": "Git sh.exe failed NtCreateDirectoryObject with 0xC0000022; local push could not proceed.",
+      "baseline_comparison": "Not part of original 90 or not compared in this pass.",
+      "impact": "Update-script temporary-remote behavior was not exercised."
+    },
+    {
+      "node_id": "tests/services/codex_auth/test_oauth.py::test_loopback_accepts_callback_without_echoing_secrets",
+      "category": "OFFLINE_LOOPBACK_DENIED",
+      "observed_error": "Local loopback listener or client was denied by the network-disabled AppContainer.",
+      "baseline_comparison": "Not part of original 90 or not compared in this pass.",
+      "impact": "Local fake-service verification could not execute; no external model request was attempted."
+    },
+    {
+      "node_id": "tests/services/codex_auth/test_oauth.py::test_loopback_ignores_wrong_path_then_accepts_oauth_error",
+      "category": "OFFLINE_LOOPBACK_DENIED",
+      "observed_error": "Local loopback listener or client was denied by the network-disabled AppContainer.",
+      "baseline_comparison": "Not part of original 90 or not compared in this pass.",
+      "impact": "Local fake-service verification could not execute; no external model request was attempted."
+    },
+    {
+      "node_id": "tests/services/codex_auth/test_oauth.py::test_loopback_rejects_invalid_state_then_accepts_correct_callback",
+      "category": "OFFLINE_LOOPBACK_DENIED",
+      "observed_error": "Local loopback listener or client was denied by the network-disabled AppContainer.",
+      "baseline_comparison": "Not part of original 90 or not compared in this pass.",
+      "impact": "Local fake-service verification could not execute; no external model request was attempted."
+    },
+    {
+      "node_id": "tests/services/codex_auth/test_oauth.py::test_loopback_returns_conflict_when_callback_cannot_be_submitted",
+      "category": "OFFLINE_LOOPBACK_DENIED",
+      "observed_error": "Local loopback listener or client was denied by the network-disabled AppContainer.",
+      "baseline_comparison": "Not part of original 90 or not compared in this pass.",
+      "impact": "Local fake-service verification could not execute; no external model request was attempted."
+    },
+    {
+      "node_id": "tests/services/llm/test_anthropic_redacted_thinking.py::test_real_sdk_tool_followup_keeps_encrypted_data[False]",
+      "category": "OFFLINE_LOOPBACK_DENIED",
+      "observed_error": "Local loopback listener or client was denied by the network-disabled AppContainer.",
+      "baseline_comparison": "Not part of original 90 or not compared in this pass.",
+      "impact": "Local fake-service verification could not execute; no external model request was attempted."
+    },
+    {
+      "node_id": "tests/services/llm/test_anthropic_redacted_thinking.py::test_real_sdk_tool_followup_keeps_encrypted_data[True]",
+      "category": "OFFLINE_LOOPBACK_DENIED",
+      "observed_error": "Local loopback listener or client was denied by the network-disabled AppContainer.",
+      "baseline_comparison": "Not part of original 90 or not compared in this pass.",
+      "impact": "Local fake-service verification could not execute; no external model request was attempted."
+    },
+    {
+      "node_id": "tests/services/llm/test_anthropic_tool_choice_none.py::test_default_sdk_sends_explicit_none_on_the_wire[None-False]",
+      "category": "OFFLINE_LOOPBACK_DENIED",
+      "observed_error": "Local loopback listener or client was denied by the network-disabled AppContainer.",
+      "baseline_comparison": "Not part of original 90 or not compared in this pass.",
+      "impact": "Local fake-service verification could not execute; no external model request was attempted."
+    },
+    {
+      "node_id": "tests/services/llm/test_anthropic_tool_choice_none.py::test_default_sdk_sends_explicit_none_on_the_wire[None-True]",
+      "category": "OFFLINE_LOOPBACK_DENIED",
+      "observed_error": "Local loopback listener or client was denied by the network-disabled AppContainer.",
+      "baseline_comparison": "Not part of original 90 or not compared in this pass.",
+      "impact": "Local fake-service verification could not execute; no external model request was attempted."
+    },
+    {
+      "node_id": "tests/services/llm/test_anthropic_tool_choice_none.py::test_default_sdk_sends_explicit_none_on_the_wire[high-False]",
+      "category": "OFFLINE_LOOPBACK_DENIED",
+      "observed_error": "Local loopback listener or client was denied by the network-disabled AppContainer.",
+      "baseline_comparison": "Not part of original 90 or not compared in this pass.",
+      "impact": "Local fake-service verification could not execute; no external model request was attempted."
+    },
+    {
+      "node_id": "tests/services/llm/test_anthropic_tool_choice_none.py::test_default_sdk_sends_explicit_none_on_the_wire[high-True]",
+      "category": "OFFLINE_LOOPBACK_DENIED",
+      "observed_error": "Local loopback listener or client was denied by the network-disabled AppContainer.",
+      "baseline_comparison": "Not part of original 90 or not compared in this pass.",
+      "impact": "Local fake-service verification could not execute; no external model request was attempted."
+    },
+    {
+      "node_id": "tests/services/mcp/test_tool_pagination.py::test_later_page_tools_are_registered_and_callable",
+      "category": "OFFLINE_LOOPBACK_DENIED",
+      "observed_error": "Local loopback listener or client was denied by the network-disabled AppContainer.",
+      "baseline_comparison": "Not part of original 90 or not compared in this pass.",
+      "impact": "Local fake-service verification could not execute; no external model request was attempted."
+    },
+    {
+      "node_id": "tests/services/mcp/test_tool_pagination.py::test_probe_reports_tools_from_every_page",
+      "category": "OFFLINE_LOOPBACK_DENIED",
+      "observed_error": "Local loopback listener or client was denied by the network-disabled AppContainer.",
+      "baseline_comparison": "Not part of original 90 or not compared in this pass.",
+      "impact": "Local fake-service verification could not execute; no external model request was attempted."
+    },
+    {
+      "node_id": "tests/services/mcp/test_tool_pagination.py::test_tool_filters_also_apply_to_later_pages",
+      "category": "OFFLINE_LOOPBACK_DENIED",
+      "observed_error": "Local loopback listener or client was denied by the network-disabled AppContainer.",
+      "baseline_comparison": "Not part of original 90 or not compared in this pass.",
+      "impact": "Local fake-service verification could not execute; no external model request was attempted."
+    },
+    {
+      "node_id": "tests/services/mcp/test_tool_pagination.py::test_single_page_servers_need_no_extra_request[single]",
+      "category": "OFFLINE_LOOPBACK_DENIED",
+      "observed_error": "Local loopback listener or client was denied by the network-disabled AppContainer.",
+      "baseline_comparison": "Not part of original 90 or not compared in this pass.",
+      "impact": "Local fake-service verification could not execute; no external model request was attempted."
+    },
+    {
+      "node_id": "tests/services/mcp/test_tool_pagination.py::test_single_page_servers_need_no_extra_request[empty_cursor]",
+      "category": "OFFLINE_LOOPBACK_DENIED",
+      "observed_error": "Local loopback listener or client was denied by the network-disabled AppContainer.",
+      "baseline_comparison": "Not part of original 90 or not compared in this pass.",
+      "impact": "Local fake-service verification could not execute; no external model request was attempted."
+    },
+    {
+      "node_id": "tests/services/mcp/test_tool_pagination.py::test_incomplete_listing_does_not_publish_partial_tools[error-manager]",
+      "category": "OFFLINE_LOOPBACK_DENIED",
+      "observed_error": "Local loopback listener or client was denied by the network-disabled AppContainer.",
+      "baseline_comparison": "Not part of original 90 or not compared in this pass.",
+      "impact": "Local fake-service verification could not execute; no external model request was attempted."
+    },
+    {
+      "node_id": "tests/services/mcp/test_tool_pagination.py::test_incomplete_listing_does_not_publish_partial_tools[error-probe]",
+      "category": "OFFLINE_LOOPBACK_DENIED",
+      "observed_error": "Local loopback listener or client was denied by the network-disabled AppContainer.",
+      "baseline_comparison": "Not part of original 90 or not compared in this pass.",
+      "impact": "Local fake-service verification could not execute; no external model request was attempted."
+    },
+    {
+      "node_id": "tests/services/mcp/test_tool_pagination.py::test_incomplete_listing_does_not_publish_partial_tools[cycle-manager]",
+      "category": "OFFLINE_LOOPBACK_DENIED",
+      "observed_error": "Local loopback listener or client was denied by the network-disabled AppContainer.",
+      "baseline_comparison": "Not part of original 90 or not compared in this pass.",
+      "impact": "Local fake-service verification could not execute; no external model request was attempted."
+    },
+    {
+      "node_id": "tests/services/mcp/test_tool_pagination.py::test_incomplete_listing_does_not_publish_partial_tools[cycle-probe]",
+      "category": "OFFLINE_LOOPBACK_DENIED",
+      "observed_error": "Local loopback listener or client was denied by the network-disabled AppContainer.",
+      "baseline_comparison": "Not part of original 90 or not compared in this pass.",
+      "impact": "Local fake-service verification could not execute; no external model request was attempted."
+    },
+    {
+      "node_id": "tests/services/mcp/test_tool_pagination.py::test_slow_later_page_stays_within_the_discovery_timeout[manager]",
+      "category": "OFFLINE_LOOPBACK_DENIED",
+      "observed_error": "Local loopback listener or client was denied by the network-disabled AppContainer.",
+      "baseline_comparison": "Not part of original 90 or not compared in this pass.",
+      "impact": "Local fake-service verification could not execute; no external model request was attempted."
+    },
+    {
+      "node_id": "tests/services/mcp/test_tool_pagination.py::test_slow_later_page_stays_within_the_discovery_timeout[probe]",
+      "category": "OFFLINE_LOOPBACK_DENIED",
+      "observed_error": "Local loopback listener or client was denied by the network-disabled AppContainer.",
+      "baseline_comparison": "Not part of original 90 or not compared in this pass.",
+      "impact": "Local fake-service verification could not execute; no external model request was attempted."
+    },
+    {
+      "node_id": "tests/services/mcp/test_tool_pagination.py::test_cancelling_connect_closes_discovery_without_publishing_tools",
+      "category": "OFFLINE_LOOPBACK_DENIED",
+      "observed_error": "Local loopback listener or client was denied by the network-disabled AppContainer.",
+      "baseline_comparison": "Not part of original 90 or not compared in this pass.",
+      "impact": "Local fake-service verification could not execute; no external model request was attempted."
+    },
+    {
+      "node_id": "tests/services/rag/test_exercise_scope.py::ExerciseScopeTests::test_scope_cannot_read_outside_raw",
+      "category": "WINDOWS_SYMLINK_PRIVILEGE",
+      "observed_error": "WinError 1314: the restricted token lacks symbolic-link privilege during fixture setup.",
+      "baseline_comparison": "Original matrix already reproduced this environment failure where applicable.",
+      "impact": "Path escape or deletion protection was not exercised."
+    },
+    {
+      "node_id": "tests/services/rag/test_lightrag_ingress.py::test_bundle_payload_rejects_a_symlinked_parent",
+      "category": "WINDOWS_SYMLINK_PRIVILEGE",
+      "observed_error": "WinError 1314: the restricted token lacks symbolic-link privilege during fixture setup.",
+      "baseline_comparison": "Original matrix already reproduced this environment failure where applicable.",
+      "impact": "Path escape or deletion protection was not exercised."
+    },
+    {
+      "node_id": "tests/services/rag/test_lightrag_ingress.py::test_source_and_assets_reject_links",
+      "category": "WINDOWS_SYMLINK_PRIVILEGE",
+      "observed_error": "WinError 1314: the restricted token lacks symbolic-link privilege during fixture setup.",
+      "baseline_comparison": "Original matrix already reproduced this environment failure where applicable.",
+      "impact": "Path escape or deletion protection was not exercised."
+    },
+    {
+      "node_id": "tests/services/rag/test_source_visual_grounding.py::test_source_access_is_bounded_to_managed_kb",
+      "category": "WINDOWS_SYMLINK_PRIVILEGE",
+      "observed_error": "WinError 1314: the restricted token lacks symbolic-link privilege during fixture setup.",
+      "baseline_comparison": "Original matrix already reproduced this environment failure where applicable.",
+      "impact": "Path escape or deletion protection was not exercised."
+    },
+    {
+      "node_id": "tests/services/sandbox/test_sandbox.py::test_bwrap_mounts_only_the_uv_python_runtime_roots",
+      "category": "WINDOWS_SYMLINK_PRIVILEGE",
+      "observed_error": "WinError 1314: the restricted token lacks symbolic-link privilege during fixture setup.",
+      "baseline_comparison": "Original matrix already reproduced this environment failure where applicable.",
+      "impact": "Path escape or deletion protection was not exercised."
+    },
+    {
+      "node_id": "tests/services/sandbox/test_sandbox.py::test_runner_server_rejects_workdir_outside_allowed_roots",
+      "category": "WINDOWS_SYMLINK_PRIVILEGE",
+      "observed_error": "WinError 1314: the restricted token lacks symbolic-link privilege during fixture setup.",
+      "baseline_comparison": "Original matrix already reproduced this environment failure where applicable.",
+      "impact": "Path escape or deletion protection was not exercised."
+    },
+    {
+      "node_id": "tests/services/session/test_turn_repository.py::test_only_one_process_can_begin_an_active_turn_per_session",
+      "category": "APPCONTAINER_PROCESS_START",
+      "observed_error": "Child process exited with 0xC0000142, produced no readiness line, or ACP EOF was not observed before timeout.",
+      "baseline_comparison": "Not part of original 90 or not compared in this pass.",
+      "impact": "Multi-process import/recovery path was not dynamically verified."
+    },
+    {
+      "node_id": "tests/services/skill/test_skill_hub.py::test_install_tree_skips_disallowed_files_and_rejects_symlinks",
+      "category": "WINDOWS_SYMLINK_PRIVILEGE",
+      "observed_error": "WinError 1314: the restricted token lacks symbolic-link privilege during fixture setup.",
+      "baseline_comparison": "Original matrix already reproduced this environment failure where applicable.",
+      "impact": "Path escape or deletion protection was not exercised."
+    },
+    {
+      "node_id": "tests/services/skill/test_skill_login.py::test_run_login_captures_token_and_rejects_bad_state",
+      "category": "OFFLINE_LOOPBACK_DENIED",
+      "observed_error": "Local loopback listener or client was denied by the network-disabled AppContainer.",
+      "baseline_comparison": "Not part of original 90 or not compared in this pass.",
+      "impact": "Local fake-service verification could not execute; no external model request was attempted."
+    },
+    {
+      "node_id": "tests/services/test_acp_backend.py::test_real_agent_with_closed_stdout_is_reaped",
+      "category": "APPCONTAINER_PIPE_EOF",
+      "observed_error": "Closed child stdout did not reach the asyncio reader before the bounded timeout.",
+      "baseline_comparison": "Not part of original 90 or not compared in this pass.",
+      "impact": "Real-process EOF cleanup assertion did not execute."
+    },
+    {
+      "node_id": "tests/services/test_video_poll_budget.py::test_real_tcp_cancellation_closes_inflight_poll_request[AsyncTaskVideogenAdapter]",
+      "category": "OFFLINE_LOOPBACK_DENIED",
+      "observed_error": "Local loopback listener or client was denied by the network-disabled AppContainer.",
+      "baseline_comparison": "Not part of original 90 or not compared in this pass.",
+      "impact": "Local fake-service verification could not execute; no external model request was attempted."
+    },
+    {
+      "node_id": "tests/services/test_video_poll_budget.py::test_real_tcp_cancellation_closes_inflight_poll_request[DashScopeVideogenAdapter]",
+      "category": "OFFLINE_LOOPBACK_DENIED",
+      "observed_error": "Local loopback listener or client was denied by the network-disabled AppContainer.",
+      "baseline_comparison": "Not part of original 90 or not compared in this pass.",
+      "impact": "Local fake-service verification could not execute; no external model request was attempted."
+    },
+    {
+      "node_id": "tests/services/test_video_poll_budget.py::test_real_tcp_cancellation_closes_inflight_poll_request[XaiVideogenAdapter]",
+      "category": "OFFLINE_LOOPBACK_DENIED",
+      "observed_error": "Local loopback listener or client was denied by the network-disabled AppContainer.",
+      "baseline_comparison": "Not part of original 90 or not compared in this pass.",
+      "impact": "Local fake-service verification could not execute; no external model request was attempted."
+    },
+    {
+      "node_id": "tests/services/workspace/test_data_migration.py::test_export_checksums_and_symlink_exclusion",
+      "category": "WINDOWS_SYMLINK_PRIVILEGE",
+      "observed_error": "WinError 1314: the restricted token lacks symbolic-link privilege during fixture setup.",
+      "baseline_comparison": "Original matrix already reproduced this environment failure where applicable.",
+      "impact": "Path escape or deletion protection was not exercised."
+    },
+    {
+      "node_id": "deeptutor/learning/tests/test_v2_migration.py::test_process_concurrent_initialization_creates_one_archive",
+      "category": "LEARNING_LOCK_RACE_FIXED_AFTER_FULL",
+      "observed_error": "Concurrent processes raced while initializing the lock sentinel byte.",
+      "baseline_comparison": "New FULL-only Windows finding.",
+      "impact": "The production lock ordering was changed and the exact node passed in a post-FULL targeted run."
+    }
+  ]
+}

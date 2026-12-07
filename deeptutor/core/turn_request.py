@@ -280,7 +280,15 @@ class TurnRequest(BaseModel):
 
         if (
             self.content.strip()
-            or self.attachments
+            or any(
+                attachment.type.strip()
+                and (
+                    (attachment.url or "").strip()
+                    or (attachment.base64 or "").strip()
+                    or ((attachment.id or "").strip() and (attachment.filename or "").strip())
+                )
+                for attachment in self.attachments
+            )
             or self.note_generation is not None
             or self.regenerate
         ):

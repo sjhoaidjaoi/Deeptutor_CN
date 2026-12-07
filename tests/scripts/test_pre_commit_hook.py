@@ -2,10 +2,15 @@ from __future__ import annotations
 
 import os
 from pathlib import Path
+import shutil
 import subprocess
+
+import pytest
 
 
 def test_hook_stops_when_repo_hygiene_fails(tmp_path: Path) -> None:
+    if shutil.which("sh") is None:
+        pytest.skip("the POSIX pre-commit hook requires an available sh interpreter")
     repo_root = Path(__file__).resolve().parents[2]
     calls = tmp_path / "calls"
     fake_python = tmp_path / "python3"

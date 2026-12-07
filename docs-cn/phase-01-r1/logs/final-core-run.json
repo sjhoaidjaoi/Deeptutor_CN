@@ -1,0 +1,297 @@
+{
+  "mode": "CORE",
+  "model_mode": "OFFLINE",
+  "boundary": {
+    "windows_appcontainer": true,
+    "network_capabilities": [],
+    "network_disabled": true,
+    "probes": [
+      {
+        "host": "127.0.0.1",
+        "python_winerror": 10013,
+        "node_error": "EACCES",
+        "curl_exit": 7,
+        "connections_received": 0
+      },
+      {
+        "host": "::1",
+        "python_winerror": 10013,
+        "node_error": "EACCES",
+        "curl_exit": 7,
+        "connections_received": 0
+      }
+    ]
+  },
+  "steps": [
+    {
+      "name": "pip-check",
+      "exit_code": 0,
+      "timed_out": false,
+      "seconds": 1.72,
+      "log": "pip-check.log",
+      "summary_lines": [
+        "No broken requirements found."
+      ]
+    },
+    {
+      "name": "empty-message",
+      "exit_code": 0,
+      "timed_out": false,
+      "seconds": 6.43,
+      "log": "empty-message.log",
+      "summary_lines": [
+        "OFFLINE source: C:\\Users\\wangiii\\Desktop\\DeepTutor-CN\\.pytest_tmp\\r1-core-_qaylwn_\\src\\deeptutor\\__init__.py",
+        "27 passed in 5.00s"
+      ],
+      "collected": 27,
+      "nodes_executed": 27,
+      "phases": {
+        "setup": {
+          "passed": 27
+        },
+        "call": {
+          "passed": 27
+        },
+        "teardown": {
+          "passed": 27
+        }
+      },
+      "subtests": {},
+      "collection_errors": []
+    },
+    {
+      "name": "api-routes",
+      "exit_code": 0,
+      "timed_out": false,
+      "seconds": 8.19,
+      "log": "api-routes.log",
+      "summary_lines": [
+        "OFFLINE source: C:\\Users\\wangiii\\Desktop\\DeepTutor-CN\\.pytest_tmp\\r1-core-_qaylwn_\\src\\deeptutor\\__init__.py",
+        "2 passed in 6.16s"
+      ],
+      "collected": 2,
+      "nodes_executed": 2,
+      "phases": {
+        "setup": {
+          "passed": 2
+        },
+        "call": {
+          "passed": 2
+        },
+        "teardown": {
+          "passed": 2
+        }
+      },
+      "subtests": {},
+      "collection_errors": []
+    },
+    {
+      "name": "contracts",
+      "exit_code": 0,
+      "timed_out": false,
+      "seconds": 8.0,
+      "log": "contracts.log",
+      "summary_lines": []
+    },
+    {
+      "name": "typecheck",
+      "exit_code": 0,
+      "timed_out": false,
+      "seconds": 25.8,
+      "log": "typecheck.log",
+      "summary_lines": []
+    },
+    {
+      "name": "core-python",
+      "exit_code": 0,
+      "timed_out": false,
+      "seconds": 23.91,
+      "log": "core-python.log",
+      "summary_lines": [
+        "OFFLINE source: C:\\Users\\wangiii\\Desktop\\DeepTutor-CN\\.pytest_tmp\\r1-core-_qaylwn_\\src\\deeptutor\\__init__.py",
+        "510 passed in 22.44s"
+      ],
+      "collected": 510,
+      "nodes_executed": 510,
+      "phases": {
+        "setup": {
+          "passed": 510
+        },
+        "call": {
+          "passed": 510
+        },
+        "teardown": {
+          "passed": 510
+        }
+      },
+      "subtests": {},
+      "collection_errors": []
+    },
+    {
+      "name": "budget",
+      "exit_code": 0,
+      "timed_out": false,
+      "seconds": 2.22,
+      "log": "budget.log",
+      "summary_lines": [
+        "OFFLINE source: C:\\Users\\wangiii\\Desktop\\DeepTutor-CN\\.pytest_tmp\\r1-core-_qaylwn_\\src\\deeptutor\\__init__.py",
+        "6 passed in 1.14s"
+      ],
+      "collected": 6,
+      "nodes_executed": 6,
+      "phases": {
+        "setup": {
+          "passed": 6
+        },
+        "call": {
+          "passed": 6
+        },
+        "teardown": {
+          "passed": 6
+        }
+      },
+      "subtests": {},
+      "collection_errors": []
+    },
+    {
+      "name": "agent-offline",
+      "exit_code": 0,
+      "timed_out": false,
+      "seconds": 2.55,
+      "log": "agent-offline.log",
+      "summary_lines": [
+        "OFFLINE source: C:\\Users\\wangiii\\Desktop\\DeepTutor-CN\\.pytest_tmp\\r1-core-_qaylwn_\\src\\deeptutor\\__init__.py",
+        "1 passed in 1.37s"
+      ],
+      "collected": 1,
+      "nodes_executed": 1,
+      "phases": {
+        "setup": {
+          "passed": 1
+        },
+        "call": {
+          "passed": 1
+        },
+        "teardown": {
+          "passed": 1
+        }
+      },
+      "subtests": {},
+      "collection_errors": []
+    },
+    {
+      "name": "persistence-and-recovery",
+      "exit_code": 1,
+      "timed_out": false,
+      "seconds": 113.57,
+      "log": "persistence-and-recovery.log",
+      "summary_lines": [
+        "OFFLINE source: C:\\Users\\wangiii\\Desktop\\DeepTutor-CN\\.pytest_tmp\\r1-core-_qaylwn_\\src\\deeptutor\\__init__.py",
+        "3 failed, 201 passed, 1 skipped in 111.35s (0:01:51)"
+      ],
+      "collected": 205,
+      "nodes_executed": 205,
+      "phases": {
+        "setup": {
+          "passed": 204,
+          "skipped": 1
+        },
+        "call": {
+          "passed": 201,
+          "failed": 3
+        },
+        "teardown": {
+          "passed": 205
+        }
+      },
+      "subtests": {},
+      "collection_errors": []
+    },
+    {
+      "name": "rag-offline",
+      "exit_code": 0,
+      "timed_out": false,
+      "seconds": 7.61,
+      "log": "rag-offline.log",
+      "summary_lines": [
+        "OFFLINE source: C:\\Users\\wangiii\\Desktop\\DeepTutor-CN\\.pytest_tmp\\r1-core-_qaylwn_\\src\\deeptutor\\__init__.py",
+        "17 passed, 1 skipped in 5.89s"
+      ],
+      "collected": 18,
+      "nodes_executed": 18,
+      "phases": {
+        "setup": {
+          "passed": 18
+        },
+        "call": {
+          "skipped": 1,
+          "passed": 17
+        },
+        "teardown": {
+          "passed": 18
+        }
+      },
+      "subtests": {},
+      "collection_errors": []
+    },
+    {
+      "name": "architecture",
+      "exit_code": 0,
+      "timed_out": false,
+      "seconds": 5.89,
+      "log": "architecture.log",
+      "summary_lines": []
+    },
+    {
+      "name": "node",
+      "exit_code": 0,
+      "timed_out": false,
+      "seconds": 19.49,
+      "log": "node.log",
+      "summary_lines": [
+        "# tests 1438",
+        "# pass 1438",
+        "# fail 0",
+        "# skipped 0"
+      ]
+    },
+    {
+      "name": "vitest",
+      "exit_code": 0,
+      "timed_out": false,
+      "seconds": 149.38,
+      "log": "vitest.log",
+      "summary_lines": [
+        "Test Files  287 passed (287)",
+        "Tests  1796 passed (1796)"
+      ]
+    },
+    {
+      "name": "lint",
+      "exit_code": 0,
+      "timed_out": false,
+      "seconds": 50.99,
+      "log": "lint.log",
+      "summary_lines": [
+        "✖ 59 problems (0 errors, 59 warnings)"
+      ]
+    },
+    {
+      "name": "i18n",
+      "exit_code": 0,
+      "timed_out": false,
+      "seconds": 4.09,
+      "log": "i18n.log",
+      "summary_lines": []
+    },
+    {
+      "name": "browser-guard",
+      "exit_code": 1,
+      "timed_out": false,
+      "seconds": 11.81,
+      "log": "browser-guard.log",
+      "summary_lines": []
+    }
+  ],
+  "exit_code": 1
+}

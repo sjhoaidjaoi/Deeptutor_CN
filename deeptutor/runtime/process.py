@@ -41,6 +41,18 @@ def kill_process_tree(pid: int) -> None:
         creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
     )
     if result.returncode not in (0, 128):
+        # A restricted token can be allowed to terminate its direct child but
+        # not enumerate the whole tree through taskkill. Fall back to the
+        # owned process itself, then verify that it is actually gone. Never
+        # report cleanup success based only on a failed utility's exit code.
+        try:
+            os.kill(pid, signal.SIGTERM)
+        except OSError:
+            pass
+        for _ in range(40):
+            if not _is_windows_process_alive(pid):
+                return
+            time.sleep(0.05)
         raise RuntimeError(f"Could not terminate process tree {pid}: {result.returncode}")
 
 

@@ -125,10 +125,14 @@ def test_ws_requires_command_ids_for_retryable_mutations(protocol_client) -> Non
     assert turns.cancelled == []
 
 
-@pytest.mark.parametrize("content", ["", "   ", "\n", "\r\n\t"])
+@pytest.mark.parametrize("content,attachments", [
+    ("", []), ("   ", []), ("\n", []), ("\r\n\t", []),
+    ("", [{"type": "file", "filename": "unattached.pdf"}]),
+])
 def test_ws_rejects_blank_new_turn_without_creating_a_task(
     protocol_client,
     content: str,
+    attachments: list[dict[str, str]],
 ) -> None:
     client, turns = protocol_client
     with client.websocket_connect("/ws") as socket:
@@ -137,6 +141,7 @@ def test_ws_rejects_blank_new_turn_without_creating_a_task(
                 "type": "start_turn",
                 "protocol_version": "2.0",
                 "content": content,
+                "attachments": attachments,
                 "capability": "chat",
             }
         )

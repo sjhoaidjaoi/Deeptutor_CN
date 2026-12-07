@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useState, useSyncExternalStore } from "react";
 import { ArrowUpRight, X } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import ProviderIcon from "@/components/common/ProviderIcon";
@@ -17,25 +17,24 @@ function isDismissedInStorage(): boolean {
   return browserStorage.readRaw("local", MODELGO_SIDEBAR_DISMISS_KEY) === "1";
 }
 
-function persistDismissedInStorage(): void {
-  browserStorage.writeRaw("local", MODELGO_SIDEBAR_DISMISS_KEY, "1");
+function subscribeToDismissal(notify: () => void): () => void {
+  const onStorage = (event: StorageEvent) => {
+    if (event.key === MODELGO_SIDEBAR_DISMISS_KEY || event.key === null) notify();
+  };
+  window.addEventListener("storage", onStorage);
+  return () => window.removeEventListener("storage", onStorage);
 }
 
 export function ModelGoPromoCard() {
   const { t } = useTranslation();
-  const [visible, setVisible] = useState(false);
+  const [dismissed, setDismissed] = useState(false);
+  const storedDismissal = useSyncExternalStore(subscribeToDismissal, isDismissedInStorage, () => true);
 
-  useEffect(() => {
-    if (!isDismissedInStorage()) {
-      setVisible(true);
-    }
-  }, []);
-
-  if (!visible) return null;
+  if (dismissed || storedDismissal) return null;
 
   const handleDismiss = () => {
-    persistDismissedInStorage();
-    setVisible(false);
+    browserStorage.writeRaw("local", MODELGO_SIDEBAR_DISMISS_KEY, "1");
+    setDismissed(true);
   };
 
   return (

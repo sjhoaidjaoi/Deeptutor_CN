@@ -152,6 +152,8 @@ async def test_exec_tool_runs_python_source_by_default(
             assert run_dir == code_workdir
             source = next(run_dir.glob(".deeptutor/exec_calls/python_*/main.py"))
             assert source.read_text(encoding="utf-8") == "print(2 + 2)"
+            interpreter = "python" if sys.platform == "win32" else "python3"
+            assert request.command.split() == [interpreter, str(source.relative_to(run_dir))]
             return ExecResult(stdout="4\n", exit_code=0)
 
     import deeptutor.services.sandbox as sandbox_pkg
@@ -169,8 +171,6 @@ async def test_exec_tool_runs_python_source_by_default(
 
     assert result.success is True
     assert result.metadata["language"] == "python"
-    assert captured["request"].command.startswith("python3 .deeptutor/exec_calls/python_")
-    assert captured["request"].command.endswith("/main.py")
     assert captured["request"].env["PIP_TARGET"] == "/shared/python-packages"
 
 
@@ -465,15 +465,18 @@ async def test_exec_tool_runs_python_via_sandbox(tmp_path, monkeypatch: pytest.M
 
     path_service = PathService(workspace_root=tmp_path / "data")
     workdir = path_service.get_task_workspace("chat", "turn_1") / "code_runs"
+    captured = {}
 
     class FakeSandboxService:
         async def run(self, request, *, user_id: str):
             assert user_id == "user-1"
-            assert request.command.startswith("python3 .deeptutor/exec_calls/python_")
             run_dir = Path(request.workdir)
             assert run_dir == workdir
             source = next(run_dir.glob(".deeptutor/exec_calls/python_*/main.py"))
             assert source.read_text(encoding="utf-8") == "print(2 + 2)"
+            interpreter = "python" if sys.platform == "win32" else "python3"
+            assert request.command.split() == [interpreter, str(source.relative_to(run_dir))]
+            captured["command"] = request.command
             (run_dir / "result.txt").write_text("ok", encoding="utf-8")
             return ExecResult(stdout="4\n", exit_code=0)
 
@@ -493,7 +496,7 @@ async def test_exec_tool_runs_python_via_sandbox(tmp_path, monkeypatch: pytest.M
     assert result.success is True
     assert "4" in result.content
     assert result.metadata["language"] == "python"
-    assert result.metadata["command"].startswith("python3 .deeptutor/exec_calls/python_")
+    assert result.metadata["command"] == captured["command"]
     # The program-generated file surfaces; the source file we wrote is filtered.
     artifact_names = [row["filename"] for row in result.metadata["artifacts"]]
     assert "result.txt" in artifact_names
@@ -536,14 +539,20 @@ async def test_exec_tool_compiles_cpp(tmp_path, monkeypatch: pytest.MonkeyPatch)
 
     path_service = PathService(workspace_root=tmp_path / "data")
     workdir = path_service.get_task_workspace("chat", "turn_1") / "code_runs"
-    captured: dict[str, Any] = {}
-
     class FakeSandboxService:
         async def run(self, request, *, user_id: str):
-            captured["command"] = request.command
             run_dir = Path(request.workdir)
             assert run_dir == workdir
-            assert next(run_dir.glob(".deeptutor/exec_calls/cpp_*/main.cpp")).exists()
+            source = next(run_dir.glob(".deeptutor/exec_calls/cpp_*/main.cpp")).relative_to(run_dir)
+            if sys.platform == "win32":
+                program = source.with_name("prog.exe")
+                assert request.command == (
+                    f"g++ -std=c++17 -O2 {source} -o {program}; "
+                    f"if ($LASTEXITCODE -eq 0) {{ & .\\{program} }}"
+                )
+            else:
+                program = source.with_name("prog")
+                assert request.command == f"c++ -std=c++17 {source} -O2 -o {program} && {program}"
             return ExecResult(stdout="hi\n", exit_code=0)
 
     import deeptutor.services.sandbox as sandbox_pkg
@@ -559,8 +568,6 @@ async def test_exec_tool_compiles_cpp(tmp_path, monkeypatch: pytest.MonkeyPatch)
     )
 
     assert result.success is True
-    assert captured["command"].startswith("c++ -std=c++17 .deeptutor/exec_calls/cpp_")
-    assert " -O2 -o .deeptutor/exec_calls/cpp_" in captured["command"]
 
 
 def test_exec_tool_uses_windows_shell_syntax(monkeypatch: pytest.MonkeyPatch) -> None:

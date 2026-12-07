@@ -2,7 +2,7 @@
 
 import asyncio
 from concurrent.futures import Future
-import selectors
+import sys
 import threading
 
 import pytest
@@ -10,34 +10,32 @@ import pytest
 from deeptutor.runtime.stream_bus import StreamBus
 
 
-class _ParkingSelector(selectors.DefaultSelector):
-    def __init__(self) -> None:
-        super().__init__()
-        self.armed = threading.Event()
-        self.parked = threading.Event()
-
-    def select(self, timeout: float | None = None) -> list[tuple[selectors.SelectorKey, int]]:
-        if timeout is None and self.armed.is_set():
-            self.parked.set()
-        return super().select(timeout)
-
-
-def test_input_from_another_loop_wakes_a_parked_capability() -> None:
+def test_input_from_another_loop_wakes_a_parked_capability(monkeypatch) -> None:
     bus = StreamBus()
-    selector = _ParkingSelector()
-    loop = asyncio.SelectorEventLoop(selector)
+    loop = asyncio.new_event_loop()
+    poller = loop._proactor if sys.platform == "win32" else loop._selector
+    poll = poller.select
+    armed = threading.Event()
+    parked = threading.Event()
+
+    def mark_when_idle(timeout=None):
+        if timeout is None and armed.is_set():
+            parked.set()
+        return poll(timeout)
+
+    monkeypatch.setattr(poller, "select", mark_when_idle)
     thread = threading.Thread(target=loop.run_forever, daemon=True)
     thread.start()
 
     async def wait_for_answer() -> str:
         # This callback runs only after wait_for_input has reached its pending
-        # queue read. The selector then signals that the loop has no work.
-        loop.call_soon(selector.armed.set)
+        # queue read. The platform poller then signals that the loop has no work.
+        loop.call_soon(armed.set)
         return await bus.wait_for_input("Choose an option")
 
     answer: Future[str] = asyncio.run_coroutine_threadsafe(wait_for_answer(), loop)
     try:
-        assert selector.parked.wait(timeout=2)
+        assert parked.wait(timeout=2)
         bus.submit_input("continue")
         assert answer.result(timeout=1) == "continue"
     finally:

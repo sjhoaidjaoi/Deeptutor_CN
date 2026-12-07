@@ -1,0 +1,271 @@
+{
+  "recorded_at": "2026-12-07T14:12:00+08:00",
+  "phase": "01-R1",
+  "os": "Windows 11",
+  "python": "3.14.2",
+  "node": "22.23.5",
+  "npm": "10.9.9",
+  "git": {
+    "branch": "develop-cn",
+    "baseline_tag": "baseline/phase-00-accepted",
+    "baseline_commit": "921d8be2f9984a933c9aeb67b20c0f9d2188c23d",
+    "phase01_commit": "48a8718517638170cfd54a5c685ad0c7c84786c6",
+    "phase01_r1_commit": null,
+    "pushed": false
+  },
+  "test_boundary": "OFFLINE",
+  "live_executed": false,
+  "new_real_external_requests": {
+    "llm": 0,
+    "embedding": 0,
+    "external_rerank": 0,
+    "other_paid": 0
+  },
+  "test_network_preflight": {
+    "windows_appcontainer": true,
+    "network_capabilities": [],
+    "network_disabled": true,
+    "probes": [
+      {
+        "host": "127.0.0.1",
+        "python_winerror": 10013,
+        "node_error": "EACCES",
+        "curl_exit": 7,
+        "connections_received": 0
+      },
+      {
+        "host": "::1",
+        "python_winerror": 10013,
+        "node_error": "EACCES",
+        "curl_exit": 7,
+        "connections_received": 0
+      }
+    ],
+    "credential_isolation": "Allow-list environment; provider keys, proxy variables, user profile and Python/Node injection variables removed.",
+    "python_socket_guard": "sitecustomize rejects non-loopback connect/connect_ex/sendto before business imports."
+  },
+  "browser": {
+    "chrome_launch": "BLOCKED",
+    "edge_launch": "BLOCKED",
+    "new_screenshots": 0,
+    "basis": "Windows AppContainer cannot obtain the browser profile/DevTools token before navigation."
+  },
+  "user_settings": {
+    "snapshot_relation": "Existing settings timestamps remained on 2026-12-06; regression processes used isolated HOME and DEEPTUTOR_HOME.",
+    "changed_by_regression": 0
+  },
+  "user_services": {
+    "existing_port_http_checks": 0,
+    "restarted": false,
+    "live_state": "NOT_VERIFIED_FROM_APPCONTAINER",
+    "port_query": "netstat returned no visible 8001/3782 listener from this restricted process; no connection attempt was made."
+  },
+  "original_90": {
+    "paired_run_stats": {
+      "baseline_native": {
+        "case_count": 90,
+        "results": {
+          "FAILED": 80,
+          "PASSED": 10
+        }
+      },
+      "phase01_native": {
+        "case_count": 90,
+        "results": {
+          "FAILED": 81,
+          "PASSED": 9
+        }
+      },
+      "baseline_extended": {
+        "case_count": 90,
+        "results": {
+          "FAILED": 55,
+          "PASSED": 35
+        }
+      },
+      "phase01_extended": {
+        "case_count": 90,
+        "results": {
+          "FAILED": 55,
+          "PASSED": 35
+        }
+      },
+      "phase01_r1_extended": {
+        "case_count": 90,
+        "results": {
+          "FAILED": 36,
+          "PASSED": 54
+        }
+      }
+    },
+    "confirmed_phase01_introduced": 0,
+    "category_counts_nonexclusive": {
+      "A": 0,
+      "B": 4,
+      "C": 82,
+      "D": 29,
+      "E": 21,
+      "F": 6,
+      "G": 14
+    },
+    "final_status_counts": {
+      "FIXED_VERIFIED_OFFLINE": 34,
+      "PASSES_UNDER_EXTENDED_TEST_PATH": 27,
+      "HISTORICAL_FAILURE_NOT_REPRODUCED": 8,
+      "NEW_TEST_PATH_COMPATIBILITY_FIX_VERIFIED": 1,
+      "UNRESOLVED_ENVIRONMENT_BLOCKED": 20
+    }
+  },
+  "full_run": {
+    "collected": 15554,
+    "nodes_executed": 15554,
+    "passed": 15255,
+    "failed": 57,
+    "skipped": 244,
+    "deselected": 1,
+    "errors": 0,
+    "timed_out": 0,
+    "warnings": 56,
+    "subtests_passed": 31,
+    "exit_code": 1,
+    "category_counts": {
+      "WINDOWS_SYMLINK_PRIVILEGE": 15,
+      "OFFLINE_LOOPBACK_DENIED": 27,
+      "APPCONTAINER_PROCESS_START": 10,
+      "GIT_MSYS_NAMESPACE": 3,
+      "APPCONTAINER_PIPE_EOF": 1,
+      "LEARNING_LOCK_RACE_FIXED_AFTER_FULL": 1
+    },
+    "known_remaining_after_post_full_fix": 56
+  },
+  "post_full_fixes": [
+    {
+      "scope": "learning migration concurrency",
+      "change": "Acquire the Windows byte lock before initializing the sentinel byte.",
+      "verification": "1 targeted concurrent-process test passed under extended paths."
+    },
+    {
+      "scope": "CodeBuddy Windows batch shim",
+      "change": "Use a single COMSPEC shell invocation and strip the extended path prefix before cmd.exe.",
+      "verification": "2 targeted tests passed, including a path with spaces and ampersands."
+    }
+  ],
+  "targeted_checks": {
+    "cli_platform": {
+      "passed": 70
+    },
+    "invidious": {
+      "passed": 33
+    },
+    "memory_uri": {
+      "passed": 16,
+      "skipped": 4
+    },
+    "reading_replace": {
+      "passed": 3
+    },
+    "process_cleanup": {
+      "passed": 11
+    },
+    "codebuddy": {
+      "passed": 2
+    },
+    "learning_lock_concurrency": {
+      "passed": 1
+    }
+  },
+  "frontend": {
+    "node": {
+      "passed": 1438,
+      "failed": 0
+    },
+    "vitest": {
+      "files_passed": 287,
+      "tests_passed": 1796,
+      "failed": 0
+    },
+    "lint": {
+      "errors": 0,
+      "warnings": 59
+    },
+    "typecheck": "PASS",
+    "contracts": "PASS",
+    "architecture": "PASS",
+    "i18n": "PASS",
+    "production_build": "PASS"
+  },
+  "status": {
+    "OFFLINE_ISOLATION_STATUS": {
+      "value": "PASS",
+      "basis": "All executed processes used a no-network AppContainer; Python, Node and curl boundary probes received zero connections."
+    },
+    "MODEL_BUDGET_GUARD_STATUS": {
+      "value": "PASS",
+      "basis": "Six local transport budget tests cover default-off, zero budget, concurrency, retries, background/no-session accounting and separate categories."
+    },
+    "FAILURE_TRIAGE_STATUS": {
+      "value": "PASS",
+      "basis": "All original 90 failures have node IDs, host evidence, baseline outcomes and final dispositions."
+    },
+    "BACKEND_CORE_STATUS": {
+      "value": "BLOCKED",
+      "basis": "tests/core 510 passed; persistence/recovery has 201 passed, 3 symlink-privilege failures and 1 skip."
+    },
+    "BACKEND_FULL_STATUS": {
+      "value": "BLOCKED",
+      "basis": "15,255 passed / 57 failed / 244 skipped / 1 deselected; all 57 originate from restricted-environment capability failures, one learning-race item passed after a post-FULL targeted fix."
+    },
+    "WINDOWS_COMPATIBILITY_STATUS": {
+      "value": "BLOCKED",
+      "basis": "Long-path and directory-replace defects were fixed; symlink, MSYS namespace, loopback and selected child-process paths remain unverified in this container."
+    },
+    "SQLITE_MIGRATION_STATUS": {
+      "value": "PASS",
+      "basis": "55 SQLite store cases and encoded read-only URI tests passed."
+    },
+    "FRONTEND_NODE_STATUS": {
+      "value": "PASS",
+      "basis": "1,438 passed / 0 failed."
+    },
+    "FRONTEND_VITEST_STATUS": {
+      "value": "PASS",
+      "basis": "287 files / 1,796 tests passed."
+    },
+    "FRONTEND_LINT_STATUS": {
+      "value": "PASS",
+      "basis": "0 errors / 59 warnings."
+    },
+    "EMPTY_MESSAGE_REGRESSION_STATUS": {
+      "value": "PASS",
+      "basis": "27 TurnRequest, WebSocket, regenerate and attachment cases passed."
+    },
+    "AGENT_OFFLINE_STATUS": {
+      "value": "PASS",
+      "basis": "Deterministic workspace_list, SDK execution and stream tests passed."
+    },
+    "RAG_OFFLINE_STATUS": {
+      "value": "PASS",
+      "basis": "17 passed / 1 existing real-model option skipped."
+    },
+    "UI_REGRESSION_STATUS": {
+      "value": "BLOCKED",
+      "basis": "Chrome and Edge exit before navigation in the AppContainer; component suites pass."
+    },
+    "API_CONTRACT_STATUS": {
+      "value": "PASS",
+      "basis": "Contracts, canonical routes and isolated OpenAPI checks passed."
+    },
+    "SECURITY_STATUS": {
+      "value": "BLOCKED",
+      "basis": "No secret hits after final scan; symlink security assertions could not execute without privilege."
+    },
+    "GIT_STATUS": {
+      "value": "PENDING_COMMIT",
+      "basis": "Final commit and clean-worktree verification remain."
+    },
+    "PHASE_01_R1_STATUS": {
+      "value": "BLOCKED",
+      "basis": "Environment-only residual failures and browser/security gaps require owner review."
+    }
+  }
+}

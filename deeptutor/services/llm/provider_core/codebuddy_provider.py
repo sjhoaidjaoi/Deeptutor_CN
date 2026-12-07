@@ -613,19 +613,32 @@ async def fetch_codebuddy_models(api_key: str | None = None) -> list[str]:
         )
     else:
         process_kwargs["start_new_session"] = True
-    command = cli_args
-
     env = os.environ.copy()
     if api_key:
         env[_CODEBUDDY_API_KEY_ENV] = api_key
-    process = await asyncio.create_subprocess_exec(
-        *command,
-        stdin=asyncio.subprocess.DEVNULL,
-        stdout=asyncio.subprocess.PIPE,
-        stderr=asyncio.subprocess.PIPE,
-        env=env,
+    subprocess_options = {
+        "stdin": asyncio.subprocess.DEVNULL,
+        "stdout": asyncio.subprocess.PIPE,
+        "stderr": asyncio.subprocess.PIPE,
+        "env": env,
         **process_kwargs,
-    )
+    }
+    if os.name == "nt" and cli_path.lower().endswith((".cmd", ".bat")):
+        # CreateProcess cannot execute a batch shim directly. Popen's Windows
+        # shell path invokes COMSPEC once and preserves the quoted shim path,
+        # including spaces and cmd metacharacters inside that path.
+        if cli_path.startswith("\\\\?\\"):
+            cli_path = cli_path[4:]
+            cli_args[0] = cli_path
+        process = await asyncio.create_subprocess_shell(
+            subprocess.list2cmdline(cli_args),
+            **subprocess_options,
+        )
+    else:
+        process = await asyncio.create_subprocess_exec(
+            *cli_args,
+            **subprocess_options,
+        )
     stdout, stderr = await process.communicate()
     output = (stdout + b"\n" + stderr).decode("utf-8", errors="replace")
     marker = "supported models for your account:"

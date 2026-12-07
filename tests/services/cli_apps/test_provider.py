@@ -476,13 +476,15 @@ def test_the_apps_own_bin_comes_first_and_the_host_path_is_not_discarded(
     """
     from deeptutor.services.cli_apps.runner import _env_for
 
-    monkeypatch.setenv("PATH", "/opt/homebrew/bin:/usr/bin")
+    host_paths = ("/opt/homebrew/bin", "/usr/bin")
+    monkeypatch.setenv("PATH", os.pathsep.join(host_paths))
     app = _install()
 
     entries = _env_for(app)["PATH"].split(os.pathsep)
 
     assert entries[0] == str(bin_dir(app.id, app.runtime)), "its own commands win"
     assert "/opt/homebrew/bin" in entries, "the host's real interpreter location"
+    assert "/usr/bin" in entries, "the rest of the host's search path"
     # Appended rather than substituted, so a sidecar runner with a different
     # layout than the app container still resolves the basics.
     for standard in ("/usr/local/bin", "/usr/bin", "/bin"):

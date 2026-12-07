@@ -82,7 +82,40 @@ class AsyncSingleFlightTTLCache(Generic[K, V]):
                     completed.exception()
 
             pending.add_done_callback(producer_done)
-        return await asyncio.shield(pending)
+        return await _wait_for_producer(pending)
+
+
+async def _wait_for_producer(pending: asyncio.Task[V]) -> V:
+    """Wait for a shared producer without letting caller cancellation reach it.
+
+    ``asyncio.shield`` creates another Future behind the scenes. On Python
+    3.14, cancelling the caller after a shielded producer later fails can leave
+    that internal Future with an exception nobody retrieves. A callback-owned
+    Future gives the same cancellation isolation while remaining silent when
+    every waiter has gone away.
+    """
+    loop = asyncio.get_running_loop()
+    waiter: asyncio.Future[V] = loop.create_future()
+
+    def relay(completed: asyncio.Future[V]) -> None:
+        if waiter.done():
+            return
+        if completed.cancelled():
+            waiter.cancel()
+            return
+        error = completed.exception()
+        if error is not None:
+            waiter.set_exception(error)
+        else:
+            waiter.set_result(completed.result())
+
+    pending.add_done_callback(relay)
+    try:
+        return await waiter
+    finally:
+        if not waiter.done():
+            waiter.cancel()
+        pending.remove_done_callback(relay)
 
 
 __all__ = ["AsyncSingleFlightTTLCache"]

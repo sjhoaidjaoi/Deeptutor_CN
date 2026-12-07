@@ -1,0 +1,106 @@
+{
+  "mode": "QUICK",
+  "model_mode": "OFFLINE",
+  "boundary": {
+    "windows_appcontainer": true,
+    "network_capabilities": [],
+    "network_disabled": true,
+    "probes": [
+      {
+        "host": "127.0.0.1",
+        "python_winerror": 10013,
+        "node_error": "EACCES",
+        "curl_exit": 7,
+        "connections_received": 0
+      },
+      {
+        "host": "::1",
+        "python_winerror": 10013,
+        "node_error": "EACCES",
+        "curl_exit": 7,
+        "connections_received": 0
+      }
+    ]
+  },
+  "steps": [
+    {
+      "name": "pip-check",
+      "exit_code": 0,
+      "timed_out": false,
+      "seconds": 2.42,
+      "log": "pip-check.log",
+      "summary_lines": [
+        "No broken requirements found."
+      ]
+    },
+    {
+      "name": "empty-message",
+      "exit_code": 0,
+      "timed_out": false,
+      "seconds": 8.3,
+      "log": "empty-message.log",
+      "summary_lines": [
+        "OFFLINE source: C:\\Users\\wangiii\\Desktop\\DeepTutor-CN\\.pytest_tmp\\r1-quick-k9y44rsh\\src\\deeptutor\\__init__.py",
+        "27 passed in 7.00s"
+      ],
+      "collected": 27,
+      "nodes_executed": 27,
+      "phases": {
+        "setup": {
+          "passed": 27
+        },
+        "call": {
+          "passed": 27
+        },
+        "teardown": {
+          "passed": 27
+        }
+      },
+      "subtests": {},
+      "collection_errors": []
+    },
+    {
+      "name": "api-routes",
+      "exit_code": 0,
+      "timed_out": false,
+      "seconds": 8.24,
+      "log": "api-routes.log",
+      "summary_lines": [
+        "OFFLINE source: C:\\Users\\wangiii\\Desktop\\DeepTutor-CN\\.pytest_tmp\\r1-quick-k9y44rsh\\src\\deeptutor\\__init__.py",
+        "2 passed in 6.29s"
+      ],
+      "collected": 2,
+      "nodes_executed": 2,
+      "phases": {
+        "setup": {
+          "passed": 2
+        },
+        "call": {
+          "passed": 2
+        },
+        "teardown": {
+          "passed": 2
+        }
+      },
+      "subtests": {},
+      "collection_errors": []
+    },
+    {
+      "name": "contracts",
+      "exit_code": 0,
+      "timed_out": false,
+      "seconds": 8.76,
+      "log": "contracts.log",
+      "summary_lines": []
+    },
+    {
+      "name": "typecheck",
+      "exit_code": 0,
+      "timed_out": false,
+      "seconds": 28.8,
+      "log": "typecheck.log",
+      "summary_lines": []
+    }
+  ],
+  "exit_code": 0
+}

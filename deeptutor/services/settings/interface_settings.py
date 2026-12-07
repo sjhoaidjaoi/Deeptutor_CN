@@ -11,13 +11,13 @@ from collections.abc import Callable, Mapping
 import json
 import os
 from pathlib import Path
-import tempfile
 import threading
 from typing import Any
 
 from deeptutor.core.interface_languages import UiLanguage as UiLanguage
 from deeptutor.core.interface_languages import normalize_ui_language
 from deeptutor.response_languages import SUPPORTED_RESPONSE_LANGUAGES
+from deeptutor.services.file_io import atomic_write_json
 from deeptutor.services.path_service import get_path_service
 from deeptutor.tools.builtin import USER_TOGGLEABLE_TOOL_NAMES
 
@@ -264,20 +264,10 @@ def atomic_update(
                 # keep the user stuck with settings that do not apply.
                 stored = {}
         payload = dict(mutate(stored))
-        settings_file.parent.mkdir(parents=True, exist_ok=True)
-        fd, temp_name = tempfile.mkstemp(
-            prefix=f".{settings_file.name}.", suffix=".tmp", dir=settings_file.parent
-        )
-        temp_path = Path(temp_name)
-        try:
-            with os.fdopen(fd, "w", encoding="utf-8", newline="\n") as f:
-                json.dump(payload, f, ensure_ascii=False, indent=2)
-                f.write("\n")
-                f.flush()
-                os.fsync(f.fileno())
-            os.replace(temp_path, settings_file)
-        finally:
-            temp_path.unlink(missing_ok=True)
+        # Reuse the bounded Windows replace retry used by other durable JSON
+        # writes. Readers can briefly hold the old file open, especially under
+        # concurrent preference updates.
+        atomic_write_json(settings_file, payload)
         return payload
 
 
