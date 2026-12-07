@@ -4,7 +4,7 @@
 | --- | --- |
 | `symlink/residual-python.log` | 15 个原始符号链接安全节点。 |
 | `final-security.log` | 15 symlink + 11 process 统一安全套件。 |
-| `final-security-command.log` | 安全套件结构化输出。 |
+| `final-security-command.log` | 早期安全套件结构化输出；最终结果以 20:24 的 `targeted-results.json` 和 `final-security.log` 为准。 |
 | `process-boundary-and-affected.log` | 71 个受影响模块定向回归。 |
 | `build-isolation.log` | 独立生产构建原始输出。 |
 | `network-preflight-regression.log` | 11 个确定性网络状态与中文编码测试。 |

@@ -1,6 +1,7 @@
 {
   "phase": "01-R3",
   "source": "docs-cn/phase-01-r3/targeted-results.json",
+  "source_recorded_at": "2026-12-07T20:24:50.124222+08:00",
   "node_count": 15,
   "executed": 15,
   "status_counts": {

@@ -1,0 +1,49 @@
+{
+  "phase": "01",
+  "status": "PASS",
+  "acceptance": "RECOMMENDED_PENDING_OWNER_CONFIRMATION",
+  "evidence_cutoff": "2026-12-07T20:24:50+08:00",
+  "branch": "develop-cn",
+  "pushed": false,
+  "phase02_started": false,
+  "statuses": {
+    "SYMLINK_PREFLIGHT_STATUS": "PASS",
+    "SYMLINK_SECURITY_STATUS": "PASS",
+    "PROCESS_BOUNDARY_STATUS": "PASS",
+    "BUILD_ISOLATION_STATUS": "PASS",
+    "OFFLINE_ISOLATION_STATUS": "PASS",
+    "ZERO_PAID_CALL_STATUS": "PASS",
+    "TARGETED_REGRESSION_STATUS": "PASS",
+    "SECURITY_STATUS": "PASS",
+    "GIT_STATUS": "PASS",
+    "PHASE_01_R3_STATUS": "PASS",
+    "PHASE_01_STATUS": "PASS"
+  },
+  "final_security": {
+    "requested": 26,
+    "executed": 26,
+    "passed": 26,
+    "failed": 0,
+    "skipped": 0,
+    "missing": 0,
+    "exit_code": 0,
+    "symlink_nodes": 15,
+    "process_boundary_nodes": 11
+  },
+  "historical_full": {
+    "collected": 15555,
+    "executed_unique": 15554,
+    "passed": 15255,
+    "failed": 57,
+    "skipped": 244,
+    "deselected": 1,
+    "errors": 0,
+    "not_rerun_or_rewritten": true
+  },
+  "zero_paid_calls": {
+    "llm": 0,
+    "embedding": 0,
+    "external_rerank": 0,
+    "other_paid": 0
+  }
+}

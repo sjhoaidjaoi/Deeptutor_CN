@@ -1,26 +1,17 @@
 # Phase 01-R3 剩余问题
 
-## 唯一阻塞
+## 当前阻塞
 
-**外部网络仍启用。**
+无。最终断网专项验收已经完成。
 
-当前 WLAN 连接 `192.168.1.163`，默认网关 `192.168.1.1`。虽然 4 个外部保留地址探测均未连通，但不能据此认定电脑已离线。
+## 后续阶段事项
 
-## 唯一必要人工操作
-
-1. 手动关闭 Wi-Fi、有线网络、移动热点和 VPN。
-2. 保持本机 loopback 可用。
-3. 运行：
-
-```powershell
-powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\cn-regression\run-final-security.ps1
-```
-
-预期结果：
-
-- `environment-preflight.json` 中 `offline_preflight_status = PASS`。
-- `targeted-results.json` 中 26/26 passed。
-- 退出码 0。
+- LIVE 模型预算传输层接入。
+- BM25 混合检索兼容性。
+- qwen-turbo HTTP 429 处理。
+- 视觉模型真实验收。
+- 模型调用延迟和成本优化。
+- 中文界面与语言一致性。
 
 ## 已解决
 
@@ -33,5 +24,6 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\cn-regression\run-
 - CREATE_SUSPENDED 消除绑定前执行竞态。
 - 生产构建目录前后哈希一致。
 - Windows sandbox 测试的 `bin/Scripts` 与 `true` 平台差异已修正。
+- 最终断网安全套件 26/26 通过，退出码 0。
 
 没有新增核心功能回归，没有真实付费模型调用，没有进入 Phase 02。

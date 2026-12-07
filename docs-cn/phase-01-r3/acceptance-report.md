@@ -1,8 +1,8 @@
 # Phase 01-R3 最终安全补验报告
 
-**验收建议：BLOCKED。**
+**验收建议：PASS，等待项目负责人最终确认。**
 
-Developer Mode 已生效，全部 15 个真实符号链接安全断言通过；进程边界、独立构建和定向回归均通过。唯一未满足的是 OS 级离线条件：当前 Wi-Fi 仍连接并有默认网关。外部 TEST-NET 探测虽均未连通，但按任务要求不能仅凭超时宣称离线，因此 `OFFLINE_ISOLATION_STATUS` 与 `PHASE_01_R3_STATUS` 保持 BLOCKED。
+2026-12-07 20:24:33，用户手动禁用 WLAN 后使用 Windows PowerShell 5.1 执行最终安全脚本。环境预检确认无活动外部接口、无默认路由、IPv4/IPv6 loopback 正常，所有外部保留地址不可达；随后真实执行 26 个安全测试，全部通过。
 
 PowerShell 5.1 失败已完成定向修复：JSON 全链路使用明确 UTF-8；网络判定不再独立信任 `Get-NetIPConfiguration`，而是按 InterfaceIndex 联合适配器、IP Interface、活动默认路由与接口状态。11 个确定性网络状态测试通过，PowerShell 5.1 与 7 的 BLOCKED 路径均正确返回退出码 3。
 
@@ -14,12 +14,12 @@ PowerShell 5.1 失败已完成定向修复：JSON 全链路使用明确 UTF-8；
 | `SYMLINK_SECURITY_STATUS` | PASS | 15/15 原始 node ID 实际执行通过。 |
 | `PROCESS_BOUNDARY_STATUS` | PASS | unknown 不再视为 dead；绑定 Job 后不按 PID 回退；CREATE_SUSPENDED 消除绑定竞态；绑定失败 fail closed。 |
 | `BUILD_ISOLATION_STATUS` | PASS | 独立 `.next-r3-build-*` 构建成功；生产 `.next-deeptutor` 前后 SHA256、文件数和字节数完全一致。 |
-| `OFFLINE_ISOLATION_STATUS` | BLOCKED | WLAN `192.168.1.163`、默认网关 `192.168.1.1` 仍启用。 |
+| `OFFLINE_ISOLATION_STATUS` | PASS | WLAN 为 Disabled；无不活动外网接口或默认路由；loopback 通过，外部探测全部不可达。 |
 | `ZERO_PAID_CALL_STATUS` | PASS | 无 Provider 环境变量、无 LIVE、无真实外部模型请求。 |
 | `TARGETED_REGRESSION_STATUS` | PASS | 安全套件 26/26；受影响后端组合 71/71。 |
-| `SECURITY_STATUS` | BLOCKED | 符号链接和进程边界已通过，但统一离线前提尚未满足。 |
+| `SECURITY_STATUS` | PASS | 离线和凭证边界成立；15 个符号链接 + 11 个进程边界测试全部通过。 |
 | `GIT_STATUS` | PASS | R3 代码提交 `e021d8be`，脚本修复提交 `3083f108`；未 push。 |
-| `PHASE_01_R3_STATUS` | BLOCKED | 只剩人工断开外部网络并在普通 PowerShell 运行一条命令。 |
+| `PHASE_01_R3_STATUS` | PASS | 最终断网执行退出码 0，26/26 passed，missing=0。 |
 
 ## 符号链接
 
@@ -56,20 +56,35 @@ Developer Mode：
 
 ## 隔离与零付费
 
-- 4 个文档保留网段 TCP 探测均未连通，但当前仍存在活动 WLAN 和默认网关，因此不把该结果当作离线证明。
+- 最终执行时 WLAN 状态为 Disabled，以太网和蓝牙网络均 Disconnected。
+- 无活动外部接口、无 IPv4/IPv6 默认路由，`network_state_confirmed=true`、`offline_ready=true`。
+- 4 个文档保留网段 TCP 探测均不可达，`provider_contacted=false`。
 - 测试子进程使用允许列表环境；Provider 环境变量名称列表为空。
 - Python guard 继续拒绝非 loopback 连接和外部 DNS。
 - 未启用 LIVE，未访问真实模型服务。
 
-## 最终人工操作
+## 最终断网执行
 
-用户手动断开 Wi-Fi、有线网络、移动热点及 VPN，并保持本机 loopback 可用后，仅运行：
+用户于 20:24:33 手动禁用 WLAN 后运行：
 
 ```powershell
 powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\cn-regression\run-final-security.ps1
 ```
 
-脚本会先检查真实符号链接和断网状态；不满足条件时以退出码 3 停止，绝不自动断网或修改系统安全设置。满足条件时执行全部 15 个安全节点和 11 个进程边界节点，写入结构化结果及原始 pytest 日志。
+结果：
+
+| 项目 | 结果 |
+| --- | --- |
+| 环境预检 | PASS |
+| 符号链接预检 | PASS |
+| 离线预检 | PASS |
+| IPv4/IPv6 loopback | PASS/PASS |
+| 外部活动接口 | 无 |
+| Provider 环境变量名称 | 无 |
+| requested | 26 |
+| passed | 26 |
+| failed/skipped/missing | 0/0/0 |
+| 脚本退出码 / PowerShell LASTEXITCODE | 0 / 0 |
 
 ## PowerShell 5.1 定向修复
 

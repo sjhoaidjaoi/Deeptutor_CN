@@ -1,6 +1,8 @@
-# Phase 01-R3 交付索引
+# Phase 01 最终验收与 R3 交付索引
 
-- [acceptance-report.md](acceptance-report.md)：最终状态与唯一人工操作。
+- [phase-01-final-acceptance-report.md](phase-01-final-acceptance-report.md)：Phase 01 总体验收报告。
+- [phase01-final-summary.json](phase01-final-summary.json)：Phase 01 最终机器可读状态。
+- [acceptance-report.md](acceptance-report.md)：R3 最终状态与断网执行证据。
 - [evidence.json](evidence.json)：结构化验收摘要。
 - [environment-preflight.json](environment-preflight.json)：Developer Mode、符号链接、回环、网络适配器与外部探测。
 - [symlink-test-results.json](symlink-test-results.json)：15 个原始安全节点。
@@ -12,6 +14,8 @@
 - [change-summary.md](change-summary.md)：本轮实际修改。
 - [r3-code.diff](r3-code.diff)：R3 完整 Git diff。
 - [r2-to-r3-production.diff](r2-to-r3-production.diff)：R2 到 R3 生产源码差异。
+- [phase01-to-r3-production.diff](phase01-to-r3-production.diff)：Phase 01 到最终 R3 的生产源码差异。
+- [git-archive.json](git-archive.json)：阶段 Commit 与 Git 归档记录。
 - [logs/](logs/)：原始 pytest 与构建日志。
 - [logs/network-preflight-regression.log](logs/network-preflight-regression.log)：11 个网络状态与 UTF-8 回归。
 - [logs/powershell51-blocked-regression.log](logs/powershell51-blocked-regression.log)：PowerShell 5.1 修复后 BLOCKED 原始输出。

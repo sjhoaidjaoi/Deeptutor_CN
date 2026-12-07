@@ -2,18 +2,23 @@
 
 ## 当前结果
 
-`OFFLINE_ISOLATION_STATUS = BLOCKED`
+`OFFLINE_ISOLATION_STATUS = PASS`
 
 `ZERO_PAID_CALL_STATUS = PASS`
 
-当前网络状态：
+最终执行时网络状态：
 
-- WLAN 状态 Up。
-- IPv4：`192.168.1.163`。
-- 默认网关：`192.168.1.1`。
-- 以太网和蓝牙网络未连接。
+- WLAN 状态：Disabled。
+- 以太网和蓝牙网络：Disconnected。
+- `up_adapters = []`。
+- `active_external_interfaces = []`。
+- `default_gateway_configs = []`。
+- `network_state_confirmed = true`。
+- `uncertain_observations = []`。
+- `external_interfaces_absent = true`。
+- `offline_ready = true`。
 
-4 个文档保留网段目标均未连通，但“外部地址超时”不能替代“电脑已断网”证明，因此仍判定离线环境未满足。
+4 个文档保留网段目标均不可达；IPv4、IPv6 loopback 均通过。
 
 ## 已保留的防护
 
@@ -24,15 +29,14 @@
 - 测试只使用独立 `DEEPTUTOR_HOME`、临时目录和本地 fixture。
 - 未启用 LIVE，未执行真实模型调用。
 
-15 个符号链接测试和 11 个进程边界测试已在上述程序级防护下真实执行并通过；但不将其等同于 OS 断网验收。
+15 个符号链接测试和 11 个进程边界测试在断网条件下真实执行并通过。
 
 ## 便捷脚本验证
 
-`run-final-security.ps1` 已在当前联网状态执行前置检查：
+`run-final-security.ps1` 的 BLOCKED 分支和最终 PASS 分支均已验证：
 
-- 符号链接预检 PASS。
-- 活动外网接口存在 -> 离线预检 BLOCKED。
-- 未启动 pytest，退出码 3。
+- 联网状态下：识别活动外网接口，退出码 3，不启动 pytest。
+- 最终断网状态：全部预检 PASS，执行 26 个安全测试，退出码 0。
 - 没有自动断开网络或修改权限。
 
 因此脚本的前置阻断路径工作正确。
@@ -57,19 +61,17 @@
 
 无法确认的路由、媒体或 IP Interface 状态会使 `external_interfaces_absent=false`，继续 fail-closed。
 
-## 完成离线验收的唯一操作
-
-用户手动断开 Wi-Fi、有线网络、移动热点和 VPN，保持本机回环仍可用，然后运行：
+## 最终执行命令
 
 ```powershell
 powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\cn-regression\run-final-security.ps1
 ```
 
-只有以下条件同时满足脚本才会继续：
+最终执行满足以下条件：
 
 - 文件、目录和长路径符号链接均成功。
 - 不存在带非 link-local 地址的活动外网接口。
 - IPv4、IPv6 loopback 均通过。
 - 4 个外部保留网段探测均未连通。
 
-脚本不会安装依赖、读取真实凭证、使用真实用户数据或访问模型 Provider。
+脚本没有安装依赖、读取真实凭证、使用真实用户数据或访问模型 Provider。

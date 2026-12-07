@@ -1,0 +1,32 @@
+{
+  "branch": "develop-cn",
+  "pushed": false,
+  "phase02_started": false,
+  "baseline": {
+    "name": "Phase 00-R1",
+    "commit": "921d8be2f9984a933c9aeb67b20c0f9d2188c23d"
+  },
+  "phase01": {
+    "commit": "48a8718517638170cfd54a5c685ad0c7c84786c6"
+  },
+  "phase01_r1": {
+    "head": "3802776e541962090785a476937c2b765fb505d7",
+    "code_commit": "dff6375f"
+  },
+  "phase01_r2": {
+    "code_commit": "d842cd2483a76a14f42a9c84c12f0330bab7e3ad",
+    "docs_commit": "89af49cd730e1b74c8d4f04f845bbf410e4b6a8f"
+  },
+  "phase01_r3": {
+    "security_code_commit": "e021d8be9128899154d58e194a43e3a92faf503a",
+    "preflight_fix_commit": "3083f1080f3afd4bf3039e6dbeff5cd245542f84",
+    "pre_archive_docs_head": "2025bd9946326348924502ee7fe82b8ffd1c7465"
+  },
+  "final_evidence": {
+    "recorded_at": "2026-12-07T20:24:50+08:00",
+    "security_tests_passed": 26,
+    "security_tests_missing": 0,
+    "exit_code": 0
+  },
+  "note": "The final archive-only documentation commit is reported in the delivery receipt after this manifest is archived."
+}

@@ -1,6 +1,6 @@
 {
   "phase": "01-R3",
-  "recorded_at": "2026-12-07T18:25:43.327069+08:00",
+  "recorded_at": "2026-12-07T20:24:50.124222+08:00",
   "requested": 26,
   "symlink_nodes": [
     "tests/api/test_output_files.py::test_symlink_outside_user_root_is_rejected",
@@ -64,5 +64,5 @@
   },
   "missing": [],
   "log": "docs-cn\\phase-01-r3\\logs\\final-security.log",
-  "scratch": "C:\\Users\\wangiii\\Desktop\\DeepTutor-CN\\.pytest_tmp\\r3-security-82cnnmil"
+  "scratch": "C:\\Users\\wangiii\\Desktop\\DeepTutor-CN\\.pytest_tmp\\r3-security-chtzig6j"
 }
