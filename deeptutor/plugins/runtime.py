@@ -133,6 +133,12 @@ class _WorkerClient:
         ).encode()
         if len(encoded) > 1024 * 1024:
             raise PluginRuntimeError("Plugin worker request exceeds 1 MiB.")
+        from deeptutor.runtime.process import (
+            bind_process_tree,
+            kill_process_tree,
+            windows_suspended_creation_flags,
+        )
+
         process = await asyncio.create_subprocess_exec(
             str(self.python_path),
             "-m",
@@ -144,10 +150,12 @@ class _WorkerClient:
             cwd=self.venv_path,
             start_new_session=os.name != "nt",
             limit=1024 * 1024,
+            creationflags=windows_suspended_creation_flags(),
         )
-        from deeptutor.runtime.process import bind_process_tree
-
-        bind_process_tree(process)
+        if not bind_process_tree(process):
+            kill_process_tree(process.pid)
+            await process.wait()
+            raise PluginRuntimeError("Could not establish process-tree ownership")
         stderr = bytearray()
 
         async def drain_errors():
@@ -215,8 +223,6 @@ class _WorkerClient:
             consumer_closed = True
             task.cancel()
             # Kill the entire session, including render helpers inheriting pipes.
-            from deeptutor.runtime.process import kill_process_tree
-
             await asyncio.to_thread(kill_process_tree, process.pid)
             await process.wait()
             await asyncio.gather(task, return_exceptions=True)
@@ -742,6 +748,13 @@ def _run_worker(argv, *, input, env, cwd):
     encoded = input.encode("utf-8")
     if len(encoded) > 1024 * 1024:
         raise PluginRuntimeError("Plugin worker request exceeds 1 MiB.")
+    from deeptutor.runtime.process import (
+        bind_process_tree,
+        kill_process_tree,
+        release_process_tree,
+        windows_suspended_creation_flags,
+    )
+
     process = subprocess.Popen(
         argv,
         stdin=subprocess.PIPE,
@@ -750,16 +763,16 @@ def _run_worker(argv, *, input, env, cwd):
         env=env,
         cwd=cwd,
         start_new_session=os.name != "nt",
+        creationflags=windows_suspended_creation_flags(),
     )
-    from deeptutor.runtime.process import bind_process_tree
-
-    bind_process_tree(process)
+    if not bind_process_tree(process):
+        kill_process_tree(process.pid)
+        process.wait()
+        raise PluginRuntimeError("Could not establish process-tree ownership")
     buffers = {"stdout": bytearray(), "stderr": bytearray()}
     overflow = threading.Event()
 
     def stop():
-        from deeptutor.runtime.process import kill_process_tree
-
         kill_process_tree(process.pid)
 
     def read(name, pipe, limit):
@@ -811,8 +824,6 @@ def _run_worker(argv, *, input, env, cwd):
             stop()
     if overflow.is_set() or any(thread.is_alive() for thread in threads):
         raise PluginRuntimeError("Plugin worker exceeded its output/process budget.")
-    from deeptutor.runtime.process import release_process_tree
-
     release_process_tree(process.pid)
     return SimpleNamespace(
         returncode=process.returncode,

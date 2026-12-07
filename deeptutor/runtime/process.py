@@ -13,6 +13,80 @@ from typing import Literal
 _WINDOWS_JOBS: dict[int, int] = {}
 
 
+def windows_suspended_creation_flags() -> int:
+    """Return CREATE_SUSPENDED so a Job can own the process before it runs."""
+    if sys.platform != "win32":
+        return 0
+    return getattr(subprocess, "CREATE_SUSPENDED", 0x00000004)
+
+
+def _assign_pid_to_job(job: int, pid: int) -> bool:
+    try:
+        import ctypes
+        from ctypes import wintypes
+
+        win_dll = getattr(ctypes, "WinDLL", None)
+        if win_dll is None:
+            return False
+        kernel32 = win_dll("kernel32", use_last_error=True)
+        kernel32.OpenProcess.argtypes = (
+            wintypes.DWORD,
+            wintypes.BOOL,
+            wintypes.DWORD,
+        )
+        kernel32.OpenProcess.restype = ctypes.c_void_p
+        kernel32.AssignProcessToJobObject.argtypes = (ctypes.c_void_p, ctypes.c_void_p)
+        kernel32.AssignProcessToJobObject.restype = wintypes.BOOL
+        kernel32.CloseHandle.argtypes = (ctypes.c_void_p,)
+        kernel32.CloseHandle.restype = wintypes.BOOL
+        process_set_quota = 0x0100
+        process_terminate = 0x0001
+        process_handle = kernel32.OpenProcess(
+            process_set_quota | process_terminate, False, pid
+        )
+        if not process_handle:
+            return False
+        try:
+            return bool(kernel32.AssignProcessToJobObject(job, process_handle))
+        finally:
+            kernel32.CloseHandle(process_handle)
+    except (AttributeError, ImportError, OSError):
+        return False
+
+
+def _resume_windows_process(pid: int) -> bool:
+    try:
+        import ctypes
+        from ctypes import wintypes
+
+        win_dll = getattr(ctypes, "WinDLL", None)
+        nt_dll = getattr(ctypes, "WinDLL", None)
+        if win_dll is None or nt_dll is None:
+            return False
+        kernel32 = win_dll("kernel32", use_last_error=True)
+        ntdll = nt_dll("ntdll", use_last_error=True)
+        kernel32.OpenProcess.argtypes = (
+            wintypes.DWORD,
+            wintypes.BOOL,
+            wintypes.DWORD,
+        )
+        kernel32.OpenProcess.restype = ctypes.c_void_p
+        kernel32.CloseHandle.argtypes = (ctypes.c_void_p,)
+        kernel32.CloseHandle.restype = wintypes.BOOL
+        ntdll.NtResumeProcess.argtypes = (ctypes.c_void_p,)
+        ntdll.NtResumeProcess.restype = ctypes.c_long
+        process_suspend_resume = 0x0800
+        handle = kernel32.OpenProcess(process_suspend_resume, False, pid)
+        if not handle:
+            return False
+        try:
+            return ntdll.NtResumeProcess(handle) >= 0
+        finally:
+            kernel32.CloseHandle(handle)
+    except (AttributeError, ImportError, OSError):
+        return False
+
+
 def bind_process_tree(process: object) -> bool:
     """Bind a just-started Windows process to an owned kill-on-close Job.
 
@@ -21,7 +95,7 @@ def bind_process_tree(process: object) -> bool:
     should invoke this immediately after ``Popen`` returns and before waiting.
     """
     if sys.platform != "win32":
-        return False
+        return True
     pid = getattr(process, "pid", None)
     if type(pid) is not int or pid <= 0:
         return False
@@ -99,18 +173,25 @@ def bind_process_tree(process: object) -> bool:
                 job, 9, ctypes.byref(limits), ctypes.sizeof(limits)
             ):
                 return False
-            process_set_quota = 0x0100
-            process_terminate = 0x0001
-            process_handle = kernel32.OpenProcess(
-                process_set_quota | process_terminate, False, pid
-            )
-            if not process_handle:
+            if not _assign_pid_to_job(int(job), pid):
                 return False
-            try:
-                if not kernel32.AssignProcessToJobObject(job, process_handle):
-                    return False
-            finally:
-                kernel32.CloseHandle(process_handle)
+            # Production callers use CREATE_SUSPENDED. If a non-suspended
+            # child managed to spawn first, assign every already-visible
+            # descendant before resuming/continuing cleanup ownership.
+            assigned = {pid}
+            for _ in range(16):
+                visible = set(_windows_tree_depths(pid))
+                pending = visible - assigned
+                if not pending:
+                    break
+                for descendant in pending:
+                    if not _assign_pid_to_job(int(job), descendant):
+                        return False
+                    assigned.add(descendant)
+            else:
+                return False
+            if not _resume_windows_process(pid):
+                return False
             _WINDOWS_JOBS[pid] = int(job)
             return True
         finally:
@@ -141,10 +222,80 @@ def release_process_tree(pid: int) -> None:
     if sys.platform != "win32" or type(pid) is not int:
         return
     job = _WINDOWS_JOBS.get(pid)
-    if not job or _windows_probe_liveness(pid) != "dead":
+    if not job:
         return
-    _WINDOWS_JOBS.pop(pid, None)
-    _close_windows_handle(job)
+    if _windows_job_active_processes(job) == 0:
+        _WINDOWS_JOBS.pop(pid, None)
+        _close_windows_handle(job)
+
+
+def _windows_job_active_processes(job: int) -> int | None:
+    try:
+        import ctypes
+        from ctypes import wintypes
+
+        win_dll = getattr(ctypes, "WinDLL", None)
+        if win_dll is None:
+            return None
+        kernel32 = win_dll("kernel32", use_last_error=True)
+        kernel32.QueryInformationJobObject.argtypes = (
+            ctypes.c_void_p,
+            ctypes.c_int,
+            ctypes.c_void_p,
+            wintypes.DWORD,
+            ctypes.POINTER(wintypes.DWORD),
+        )
+        kernel32.QueryInformationJobObject.restype = wintypes.BOOL
+
+        class BasicAccountingInformation(ctypes.Structure):
+            _fields_ = [
+                ("TotalUserTime", ctypes.c_longlong),
+                ("TotalKernelTime", ctypes.c_longlong),
+                ("ThisPeriodTotalUserTime", ctypes.c_longlong),
+                ("ThisPeriodTotalKernelTime", ctypes.c_longlong),
+                ("TotalPageFaultCount", wintypes.DWORD),
+                ("TotalProcesses", wintypes.DWORD),
+                ("ActiveProcesses", wintypes.DWORD),
+                ("TotalTerminatedProcesses", wintypes.DWORD),
+            ]
+
+        info = BasicAccountingInformation()
+        returned = wintypes.DWORD()
+        if not kernel32.QueryInformationJobObject(
+            job, 1, ctypes.byref(info), ctypes.sizeof(info), ctypes.byref(returned)
+        ):
+            return None
+        return int(info.ActiveProcesses)
+    except (AttributeError, ImportError, OSError):
+        return None
+
+
+def _terminate_windows_job(job: int) -> None:
+    try:
+        import ctypes
+        from ctypes import wintypes
+
+        win_dll = getattr(ctypes, "WinDLL", None)
+        if win_dll is None:
+            raise RuntimeError("Windows Job API is unavailable")
+        kernel32 = win_dll("kernel32", use_last_error=True)
+        kernel32.TerminateJobObject.argtypes = (ctypes.c_void_p, wintypes.UINT)
+        kernel32.TerminateJobObject.restype = wintypes.BOOL
+        if not kernel32.TerminateJobObject(job, 1):
+            raise RuntimeError(
+                f"TerminateJobObject failed: {ctypes.get_last_error()}"
+            )
+        deadline = time.monotonic() + 3
+        while time.monotonic() < deadline:
+            active = _windows_job_active_processes(job)
+            if active == 0:
+                return
+            if active is None:
+                raise RuntimeError("Could not verify Job process count")
+            time.sleep(0.02)
+        raise RuntimeError("Job still reports active processes after termination")
+    except (AttributeError, ImportError, OSError) as exc:
+        raise RuntimeError("Windows Job termination failed") from exc
 
 
 def kill_process_tree(pid: int) -> None:
@@ -174,18 +325,11 @@ def kill_process_tree(pid: int) -> None:
     job = _WINDOWS_JOBS.pop(pid, None)
     if job:
         try:
-            import ctypes
-            from ctypes import wintypes
-
-            win_dll = getattr(ctypes, "WinDLL", None)
-            if win_dll is not None:
-                kernel32 = win_dll("kernel32", use_last_error=True)
-                kernel32.TerminateJobObject.argtypes = (ctypes.c_void_p, wintypes.UINT)
-                kernel32.TerminateJobObject.restype = wintypes.BOOL
-                kernel32.TerminateJobObject(job, 1)
+            _terminate_windows_job(job)
         finally:
             # KILL_ON_JOB_CLOSE also covers a failed terminate call.
             _close_windows_handle(job)
+        return
     # Fixed Windows utility and argument list; no shell or caller-supplied executable.
     taskkill_result: int | str
     try:
@@ -208,12 +352,14 @@ def kill_process_tree(pid: int) -> None:
     for target, depth in _windows_tree_depths(pid).items():
         descendants[target] = max(depth, descendants.get(target, depth))
     targets = set(descendants)
+    target_states = {
+        target: _windows_probe_liveness(target) for target in targets
+    }
     survivors = [
-        target
-        for target in targets
-        if _windows_probe_liveness(target) == "alive"
+        target for target, state in target_states.items() if state != "dead"
     ]
-    if _windows_probe_liveness(pid) == "alive":
+    root_state = _windows_probe_liveness(pid)
+    if root_state != "dead":
         survivors.append(pid)
     if not survivors:
         return
@@ -477,4 +623,5 @@ __all__ = [
     "kill_process_tree",
     "probe_process_liveness",
     "release_process_tree",
+    "windows_suspended_creation_flags",
 ]

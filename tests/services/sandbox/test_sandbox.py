@@ -111,7 +111,7 @@ def test_bwrap_mounts_only_the_uv_python_runtime_roots(
     tmp_path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     venv = tmp_path / "workspace" / ".venv"
-    (venv / "bin").mkdir(parents=True)
+    (venv / ("Scripts" if os.name == "nt" else "bin")).mkdir(parents=True)
     runtime = tmp_path / "uv" / "cpython-3.12.13-linux-x86_64"
     runtime_alias = tmp_path / "uv" / "cpython-3.12-linux-x86_64"
     (runtime / "bin").mkdir(parents=True)
@@ -517,7 +517,12 @@ def test_runner_server_rejects_workdir_outside_allowed_roots(
     assert "outside the shared workspace roots" in via_link["error"]
 
     inside = server.execute(
-        {"command": "true", "workdir": str(allowed), "limits": {"timeout_s": 5}}
+        {
+            "command": "python -c \"print('ok')\"",
+            "argv": [sys.executable, "-c", "print('ok')"],
+            "workdir": str(allowed),
+            "limits": {"timeout_s": 5},
+        }
     )
     assert inside["error"] == ""
     assert inside["exit_code"] == 0

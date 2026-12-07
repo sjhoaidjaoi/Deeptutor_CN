@@ -168,15 +168,24 @@ class ManimRenderService:
         # for Windows compatibility (SelectorEventLoop doesn't support
         # asyncio subprocesses). Reader threads + asyncio.Queue preserve
         # real-time streaming output.
+        from deeptutor.runtime.process import (
+            bind_process_tree,
+            kill_process_tree,
+            release_process_tree,
+            windows_suspended_creation_flags,
+        )
+
         process = subprocess.Popen(
             command,
             stdout=subprocess.PIPE,
             stderr=subprocess.PIPE,
             start_new_session=os.name != "nt",
+            creationflags=windows_suspended_creation_flags(),
         )
-        from deeptutor.runtime.process import bind_process_tree
-
-        bind_process_tree(process)
+        if not bind_process_tree(process):
+            kill_process_tree(process.pid)
+            process.wait()
+            raise ManimRenderError("Could not establish process-tree ownership")
 
         _SENTINEL = None
         queue: asyncio.Queue[tuple[str, str] | None] = asyncio.Queue()
@@ -211,13 +220,9 @@ class ManimRenderService:
                     await self._emit_progress(f"[{prefix}] {line[:4000]}", raw=True)
                 return_code = await asyncio.to_thread(process.wait)
         except BaseException:
-            from deeptutor.runtime.process import kill_process_tree
-
             await asyncio.to_thread(kill_process_tree, process.pid)
             await asyncio.to_thread(process.wait)
             raise
-        from deeptutor.runtime.process import release_process_tree
-
         release_process_tree(process.pid)
         await self._emit_progress(f"Manim process finished with exit code {return_code}.", raw=True)
         if return_code != 0:

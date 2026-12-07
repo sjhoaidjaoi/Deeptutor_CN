@@ -261,27 +261,32 @@ def _canonical(name: str) -> str:
 def _pip(argv: list[str]) -> str:
     """Do not release the environment lease while pip/build children still run."""
     try:
+        from deeptutor.runtime.process import (
+            bind_process_tree,
+            kill_process_tree,
+            release_process_tree,
+            windows_suspended_creation_flags,
+        )
+
         process = subprocess.Popen(
             argv,
             stdout=subprocess.PIPE,
             stderr=subprocess.PIPE,
             text=True,
             start_new_session=os.name != "nt",
+            creationflags=windows_suspended_creation_flags(),
         )
-        from deeptutor.runtime.process import bind_process_tree
-
-        bind_process_tree(process)
+        if not bind_process_tree(process):
+            kill_process_tree(process.pid)
+            process.communicate()
+            raise ModuleLifecycleError("Could not establish process-tree ownership")
         try:
             stdout, stderr = process.communicate(timeout=900)
         except BaseException:
-            from deeptutor.runtime.process import kill_process_tree
-
             kill_process_tree(process.pid)
             process.communicate()
             raise
         else:
-            from deeptutor.runtime.process import release_process_tree
-
             release_process_tree(process.pid)
     except OSError as exc:
         raise ModuleLifecycleError(str(exc)) from exc
