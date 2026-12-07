@@ -10,7 +10,7 @@
     "baseline_tag": "baseline/phase-00-accepted",
     "baseline_commit": "921d8be2f9984a933c9aeb67b20c0f9d2188c23d",
     "phase01_commit": "48a8718517638170cfd54a5c685ad0c7c84786c6",
-    "phase01_r1_commit": null,
+    "phase01_r1_code_commit": "dff6375f",
     "pushed": false
   },
   "test_boundary": "OFFLINE",
@@ -260,8 +260,8 @@
       "basis": "No secret hits after final scan; symlink security assertions could not execute without privilege."
     },
     "GIT_STATUS": {
-      "value": "PENDING_COMMIT",
-      "basis": "Final commit and clean-worktree verification remain."
+      "value": "PASS",
+      "basis": "Phase 01-R1 local commit dff6375f created; historical commits/tags preserved; no push."
     },
     "PHASE_01_R1_STATUS": {
       "value": "BLOCKED",

@@ -61,7 +61,7 @@ FULL 后学习归档并发锁的 1 项竞态已改为“先加 Windows 字节锁
 | `UI_REGRESSION_STATUS` | BLOCKED | Chrome/Edge 均在 AppContainer 导航前退出；无新截图。 |
 | `API_CONTRACT_STATUS` | PASS | 契约、规范路由、OpenAPI 与 WebSocket 协议检查通过。 |
 | `SECURITY_STATUS` | BLOCKED | 敏感信息扫描将在最终提交后复验；符号链接安全用例因权限未执行。 |
-| `GIT_STATUS` | PASS | Phase 01-R1 独立本地提交，未 push，历史 Tag/Commit 不改写。 |
+| `GIT_STATUS` | PASS | Phase 01-R1 代码提交为 `dff6375f`，未 push，历史 Tag/Commit 不改写。 |
 | `PHASE_01_R1_STATUS` | BLOCKED | 等待负责人复核环境阻断和延期范围。 |
 
 ## 零付费与服务
