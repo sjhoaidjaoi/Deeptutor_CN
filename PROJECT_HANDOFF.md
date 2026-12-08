@@ -10,7 +10,7 @@
 2. 当前分支：`develop-cn`
 3. 最近功能代码提交：`ad47e8bd553d3617af9c41465fa6a6c2f907fb42`
 4. 提交标题：`fix: harden model request budget boundaries`
-5. 核对时工作树：干净；之后新增了此交接文档并单独提交。
+5. 当前工作树：干净。
 6. 上游版本基线：DeepTutor `v1.7.5`
 7. Phase 01 已验收基线：
    `debf72ab4362254330e9ab054f9f4aa9bab79c3c`
@@ -35,17 +35,33 @@
 https://github.com/HKUDS/DeepTutor.git
 ```
 
-当前 `develop-cn` 上的提交 `ad47e8bd` 只存在于本地工作区，**不能假定 GitHub
-远端已有该提交**。迁移平台或换机器前，必须至少选择一种方式保留完整状态：
+当前项目已推送到 GitHub 仓库：
 
-- 复制整个项目目录，包括 `.git`；
-- 在项目负责人明确授权后，把 `develop-cn` 推送到你们自己的远端；
-- 导出包含提交历史的 bundle；
-- 至少保留当前工作树源码、`PROJECT_HANDOFF.md` 和
-  `phase-02-1-r1-review.zip`。
+```text
+https://github.com/sjhoaidjaoi/Deeptutor_CN
+```
 
-不要只复制源码文件而遗漏 `.git`，否则当前提交、Phase 01 验收标签和审查
-历史都会丢失。
+对应 Git remote：
+
+```text
+deeptutor-cn  https://github.com/sjhoaidjaoi/Deeptutor_CN.git
+```
+
+本地 `develop-cn` 已跟踪 `deeptutor-cn/develop-cn`，并已验证远端分支与本地
+提交一致。新平台可以直接克隆这个仓库。
+
+注意：
+
+- `origin` 仍然是上游 HKUDS 仓库，不要误把 `origin` 当作当前研发仓库。
+- 后续向自己的研发仓库拉取/推送时使用 `deeptutor-cn`。
+- 克隆时默认会取得远端默认分支；如未自动选中，请显式切换：
+
+```bash
+git checkout develop-cn
+```
+
+如果目标 GitHub 仓库暂时只包含 `develop-cn`，这是预期状态；当前研发工作
+不在 `main` 上进行。
 
 评审压缩包：
 
@@ -59,7 +75,7 @@ C:\Users\wangiii\Desktop\DeepTutor-CN\phase-02-1-r1-review.zip
 C41131C9FC87C5FDCCD03D1CCBF9C5BD613E5E94A4FE39EE32124DC8EE8EFC62
 ```
 
-该 ZIP 被 Git 忽略，不属于提交内容；迁移时要单独带走。
+该 ZIP 被 Git 忽略，不属于 GitHub 提交内容；迁移时仍要单独带走。
 
 ## 2. 项目是什么
 
@@ -476,8 +492,16 @@ docs-cn/phase-02-1-r1/remaining-issues.md
 
 当前最合理的下一步不是继续写代码，而是：
 
-1. 将完整项目目录（含 `.git`）或 Git bundle 转移到新平台。
-2. 单独带走 `phase-02-1-r1-review.zip`。
-3. 在新平台核对 `git log` 中包含 `ad47e8bd`，并确认其后的交接文档提交。
+1. 在新平台从 GitHub 克隆项目：
+
+```bash
+git clone https://github.com/sjhoaidjaoi/Deeptutor_CN.git
+cd Deeptutor_CN
+git checkout develop-cn
+git log -5 --oneline --decorate
+```
+
+2. 核对 `git log` 中包含 `ad47e8bd`，并确认其后的交接文档提交。
+3. 从旧环境单独带走 `phase-02-1-r1-review.zip`；它没有随 Git 上传。
 4. 由项目负责人完成 Phase 02.1-R1 验收确认。
 5. 收到明确授权后再定义 Phase 02.2 范围。
