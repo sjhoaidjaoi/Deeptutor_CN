@@ -7,7 +7,7 @@
 ## 0. 先读结论
 
 1. 项目目录：`C:\Users\wangiii\Desktop\DeepTutor-CN`
-2. 当前分支：`develop-cn`
+2. 当前分支：`main`
 3. 最近功能代码提交：`ad47e8bd553d3617af9c41465fa6a6c2f907fb42`
 4. 提交标题：`fix: harden model request budget boundaries`
 5. 当前工作树：干净。
@@ -21,8 +21,8 @@
 10. Phase 02.1-R1 当前状态：
     `ACCEPTED_FOR_LOCAL_REVIEW`
 
-如果 `HEAD` 比 `ad47e8bd` 更新，应先检查新提交。正常预期是只新增本文件
-`PROJECT_HANDOFF.md` 的文档提交；如果还有其他代码变化，必须阅读差异后再继续。
+如果 `HEAD` 比 `ad47e8bd` 更新，应先检查新提交。正常预期是其后的文档提交；
+如果还有其他代码变化，必须阅读差异后再继续。
 
 当前停在 Phase 02.1-R1 本地评审验收阶段。**未经项目负责人明确验收和授权，
 不要进入 Phase 02.2。**
@@ -47,21 +47,22 @@ https://github.com/sjhoaidjaoi/Deeptutor_CN
 deeptutor-cn  https://github.com/sjhoaidjaoi/Deeptutor_CN.git
 ```
 
-本地 `develop-cn` 已跟踪 `deeptutor-cn/develop-cn`，并已验证远端分支与本地
-提交一致。新平台可以直接克隆这个仓库。
+本地 `main` 与 `develop-cn` 都已推送，两个远端分支在交接快照中指向同一个
+提交。新平台可以直接克隆这个仓库。
 
 注意：
 
 - `origin` 仍然是上游 HKUDS 仓库，不要误把 `origin` 当作当前研发仓库。
 - 后续向自己的研发仓库拉取/推送时使用 `deeptutor-cn`。
+- 当前 `main` 已包含 Phase 02.1-R1 状态；后续是否继续在 `develop-cn` 或
+  `main` 开发，以项目负责人当次指令为准。
 - 克隆时默认会取得远端默认分支；如未自动选中，请显式切换：
 
 ```bash
-git checkout develop-cn
+git checkout main
 ```
 
-如果目标 GitHub 仓库暂时只包含 `develop-cn`，这是预期状态；当前研发工作
-不在 `main` 上进行。
+远端同时存在 `main` 和 `develop-cn`。交接快照中二者内容一致。
 
 评审压缩包：
 
@@ -497,7 +498,7 @@ docs-cn/phase-02-1-r1/remaining-issues.md
 ```bash
 git clone https://github.com/sjhoaidjaoi/Deeptutor_CN.git
 cd Deeptutor_CN
-git checkout develop-cn
+git checkout main
 git log -5 --oneline --decorate
 ```
 
